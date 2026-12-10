@@ -29,10 +29,10 @@ registrarCatalogo("abyss-suite", {
     texto: `Un solo programa para instalar, abrir y actualizar los ${PROGRAMAS.length} programas de Abyss. Instala solo los que necesites.`,
     encabezado: "Elige dónde usar",
     opciones: [
-      { icono: "windows", texto: "Windows", enlace: "suite/AbyssSuite.exe", descargar: true },
+      { icono: "windows", texto: "Windows", enlace: "suite/Abyss.exe", descargar: true },
       { icono: "web", texto: "Web", enlace: "#abyss-web" }, // lleva a la pestaña Abyss Web
     ],
-    nota: "Versión 0.3.2 · Windows 10 y 11",
+    nota: "Versión 0.3.3 · Windows 10 y 11",
   },
 
   // Resumen de Abyss Suite en tres bloques
