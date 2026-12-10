@@ -7,3 +7,6 @@ apps/*/*.huella
 desktop.ini
 Thumbs.db
 .DS_Store
+
+# Archivos de trabajo de Abyss Suite (tienen su propio repositorio, 9ye-st9)
+_escritorio/

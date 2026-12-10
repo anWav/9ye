@@ -1,0 +1,117 @@
+{
+  "suite": {
+    "version": "0.1.0",
+    "url": "https://abyss-cv5.pages.dev/suite/AbyssSuite.exe",
+    "sha256": "b683ab0d0a908ec6e8e8a11ea7016f4bcc3fc640a416046a5e22acdf92d89d3a"
+  },
+  "programas": [
+    {
+      "id": "pholfing",
+      "nombre": "Pholfing",
+      "tipo": "Edición de imágenes",
+      "color": "#31a8ff",
+      "logo": "https://abyss-cv5.pages.dev/img/programas/pholfing/logo.webp",
+      "version": "0.1.0",
+      "url": "https://github.com/anWav/9ye-st9/releases/download/pholfing-v0.1.0/pholfing-0.1.0-windows.zip",
+      "sha256": "a082cee39ee2efb3a9844244e19635fdf4d239f629ac7cc077eb8a434cb31f60",
+      "tamano": 101037389,
+      "ejecutable": "Pholfing.exe"
+    },
+    {
+      "id": "octoking",
+      "nombre": "Octoking",
+      "tipo": "Ilustración vectorial",
+      "color": "#ff9a00",
+      "logo": "https://abyss-cv5.pages.dev/img/programas/octoking/logo.webp",
+      "version": null,
+      "url": "",
+      "sha256": "",
+      "tamano": 0,
+      "ejecutable": "Octoking.exe"
+    },
+    {
+      "id": "tortuing",
+      "nombre": "Tortuing",
+      "tipo": "Diseño editorial",
+      "color": "#ff3366",
+      "logo": "https://abyss-cv5.pages.dev/img/programas/tortuing/logo.webp",
+      "version": null,
+      "url": "",
+      "sha256": "",
+      "tamano": 0,
+      "ejecutable": "Tortuing.exe"
+    },
+    {
+      "id": "whalsing",
+      "nombre": "Whalsing",
+      "tipo": "Producción de audio",
+      "color": "#ea77ff",
+      "logo": "https://abyss-cv5.pages.dev/img/programas/whalsing/logo.webp",
+      "version": null,
+      "url": "",
+      "sha256": "",
+      "tamano": 0,
+      "ejecutable": "Whalsing.exe"
+    },
+    {
+      "id": "crabting",
+      "nombre": "Crabting",
+      "tipo": "Edición de video",
+      "color": "#02f2c3",
+      "logo": "https://abyss-cv5.pages.dev/img/programas/crabting/logo.webp",
+      "version": null,
+      "url": "",
+      "sha256": "",
+      "tamano": 0,
+      "ejecutable": "Crabting.exe"
+    },
+    {
+      "id": "cloweffect",
+      "nombre": "Cloweffect",
+      "tipo": "Animación y efectos",
+      "color": "#f8cc0c",
+      "logo": "https://abyss-cv5.pages.dev/img/programas/cloweffect/logo.webp",
+      "version": null,
+      "url": "",
+      "sha256": "",
+      "tamano": 0,
+      "ejecutable": "Cloweffect.exe"
+    },
+    {
+      "id": "mantling",
+      "nombre": "Mantling",
+      "tipo": "Dibujo técnico (CAD)",
+      "color": "#e62828",
+      "logo": "https://abyss-cv5.pages.dev/img/programas/mantling/logo.webp",
+      "version": null,
+      "url": "",
+      "sha256": "",
+      "tamano": 0,
+      "ejecutable": "Mantling.exe"
+    },
+    {
+      "id": "sealroom",
+      "nombre": "Sealroom",
+      "tipo": "Revelado y biblioteca de fotos",
+      "color": "#afd3e9",
+      "logo": "https://abyss-cv5.pages.dev/img/programas/sealroom/logo.webp",
+      "version": null,
+      "url": "",
+      "sha256": "",
+      "tamano": 0,
+      "ejecutable": "Sealroom.exe"
+    },
+    {
+      "id": "jellyon",
+      "nombre": "Jellyon",
+      "tipo": "Animación 2D",
+      "color": "#a1cd42",
+      "logo": "https://abyss-cv5.pages.dev/img/programas/jellyon/logo.webp",
+      "version": null,
+      "url": "",
+      "sha256": "",
+      "tamano": 0,
+      "ejecutable": "Jellyon.exe"
+    }
+  ]
+}
