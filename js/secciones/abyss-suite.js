@@ -32,7 +32,7 @@ registrarCatalogo("abyss-suite", {
       { icono: "windows", texto: "Windows", enlace: "suite/AbyssSuite.exe", descargar: true },
       { icono: "web", texto: "Web", enlace: "#abyss-web" }, // lleva a la pestaña Abyss Web
     ],
-    nota: "Versión 0.1.0 · Windows 10 y 11",
+    nota: "Versión 0.3.2 · Windows 10 y 11",
   },
 
   // Resumen de Abyss Suite en tres bloques

@@ -1,8 +1,8 @@
 {
   "suite": {
-    "version": "0.3.1",
+    "version": "0.3.2",
     "url": "https://abyss-cv5.pages.dev/suite/AbyssSuite.exe",
-    "sha256": "f6756f72a527cf6589703b43a9ec520e325d591fa01c34b7a9f7203a8c72bf12"
+    "sha256": "661108efa88028a40ba706af40ad97e6a5fcfd6277d4f26e68fe85c6291b1e07"
   },
   "programas": [
     {
