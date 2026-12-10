@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abyss — Diseño gráfico & multimedia</title>
+
+  <!-- Fuentes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amarante&family=Space+Mono:wght@700&family=Inter:wght@400;500;600&display=swap">
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/secciones/catalogo.css">
+  <link rel="stylesheet" href="css/secciones/programa.css">
+</head>
+<body>
+
+  <!-- =========================================================
+       FONDO ANIMADO (Heatwave, se crea desde js/app.js)
+       ========================================================= -->
+  <div class="fondo-animado" aria-hidden="true">
+    <div id="heatwave"></div>
+  </div>
+
+
+  <!-- =========================================================
+       ENCABEZADO
+       ========================================================= -->
+  <header class="encabezado" id="encabezado">
+
+    <!-- Lado izquierdo: logo -->
+    <a href="#" class="encabezado__logo" data-inicio>Abyss</a>
+
+    <!-- Centro: menús desplegables -->
+    <nav class="encabezado__nav" id="encabezado-nav" aria-label="Menú principal">
+
+      <div class="desplegable">
+        <button class="desplegable__boton" type="button" aria-expanded="false">
+          Herramientas <svg class="desplegable__flecha" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg>
+        </button>
+        <div class="desplegable__lista">
+          <a href="#abyss-suite" data-seccion="abyss-suite">Abyss Suite</a>
+          <a href="#abyss-web" data-seccion="abyss-web">Abyss Web</a>
+          <a href="#programas" data-seccion="programas">Programas</a>
+        </div>
+      </div>
+
+      <div class="desplegable">
+        <button class="desplegable__boton" type="button" aria-expanded="false">
+          Información <svg class="desplegable__flecha" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg>
+        </button>
+        <div class="desplegable__lista">
+          <a href="#sobre-abyss" data-seccion="sobre-abyss">Sobre Abyss</a>
+          <a href="#contacto" data-seccion="contacto">Contacto</a>
+        </div>
+      </div>
+
+    </nav>
+
+    <!-- Lado derecho: cuenta -->
+    <button class="encabezado__cuenta" id="boton-cuenta" type="button">Cuenta</button>
+
+    <!-- Solo en móvil -->
+    <button class="encabezado__hamburguesa" id="encabezado-hamburguesa" type="button"
+            aria-label="Abrir menú" aria-expanded="false" aria-controls="encabezado-nav">
+      <span></span><span></span>
+    </button>
+
+  </header>
+
+
+  <!-- =========================================================
+       PORTADA: palabra central
+       ========================================================= -->
+  <main class="portada">
+    <div class="palabra" id="palabra"></div>
+  </main>
+
+  <!-- Copyright (el año lo pone js/app.js) -->
+  <footer class="copy">
+    © <span data-anio>2026</span> Abyss. Todos los derechos reservados.
+  </footer>
+
+
+  <!-- =========================================================
+       PANEL DE SECCIÓN (se llena desde js/app.js)
+       ========================================================= -->
+  <section class="panel" id="panel" aria-hidden="true">
+    <!-- Marco: en pestañas con marco: true es una franja centrada
+         con una línea a cada lado (estilo ArtCraft) -->
+    <div class="panel__marco">
+      <header class="panel__barra">
+        <button class="panel__volver" id="panel-volver" type="button">← Volver</button>
+        <span id="panel-contador"></span>
+      </header>
+
+      <div class="panel__cabecera">
+        <div>
+          <h2 class="panel__titulo" id="panel-titulo"></h2>
+          <p class="panel__intro" id="panel-intro"></p>
+        </div>
+        <!-- Contenido opcional al lado del título (ej. logos en Programas) -->
+        <div class="panel__lateral" id="panel-lateral"></div>
+      </div>
+
+      <div id="panel-contenido"></div>
+
+      <!-- Pie: información general + nombre grande (js/tech-text.js) + copyright -->
+      <footer class="panel__pie">
+        <div class="pie-info">
+          <div class="pie-info__bloque pie-info__bloque--marca">
+            <p class="pie-info__marca">Abyss</p>
+            <p>Herramientas creativas para diseñar, editar y crear, reunidas en un solo lugar.</p>
+          </div>
+
+          <div class="pie-info__bloque">
+            <h4>Herramientas</h4>
+            <a href="#abyss-suite">Abyss Suite</a>
+            <a href="#abyss-web">Abyss Web</a>
+            <a href="#programas">Programas</a>
+          </div>
+
+          <div class="pie-info__bloque">
+            <h4>Información</h4>
+            <a href="#sobre-abyss">Sobre Abyss</a>
+            <a href="#contacto">Contacto</a>
+            <a href="mailto:abyss.ocs@gmail.com">abyss.ocs@gmail.com</a>
+          </div>
+        </div>
+
+        <div class="panel__pie-marca" id="pie-marca"></div>
+
+        <p class="panel__pie-fila">
+          © <span data-anio>2026</span> Abyss. Todos los derechos reservados.
+        </p>
+      </footer>
+    </div>
+  </section>
+
+
+  <!-- 1. Contenido general -->
+  <script src="js/contenido.js"></script>
+
+  <!-- 2. Catálogo de programas (logos e ilustraciones) -->
+  <script src="js/catalogo-programas.js"></script>
+  <script src="js/plantilla-catalogo.js"></script>
+  <script src="js/plantilla-programa.js"></script>
+
+  <!-- 3. Una pestaña por archivo -->
+  <script src="js/secciones/abyss-suite.js"></script>
+  <script src="js/secciones/abyss-web.js"></script>
+  <script src="js/secciones/programas.js"></script>
+  <script src="js/secciones/sobre-abyss.js"></script>
+  <script src="js/secciones/contacto.js"></script>
+
+  <!-- 3.1 Página de cada programa (desde la pestaña Programas) -->
+  <script src="js/secciones/programas/pholfing.js"></script>
+  <script src="js/secciones/programas/octoking.js"></script>
+  <script src="js/secciones/programas/tortuing.js"></script>
+  <script src="js/secciones/programas/mantling.js"></script>
+  <script src="js/secciones/programas/crabting.js"></script>
+  <script src="js/secciones/programas/cloweffect.js"></script>
+  <script src="js/secciones/programas/whalsing.js"></script>
+  <script src="js/secciones/programas/sealroom.js"></script>
+  <script src="js/secciones/programas/jellyon.js"></script>
+
+  <!-- 4. Efectos (fondo animado, texto con vidrio y nombre del pie) y lógica de la página -->
+  <script src="js/heatwave.js"></script>
+  <script src="js/warp-text.js"></script>
+  <script src="js/tech-text.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

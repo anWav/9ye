@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abyss Web</title>
+
+  <!-- Fuentes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amarante&family=Space+Mono:wght@700&family=Inter:wght@400;500;600&display=swap">
+
+  <!-- Estilos: variables generales + estilos propios de Abyss Web -->
+  <link rel="stylesheet" href="css/web.css">
+  <!-- Página informativa de los programas (la misma del sitio) -->
+  <link rel="stylesheet" href="css/secciones/catalogo.css">
+  <link rel="stylesheet" href="css/secciones/programa.css">
+</head>
+<body>
+
+  <!-- =========================================================
+       ABYSS WEB — herramientas que funcionan en el navegador
+       Estructura:  [ menú lateral ] | [ barra superior ]
+                                     | [ contenido      ]
+       ========================================================= -->
+  <div class="app" id="app">
+
+    <!-- Menú lateral (se llena desde js/web.js) -->
+    <aside class="lateral" id="lateral">
+      <header class="lateral__cabecera">
+        <a class="lateral__marca" href="index.html" title="Volver a Abyss">Abyss Web</a>
+        <button class="lateral__plegar" id="plegar" type="button" aria-label="Plegar menú">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/></svg>
+        </button>
+      </header>
+
+      <nav class="lateral__nav" id="lateral-nav" aria-label="Herramientas"></nav>
+
+      <footer class="lateral__pie">
+        <a class="lateral__volver" href="index.html" title="Volver a Abyss">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          <span class="lateral__texto">Volver a Abyss</span>
+        </a>
+      </footer>
+    </aside>
+
+    <!-- Zona principal -->
+    <div class="principal">
+      <header class="barra">
+        <button class="barra__menu" id="abrir-menu" type="button" aria-label="Abrir menú">
+          <span></span><span></span>
+        </button>
+        <p class="barra__ruta" id="barra-ruta">Inicio</p>
+        <!-- Solo se ve con un programa abierto -->
+        <button class="barra__completa" id="pantalla-completa" type="button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+          <span>Pantalla completa</span>
+        </button>
+        <a class="barra__cuenta" href="#">Cuenta</a>
+      </header>
+
+      <main class="contenido" id="contenido"></main>
+    </div>
+  </div>
+
+  <!-- Aviso al salir de un programa abierto -->
+  <div class="aviso" id="aviso" hidden>
+    <div class="aviso__caja" role="alertdialog" aria-modal="true" aria-labelledby="aviso-titulo" aria-describedby="aviso-texto">
+      <p class="etiqueta">Cambiar de herramienta</p>
+      <h2 id="aviso-titulo">¿Salir del programa?</h2>
+      <p id="aviso-texto"></p>
+      <div class="aviso__botones">
+        <button type="button" data-accion="cancelar">Cancelar</button>
+        <button type="button" data-accion="pestana">Abrir en otra pestaña</button>
+        <button type="button" data-accion="cambiar" class="aviso__principal">Cambiar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Datos de los programas y lógica de Abyss Web -->
+  <script src="js/catalogo-programas.js"></script>
+
+  <!-- Página informativa de cada programa (la misma que en Programas del sitio) -->
+  <script src="js/plantilla-catalogo.js"></script>
+  <script src="js/plantilla-programa.js"></script>
+  <script src="js/secciones/programas/pholfing.js"></script>
+  <script src="js/secciones/programas/octoking.js"></script>
+  <script src="js/secciones/programas/tortuing.js"></script>
+  <script src="js/secciones/programas/mantling.js"></script>
+  <script src="js/secciones/programas/crabting.js"></script>
+  <script src="js/secciones/programas/cloweffect.js"></script>
+  <script src="js/secciones/programas/whalsing.js"></script>
+  <script src="js/secciones/programas/sealroom.js"></script>
+  <script src="js/secciones/programas/jellyon.js"></script>
+  <script src="js/warp-text.js"></script>
+
+  <script src="js/web.js"></script>
+</body>
+</html>

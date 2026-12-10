@@ -1,0 +1,808 @@
+/* ==========================================================
+   ABYSS — Hoja de estilos general
+   ----------------------------------------------------------
+   Los estilos propios de cada pestaña están en css/secciones/
+
+   1. Variables
+   2. Base
+   3. Encabezado
+   4. Fondo animado (Heatwave)
+   5. Portada y palabra central
+   6. Panel de sección
+   7. Móvil
+   ========================================================== */
+
+
+/* 1. VARIABLES ============================================= */
+:root {
+  --tinta: #f2f2f2;                       /* texto y trazos */
+  --tinta-suave: rgba(242, 242, 242, .8); /* texto secundario */
+  --oscuro: #0a0a0a;                      /* trazos sobre colores claros */
+  --fondo: #000;
+  --gris: #8a8a8a;
+  --linea: rgba(255, 255, 255, .18);       /* divisiones del encabezado */
+  --resalte: rgba(255, 255, 255, .08);    /* fondo al pasar el mouse */
+  --vidrio: rgba(0, 0, 0, .55);           /* fondo del encabezado y menús */
+  --radio-menu: 12px;                     /* puntas redondeadas del menú */
+
+  --fuente-titulo: "Amarante", serif;
+  --fuente-texto: Inter, system-ui, sans-serif;
+  --fuente-boton: "Space Mono", ui-monospace, monospace;
+
+  --margen: 18px;
+  --alto-encabezado: 50px;
+  --ancho-marco: 1280px;                  /* ancho de la franja con marco */
+  --rebote: cubic-bezier(.3, 1.6, .5, 1);
+  --suave: cubic-bezier(.7, 0, .2, 1);
+}
+
+
+/* 2. BASE ================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  color-scheme: dark;
+  background: var(--fondo);
+  color: var(--tinta);
+  font-family: var(--fuente-texto);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+
+/* Sin barra de desplazamiento visible (se sigue pudiendo desplazar
+   con la rueda del mouse, el teclado o el dedo) */
+* {
+  scrollbar-width: none;            /* Firefox */
+}
+
+::-webkit-scrollbar {
+  display: none;                    /* Chrome, Edge, Safari */
+}
+
+
+/* 3. ENCABEZADO ========================================== */
+/* Estructura:  [ Logo ] | [ Menús ............ ] | [ CUENTA ]
+   Las divisiones son bordes de 1px que van de arriba a abajo. */
+.encabezado {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 20;
+  display: flex;
+  align-items: stretch;
+  height: var(--alto-encabezado);
+
+  /* Posición del menú abierto (la calcula js/app.js) */
+  --menu-x1: 0px;
+  --menu-x2: 0px;
+}
+
+/* Vidrio: UNA sola capa para encabezado y menú abierto.
+   Es más alta que el encabezado y se recorta con la forma
+   "encabezado + menú con puntas redondeadas" (--forma-vidrio, la dibuja js/app.js).
+   Así el desenfoque es continuo y no se ve ningún corte.
+   Sin JS, solo se ve la franja del encabezado. */
+.encabezado::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: -1;
+  height: calc(var(--alto-encabezado) + 420px);
+  background: var(--vidrio);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  clip-path: var(--forma-vidrio, inset(0 0 420px 0));
+  pointer-events: none;
+}
+
+/* Línea inferior: es un borde (igual de delgado que las divisiones)
+   y se oculta justo debajo del menú abierto */
+.encabezado::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.encabezado.menu-abierto::after {
+  --hueco: linear-gradient(to right,
+    #000 var(--menu-x1), transparent var(--menu-x1),
+    transparent var(--menu-x2), #000 var(--menu-x2));
+  -webkit-mask-image: var(--hueco);
+  mask-image: var(--hueco);
+}
+
+/* Logo + división izquierda */
+.encabezado__logo {
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  border-right: 1px solid var(--linea);
+  font-family: var(--fuente-titulo);
+  font-size: 24px;
+  line-height: 1;
+  transition: opacity .25s ease;
+}
+
+.encabezado__logo:hover {
+  opacity: .7;
+}
+
+/* Menús: ocupan el espacio libre del centro */
+.encabezado__nav {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  border-right: 1px solid var(--linea);
+}
+
+/* Botón "Cuenta": bloque blanco de todo el alto */
+.encabezado__cuenta {
+  display: flex;
+  align-items: center;
+  padding: 0 30px;
+  background: var(--tinta);
+  color: var(--fondo);
+  font-family: var(--fuente-boton);
+  font-size: 11px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  transition: background .25s ease, color .25s ease;
+}
+
+/* Al pasar el mouse se vuelve transparente y deja ver el vidrio del encabezado */
+.encabezado__cuenta:hover {
+  background: transparent;
+  color: var(--tinta);
+}
+
+/* Botón hamburguesa (solo en móvil) */
+.encabezado__hamburguesa {
+  display: none;
+  position: relative;
+  width: var(--alto-encabezado);
+  height: var(--alto-encabezado);
+}
+
+.encabezado__hamburguesa span {
+  position: absolute;
+  left: 50%;
+  width: 26px;
+  height: 2px;
+  margin-left: -13px;
+  background: var(--tinta);
+  transition: transform .3s ease, top .3s ease;
+}
+
+.encabezado__hamburguesa span:first-child { top: calc(50% - 5px); }
+.encabezado__hamburguesa span:last-child  { top: calc(50% + 3px); }
+
+.encabezado.abierto .encabezado__hamburguesa span:first-child { top: calc(50% - 1px); transform: rotate(45deg); }
+.encabezado.abierto .encabezado__hamburguesa span:last-child  { top: calc(50% - 1px); transform: rotate(-45deg); }
+
+
+/* --- Menús desplegables (Herramientas / Información) --- */
+.desplegable {
+  position: relative;
+}
+
+.desplegable__boton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tinta-suave);
+  transition: background .2s ease, color .2s ease;
+}
+
+.desplegable__flecha {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .25s ease;
+}
+
+/* Lista: pegada al borde inferior del encabezado.
+   El botón está centrado en el encabezado, así que 50% + mitad del alto
+   del encabezado cae justo en el borde de abajo.
+   No tiene fondo propio: el vidrio lo pone .encabezado::before */
+.desplegable__lista {
+  position: absolute;
+  top: calc(50% + var(--alto-encabezado) / 2);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  padding: 6px;
+  border: 1px solid var(--linea);
+  border-top: 0;
+  border-radius: 0 0 var(--radio-menu) var(--radio-menu);
+  visibility: hidden;
+}
+
+.desplegable__lista a {
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--tinta-suave);
+  transition: background .2s ease, color .2s ease;
+}
+
+.desplegable__lista a:hover {
+  background: var(--resalte);
+  color: var(--tinta);
+}
+
+/* Estado abierto (lo controla js/app.js, por hover o clic) */
+.desplegable.abierto .desplegable__boton {
+  background: var(--resalte);
+  color: var(--tinta);
+}
+
+.desplegable.abierto .desplegable__flecha {
+  transform: rotate(180deg);
+}
+
+.desplegable.abierto .desplegable__lista {
+  visibility: visible;
+}
+
+
+/* 4. FONDO ANIMADO (HEATWAVE) ============================= */
+.fondo-animado {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Estilos propios del componente Heatwave */
+.heatwave-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.heatwave-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+
+/* 5. PORTADA Y PALABRA CENTRAL ============================= */
+.portada {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.palabra {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  font-family: var(--fuente-titulo);
+  font-size: clamp(60px, 12vw, 190px);
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--tinta);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.palabra span {
+  display: inline-block;
+  animation: aparecer-letra .35s var(--rebote) both;
+}
+
+@keyframes aparecer-letra {
+  from { transform: translateY(.25em) rotate(-6deg); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+
+.copy {
+  position: fixed;
+  left: var(--margen);
+  bottom: 14px;
+  z-index: 20;
+  font-size: 11px;
+  color: var(--gris);
+}
+
+
+/* 6. PANEL DE SECCIÓN ====================================== */
+.panel {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow-y: auto;
+  background: var(--fondo);
+  transform: translateY(100%);
+  transition: transform .7s var(--suave);
+}
+
+.panel.abierto {
+  transform: none;
+}
+
+.panel__barra {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px var(--margen);
+  background: var(--fondo);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.panel__volver {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--tinta);
+}
+
+.panel__volver:hover {
+  text-decoration: underline;
+}
+
+.panel__titulo {
+  padding: 4vh var(--margen) 2vh;
+  font-family: var(--fuente-titulo);
+  font-size: clamp(56px, 11vw, 180px);
+  font-weight: 400;
+  line-height: .95;
+  color: var(--tinta);
+}
+
+.panel__intro {
+  max-width: 720px;   /* con marco ocupa todo el ancho (ver .panel--marco) */
+  padding: 0 var(--margen) 6vh;
+  font-size: 15px;
+  line-height: 1.9;   /* aire para las ilustraciones dentro del texto */
+  color: var(--tinta-suave);
+}
+
+/* Marco (pestañas con marco: true): franja centrada con una línea
+   a cada lado que baja por toda la página, como en ArtCraft.
+   Las líneas son bordes, así quedan igual de delgadas que las del encabezado. */
+.panel--marco .panel__marco {
+  max-width: var(--ancho-marco);
+  min-height: 100%;
+  margin: 0 auto;
+  border-inline: 1px solid var(--linea);
+}
+
+/* La barra de arriba pasa a ser la fila de la sección: VOLVER ··· 9 PROGRAMAS */
+.panel--marco .panel__barra {
+  background: var(--fondo);
+  border-bottom: 1px solid var(--linea);
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+
+.panel--marco .panel__volver {
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.panel--marco .panel__cabecera {
+  border-bottom: 1px solid var(--linea);
+}
+
+.panel--marco .panel__intro {
+  max-width: none;
+}
+
+/* Título con efecto de vidrio (tituloWarp): el texto se dibuja en un canvas */
+.panel__titulo--warp {
+  padding: 2vh 0 0;
+}
+
+.panel__titulo-efecto {
+  height: clamp(90px, 15vw, 250px);
+}
+
+/* Estilos propios del componente WarpText */
+.warp-text {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.warp-text canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.warp-text__respaldo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--margen);
+  white-space: pre-line;
+}
+
+/* Título a la izquierda y contenido opcional a la derecha */
+/* Cabecera en cuadrícula:
+   fila 1 → título | lo de la derecha (logos), centrado entre el texto y el borde
+   fila 2 → descripción a todo el ancho */
+.panel__cabecera {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}
+
+/* el contenedor de título + descripción no crea caja: sus hijos van a la cuadrícula */
+.panel__cabecera > :first-child {
+  display: contents;
+}
+
+.panel__titulo {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.panel__intro {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.panel__lateral {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  justify-content: center;
+  /* El canvas del título deja 24 px de aire después del texto: se compensa
+     para que el centro quede justo entre el final del texto y el borde */
+  margin-left: -24px;
+  padding: 2vh 0;
+}
+
+.panel__lateral:empty {
+  display: none;
+}
+
+/* Cabecera centrada (cabecera: "centrada", ej. páginas de programa):
+   logo arriba, título debajo y descripción, todo al centro */
+.panel--centrado .panel__cabecera {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+}
+
+.panel--centrado .panel__lateral {
+  grid-column: 1;
+  grid-row: 1;
+  margin-left: 0;
+  padding: 6vh var(--margen) 0;
+}
+
+.panel--centrado .panel__titulo { grid-row: 2; }
+
+.panel--centrado .panel__intro {
+  grid-row: 3;
+  max-width: 760px;
+}
+
+/* Título centrado (cabecera: "titulo-centrado", ej. Sobre Abyss y Contacto):
+   mismo tamaño de siempre, pero el título y la descripción van al centro */
+.panel--titulo-centrado .panel__cabecera {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+}
+
+.panel--titulo-centrado .panel__intro {
+  max-width: 980px;
+}
+
+/* Logo y nombre más pequeños que en las otras pestañas */
+.panel--centrado .catalogo-logos--grande { --logo-grande: clamp(76px, 7vw, 112px); }
+.panel--centrado .panel__titulo-efecto { height: clamp(68px, 9.8vw, 157px); }
+
+/* El nombre ya es el título: se oculta el pequeño del logo */
+.panel--centrado .panel__lateral .catalogo-logo__nombre { display: none; }
+
+/* Pie de las pestañas: información general + nombre grande + copyright */
+.panel__pie {
+  margin-top: 80px;
+  border-top: 1px solid var(--linea);
+}
+
+/* Con marco, el contenido ya termina en una línea: el pie va pegado */
+.panel--marco .panel__pie {
+  margin-top: 0;
+  border-top: 0;
+}
+
+/* Información general: 3 bloques separados por líneas */
+.pie-info {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  border-bottom: 1px solid var(--linea);
+}
+
+.pie-info__bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 26px var(--margen) 30px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--tinta-suave);
+}
+
+.pie-info__bloque + .pie-info__bloque {
+  border-left: 1px solid var(--linea);
+}
+
+.pie-info__bloque h4 {
+  margin-bottom: 6px;
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+
+.pie-info__bloque a {
+  width: max-content;
+  transition: color .2s ease;
+}
+
+.pie-info__bloque a:hover {
+  color: var(--tinta);
+}
+
+.pie-info__bloque--marca p:last-child {
+  max-width: 340px;
+}
+
+.pie-info__marca {
+  font-family: var(--fuente-titulo);
+  font-size: 30px;
+  line-height: 1;
+  color: var(--tinta);
+}
+
+/* Nombre grande (doble clase para ganarle al height: 100% de .tech-text) */
+.panel__pie .panel__pie-marca {
+  height: clamp(180px, 22vw, 300px);
+}
+
+/* Copyright: misma letra que el de la portada (.copy) */
+.panel__pie-fila {
+  padding: 14px var(--margen);
+  border-top: 1px solid var(--linea);
+  font-size: 11px;
+  color: var(--gris);
+}
+
+/* Estilos propios del componente TechText */
+.tech-text {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.tech-text-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+
+/* 7. MÓVIL ================================================= */
+@media (max-width: 760px) {
+  body {
+    overflow: auto;
+  }
+
+  .encabezado {
+    flex-wrap: wrap;
+    height: auto;
+  }
+
+  /* En móvil el vidrio cubre el encabezado completo, sin recorte */
+  .encabezado::before {
+    inset: 0;
+    height: auto;
+    clip-path: none;
+  }
+
+  .encabezado.menu-abierto::after {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .encabezado__logo {
+    height: var(--alto-encabezado);
+    margin-right: auto;
+    padding: 0 var(--margen);
+    border-right: 0;
+  }
+
+  .encabezado__cuenta {
+    height: var(--alto-encabezado);
+    padding: 0 20px;
+  }
+
+  .encabezado__hamburguesa {
+    display: block;
+    border-left: 1px solid var(--linea);
+  }
+
+  /* El menú se despliega debajo, a todo el ancho */
+  .encabezado__nav {
+    order: 5;
+    flex: 1 0 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+    padding: 0 var(--margen);
+    border-right: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .5s var(--suave);
+  }
+
+  .encabezado.abierto .encabezado__nav {
+    max-height: 600px;
+    padding: 16px var(--margen);
+    border-top: 1px solid var(--linea);
+  }
+
+  /* En móvil cada menú es un grupo con su título y sus enlaces visibles */
+  .desplegable__boton {
+    padding: 0 0 6px;
+    font-size: 11px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--gris);
+    pointer-events: none;
+  }
+
+  .desplegable__flecha {
+    display: none;
+  }
+
+  .desplegable__lista,
+  .desplegable.abierto .desplegable__lista {
+    position: static;
+    min-width: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    visibility: visible;
+  }
+
+  .desplegable__lista a {
+    padding: 8px 0;
+    border-radius: 0;
+    font-family: var(--fuente-titulo);
+    font-size: 26px;
+    color: var(--tinta);
+  }
+
+  .desplegable__lista a:hover {
+    background: none;
+  }
+
+  .portada {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    padding: 80px 0 60px;
+  }
+
+  .palabra {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    font-size: 22vw;
+  }
+
+  .pie-info {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pie-info__bloque--marca {
+    grid-column: 1 / -1;
+  }
+
+  .pie-info__bloque + .pie-info__bloque {
+    border-left: 0;
+  }
+
+  .pie-info__bloque:nth-child(n + 2) {
+    border-top: 1px solid var(--linea);
+  }
+
+  .pie-info__bloque:nth-child(3) {
+    border-left: 1px solid var(--linea);
+  }
+
+  /* En móvil: título, logos y descripción uno debajo del otro */
+  .panel__cabecera {
+    grid-template-columns: 1fr;
+  }
+
+  .panel__lateral {
+    grid-column: 1;
+    grid-row: 2;
+    margin-left: 0;
+    padding: 0 var(--margen) 3vh;
+  }
+
+  .panel__intro {
+    grid-row: 3;
+  }
+
+  .copy {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    z-index: 1;
+    padding: 0 var(--margen) 24px;
+    text-align: center;
+  }
+}
