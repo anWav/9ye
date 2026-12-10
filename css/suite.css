@@ -125,6 +125,12 @@ button.catalogo-descarga__opcion:hover { background: var(--tinta); color: var(--
 .suite-accion__texto { cursor: pointer; }
 .suite-accion__texto:hover { color: var(--tinta); }
 
+/* Programas sin instalar: en blanco y negro (los instalados quedan a color) */
+.herramienta--sin-instalar .herramienta__titulo { filter: grayscale(1); }
+.herramienta--sin-instalar .herramienta__titulo p { color: var(--gris); }
+.herramienta--sin-instalar:hover { background: rgba(255, 255, 255, .04); }
+.herramienta--sin-instalar:hover .herramienta__abrir { color: var(--tinta); }
+
 /* Versión nueva de Abyss Suite */
 .suite-nueva {
   display: flex;
