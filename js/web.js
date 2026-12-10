@@ -158,41 +158,6 @@
     };
   }
 
-  // Ficha: información del programa + espacio de trabajo
-  function vistaHerramienta(p) {
-    if (PAGINAS_PROGRAMA[p.id]) return vistaPaginaPrograma(p);
-    const { logo, ilustracion } = imagenesPrograma(p.id);
-    const espacio = p.app
-      ? `<h2>${p.nombre} está listo</h2>
-         <p>Se abre aquí mismo, en tu navegador, sin instalar nada.</p>
-         ${botonAbrir(p, `Abrir ${p.nombre}`)}`
-      : `<h2>${p.nombre} estará disponible pronto</h2>
-         <p>Aquí se abrirá la herramienta directamente en tu navegador.</p>`;
-    return `
-      <section class="ficha" style="--acento:${p.acento}">
-        <div class="ficha__info">
-          <img class="ficha__logo" src="${logo}" alt="">
-          <div>
-            <p class="etiqueta">${p.categoria}</p>
-            <h1>${p.nombre}</h1>
-            <p>${p.descripcion}</p>
-            <ul class="ficha__etiquetas">
-              <li class="ficha__etiqueta--tipo">${p.tipo}</li>
-              <li>${p.estado}</li>
-            </ul>
-          </div>
-          ${p.app ? botonAbrir(p) : ""}
-        </div>
-      </section>
-
-      <section class="espacio" style="--acento:${p.acento}">
-        <img src="${ilustracion}" alt="">
-        <p class="etiqueta">Espacio de trabajo</p>
-        ${espacio}
-      </section>`;
-  }
-
-
   /* 3. NAVEGACIÓN ========================================== */
   let actual = null;        // lo que se está mostrando (leerRuta)
   let confirmado = false;   // el usuario ya aceptó cerrar el programa
@@ -215,7 +180,7 @@
 
     limpiarPagina?.();
     limpiarPagina = null;
-    $("#contenido").innerHTML = abierto ? vistaApp(p) : p ? vistaHerramienta(p) : vistaInicio();
+    $("#contenido").innerHTML = abierto ? vistaApp(p) : p ? vistaPaginaPrograma(p) : vistaInicio();
     if (p && !abierto && PAGINAS_PROGRAMA[p.id]) montarPaginaPrograma(p);
     $("#contenido").classList.toggle("contenido--app", abierto);
     $("#contenido").scrollTop = 0;

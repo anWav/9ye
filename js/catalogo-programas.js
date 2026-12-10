@@ -6,7 +6,7 @@
 
    Imágenes de cada programa en img/programas/<id>/
    - logo.webp          → ícono de la app (se usa en las tarjetas)
-   - ilustracion.webp   → dibujo completo del animal
+   - ilustracion.webp   → dibujo completo del animal (guardado, no se usa en el sitio)
    - emoji.webp         → el mismo dibujo en pequeño, para usarlo dentro de textos
 
    Campos:
@@ -94,7 +94,6 @@ const PROGRAMAS = [
 function imagenesPrograma(id) {
   return {
     logo: `img/programas/${id}/logo.webp`,
-    ilustracion: `img/programas/${id}/ilustracion.webp`,
     emoji: `img/programas/${id}/emoji.webp`, // ilustración pequeña, sin fondo
   };
 }

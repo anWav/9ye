@@ -9,85 +9,8 @@
       "id": "pholfing",
       "nombre": "Pholfing",
       "tipo": "Edición de imágenes",
-      "parecido": "Photoshop",
-      "sigla": "Pf",
-      "categoria": "Imagen y diseño",
-      "descripcion": "Retoca fotos, combina imágenes en capas y crea composiciones con pinceles, máscaras y ajustes.",
-      "estado": "Beta",
       "color": "#31a8ff",
-      "colores": [
-        "#31a8ff",
-        "#8fd3ff",
-        "#1a5bff"
-      ],
       "logo": "https://abyss-cv5.pages.dev/img/programas/pholfing/logo.webp",
-      "emoji": "https://abyss-cv5.pages.dev/img/programas/pholfing/emoji.webp",
-      "intro": "Pholfing es el editor de imágenes de Abyss, inspirado en Photoshop. Retoca fotos, trabaja con capas y máscaras, aplica ajustes sin dañar la imagen original y abre archivos PSD, todo en español.",
-      "fotos": [
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/pholfing/fotos/cap1.webp",
-          "titulo": "Espacio de trabajo",
-          "texto": "Herramientas a la izquierda, tu imagen al centro y los paneles de color, propiedades y capas a la derecha."
-        },
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/pholfing/fotos/cap2.webp",
-          "titulo": "Ajustes de imagen",
-          "texto": "Brillo, niveles, curvas, tono y saturación, blanco y negro y muchos más, en el menú Imagen."
-        },
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/pholfing/fotos/cap3.webp",
-          "titulo": "Curvas",
-          "texto": "Arrastra la curva y mira el cambio al momento: aquí el fondo y el delfín se aclaran."
-        }
-      ],
-      "caracteristicas": [
-        {
-          "titulo": "71 herramientas",
-          "texto": "Selección, lazo, varita mágica, recorte, pinceles, tampón de clonar, pincel corrector, degradados, pluma, texto y formas."
-        },
-        {
-          "titulo": "Capas y máscaras",
-          "texto": "Grupos, máscaras de recorte, de píxeles y vectoriales, capas de relleno, objetos inteligentes y 27 modos de fusión."
-        },
-        {
-          "titulo": "Ajustes sin destruir",
-          "texto": "Curvas, niveles, tono/saturación y más como capas de ajuste: puedes cambiarlos cuando quieras y tu imagen original no se toca."
-        },
-        {
-          "titulo": "Motor de pinceles",
-          "texto": "Dinámica de forma, dispersión, textura, pincel doble y transferencia, con presión e inclinación del lápiz óptico."
-        },
-        {
-          "titulo": "Estilos de capa",
-          "texto": "Sombra, resplandor, bisel, trazo y superposición de color, degradado o motivo, también sobre texto."
-        },
-        {
-          "titulo": "Y muchas funciones más",
-          "texto": "Archivos PSD con sus capas, ajustes automáticos, guías y reglas, acciones para repetir pasos, filtros y mucho más por descubrir."
-        }
-      ],
-      "ficha": [
-        [
-          "Tipo",
-          "Editor de imágenes"
-        ],
-        [
-          "Categoría",
-          "Imagen y diseño"
-        ],
-        [
-          "Estado",
-          "Beta"
-        ],
-        [
-          "Formatos",
-          "PSD, PSB, TIFF, PNG, JPG, WebP, GIF, BMP, SVG y más"
-        ],
-        [
-          "Color",
-          "RGB, CMYK, escala de grises y Lab · 8, 16 y 32 bits"
-        ]
-      ],
       "version": "0.1.0",
       "url": "https://github.com/anWav/9ye-st9/releases/download/pholfing-v0.1.0/pholfing-0.1.0-windows.zip",
       "sha256": "a082cee39ee2efb3a9844244e19635fdf4d239f629ac7cc077eb8a434cb31f60",
@@ -98,85 +21,8 @@
       "id": "octoking",
       "nombre": "Octoking",
       "tipo": "Ilustración vectorial",
-      "parecido": "Illustrator",
-      "sigla": "Ok",
-      "categoria": "Imagen y diseño",
-      "descripcion": "Dibuja logotipos, íconos e ilustraciones con trazos vectoriales que crecen sin perder calidad.",
-      "estado": "Beta",
       "color": "#ff9a00",
-      "colores": [
-        "#ff9a00",
-        "#ffc46b",
-        "#ff5a1f"
-      ],
       "logo": "https://abyss-cv5.pages.dev/img/programas/octoking/logo.webp",
-      "emoji": "https://abyss-cv5.pages.dev/img/programas/octoking/emoji.webp",
-      "intro": "Octoking es el editor vectorial de Abyss, inspirado en Illustrator. Dibuja logotipos, íconos, ilustraciones y carteles con trazos que crecen sin perder calidad, combina formas, aplica degradados y efectos, y exporta a SVG o PDF, todo en español.",
-      "fotos": [
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/octoking/fotos/cap1.webp",
-          "titulo": "Espacio de trabajo",
-          "texto": "Un cartel hecho en Octoking: herramientas a la izquierda, la mesa de trabajo al centro y los paneles a la derecha."
-        },
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/octoking/fotos/cap2.webp",
-          "titulo": "Puntos de ancla",
-          "texto": "Con la Selección directa editas cada ancla, y la barra de tareas muestra lo que puedes hacer con lo que elegiste."
-        },
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/octoking/fotos/cap3.webp",
-          "titulo": "Íconos y capas",
-          "texto": "Un set de íconos vectoriales y el panel Capas, donde cada pieza es un grupo que puedes editar."
-        }
-      ],
-      "caracteristicas": [
-        {
-          "titulo": "Pluma y curvas",
-          "texto": "Pluma, selección directa y curvatura con anclas y manejadores Bézier reales, y una barra de tareas según lo que tengas seleccionado."
-        },
-        {
-          "titulo": "Buscatrazos",
-          "texto": "Une, resta, interseca y divide formas con operaciones exactas, y crea figuras nuevas con el Creador de formas."
-        },
-        {
-          "titulo": "Color y degradados",
-          "texto": "Rellenos y trazos, muestras, degradados lineales y radiales, mallas de degradado y fusiones suaves entre formas."
-        },
-        {
-          "titulo": "Texto y tipografía",
-          "texto": "Texto con estilos de carácter y párrafo, texto en trazado y entre marcos, también en idiomas de derecha a izquierda."
-        },
-        {
-          "titulo": "3D y perspectiva",
-          "texto": "Revolución 3D con sombreado vectorial, cuadrícula de perspectiva y distorsión de envolvente."
-        },
-        {
-          "titulo": "Y muchas funciones más",
-          "texto": "Varias mesas de trabajo, repetición radial, cotas, símbolos, pinceles, capas, exportar para pantallas y mucho más por descubrir."
-        }
-      ],
-      "ficha": [
-        [
-          "Tipo",
-          "Editor vectorial"
-        ],
-        [
-          "Categoría",
-          "Imagen y diseño"
-        ],
-        [
-          "Estado",
-          "Beta"
-        ],
-        [
-          "Abre",
-          "SVG, PDF, AI, EPS, DXF, PNG, JPG y más"
-        ],
-        [
-          "Exporta",
-          "SVG, PDF, PNG, JPG, WebP y PSD"
-        ]
-      ],
       "version": null,
       "url": "",
       "sha256": "",
@@ -187,85 +33,8 @@
       "id": "tortuing",
       "nombre": "Tortuing",
       "tipo": "Diseño editorial",
-      "parecido": "InDesign",
-      "sigla": "Ti",
-      "categoria": "Imagen y diseño",
-      "descripcion": "Diseña revistas, libros y documentos con páginas maestras, columnas y estilos de texto.",
-      "estado": "Beta",
       "color": "#ff3366",
-      "colores": [
-        "#ff3366",
-        "#ff8fab",
-        "#c2185b"
-      ],
       "logo": "https://abyss-cv5.pages.dev/img/programas/tortuing/logo.webp",
-      "emoji": "https://abyss-cv5.pages.dev/img/programas/tortuing/emoji.webp",
-      "intro": "Tortuing es el programa de maquetación de Abyss, inspirado en InDesign. Diseña revistas, libros, carteles y documentos con páginas maestras, columnas, texto enlazado entre marcos y estilos de párrafo, y expórtalos a PDF listo para imprimir, todo en español.",
-      "fotos": [
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/tortuing/fotos/cap1.webp",
-          "titulo": "Espacio de trabajo",
-          "texto": "Un cartel de festival hecho en Tortuing: herramientas a la izquierda, la página al centro y los paneles a la derecha."
-        },
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/tortuing/fotos/cap2.webp",
-          "titulo": "Texto en columnas",
-          "texto": "Un artículo de revista con el texto enlazado en tres columnas y estilos de párrafo."
-        },
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/tortuing/fotos/cap3.webp",
-          "titulo": "Muestras de color",
-          "texto": "La paleta de un menú de restaurante guardada como muestras para aplicarla a textos, marcos y fondos."
-        }
-      ],
-      "caracteristicas": [
-        {
-          "titulo": "Páginas y pliegos",
-          "texto": "Documentos de varias páginas con pliegos, páginas maestras, márgenes, columnas, folios y secciones."
-        },
-        {
-          "titulo": "Texto profesional",
-          "texto": "Composición de párrafo, guiones por diccionario, justificación fina, tabulaciones, filetes y cuadrícula base."
-        },
-        {
-          "titulo": "Estilos",
-          "texto": "Estilos de párrafo, de carácter y de objeto para cambiar todo un documento desde un solo lugar."
-        },
-        {
-          "titulo": "Texto enlazado",
-          "texto": "Una misma historia fluye entre columnas, marcos y páginas, y se ajusta alrededor de imágenes."
-        },
-        {
-          "titulo": "Tablas e imágenes",
-          "texto": "Tablas con encabezados y celdas combinadas, marcos de imagen, muestras de color y efectos."
-        },
-        {
-          "titulo": "Y muchas funciones más",
-          "texto": "Exportar a PDF para imprenta, EPUB y PowerPoint, abrir archivos IDML, libros, índices y mucho más por descubrir."
-        }
-      ],
-      "ficha": [
-        [
-          "Tipo",
-          "Maquetación y diseño editorial"
-        ],
-        [
-          "Categoría",
-          "Imagen y diseño"
-        ],
-        [
-          "Estado",
-          "Beta"
-        ],
-        [
-          "Abre",
-          "Documentos de Tortuing, IDML, INDD y más"
-        ],
-        [
-          "Exporta",
-          "PDF (PDF/X-4, PDF/A), PNG, EPUB, PPTX e IDML"
-        ]
-      ],
       "version": null,
       "url": "",
       "sha256": "",
@@ -276,85 +45,8 @@
       "id": "whalsing",
       "nombre": "Whalsing",
       "tipo": "Producción de audio",
-      "parecido": "DAW",
-      "sigla": "Ws",
-      "categoria": "Audio",
-      "descripcion": "Graba, edita y mezcla música y audio en pistas, con efectos e instrumentos.",
-      "estado": "Beta",
       "color": "#ea77ff",
-      "colores": [
-        "#ea77ff",
-        "#f3b0ff",
-        "#a43cc2"
-      ],
       "logo": "https://abyss-cv5.pages.dev/img/programas/whalsing/logo.webp",
-      "emoji": "https://abyss-cv5.pages.dev/img/programas/whalsing/emoji.webp",
-      "intro": "Whalsing es la estación de audio digital de Abyss, inspirada en Pro Tools. Graba, edita y mezcla música y audio en pistas, escribe melodías MIDI, agrega efectos e instrumentos y exporta tu mezcla final, todo en español.",
-      "fotos": [
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/whalsing/fotos/cap1.webp",
-          "titulo": "Ventana de edición",
-          "texto": "Una canción con batería, bajo, acordes, lluvia y una melodía MIDI, ordenada con marcadores de Intro, Estrofa, Coro y Final."
-        },
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/whalsing/fotos/cap2.webp",
-          "titulo": "Ventana de mezcla",
-          "texto": "Un canal por pista con faders, medidores, paneo, inserciones y envíos para mezclar la canción."
-        },
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/whalsing/fotos/cap3.webp",
-          "titulo": "Editor MIDI",
-          "texto": "Las notas de la melodía en un piano roll, con su velocidad debajo, listas para moverlas y editarlas."
-        }
-      ],
-      "caracteristicas": [
-        {
-          "titulo": "Grabación y edición",
-          "texto": "Pistas de audio y MIDI ilimitadas, cortes, fundidos, rejilla, modos de edición y deshacer ilimitado."
-        },
-        {
-          "titulo": "Mezcla",
-          "texto": "Faders, paneo, solo y silencio, buses, envíos e inserciones con medidores en cada canal."
-        },
-        {
-          "titulo": "MIDI e instrumentos",
-          "texto": "Piano roll, cuantización, velocidades e instrumentos virtuales como el sampler incluido."
-        },
-        {
-          "titulo": "Efectos",
-          "texto": "Ecualizador, compresor, reverberación, retardo y procesos AudioSuite para tus clips."
-        },
-        {
-          "titulo": "Automatización",
-          "texto": "Graba y dibuja cambios de volumen, paneo y parámetros de efectos a lo largo de la canción."
-        },
-        {
-          "titulo": "Y muchas funciones más",
-          "texto": "Marcadores, mapa de tempo, grupos, ubicaciones de memoria, exportación de la mezcla y mucho más por descubrir."
-        }
-      ],
-      "ficha": [
-        [
-          "Tipo",
-          "Estación de audio digital (DAW)"
-        ],
-        [
-          "Categoría",
-          "Audio"
-        ],
-        [
-          "Estado",
-          "Beta"
-        ],
-        [
-          "Abre",
-          "Sesiones de Whalsing, WAV, MP3, FLAC, OGG y MIDI"
-        ],
-        [
-          "Exporta",
-          "WAV, AIFF, FLAC, MP3, AAC, OGG y más"
-        ]
-      ],
       "version": null,
       "url": "",
       "sha256": "",
@@ -365,85 +57,8 @@
       "id": "crabting",
       "nombre": "Crabting",
       "tipo": "Edición de video",
-      "parecido": "Editor de video",
-      "sigla": "Ct",
-      "categoria": "Video",
-      "descripcion": "Corta, une y ordena clips en una línea de tiempo, con transiciones, títulos y audio.",
-      "estado": "Beta",
       "color": "#02f2c3",
-      "colores": [
-        "#02f2c3",
-        "#7ffae0",
-        "#01a987"
-      ],
       "logo": "https://abyss-cv5.pages.dev/img/programas/crabting/logo.webp",
-      "emoji": "https://abyss-cv5.pages.dev/img/programas/crabting/emoji.webp",
-      "intro": "Crabting es el editor de video de Abyss, inspirado en Premiere. Corta y ordena clips en una línea de tiempo con varias pistas, añade transiciones, títulos y efectos, mezcla el audio y exporta tu video en MP4 y otros formatos, todo en español.",
-      "fotos": [
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/crabting/fotos/cap1.webp",
-          "titulo": "Espacio de edición",
-          "texto": "Un video de viaje en Crabting: los clips en el proyecto, el monitor con el título y la línea de tiempo con transiciones."
-        },
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/crabting/fotos/cap2.webp",
-          "titulo": "Controles de efectos",
-          "texto": "Movimiento, opacidad y velocidad de cada clip, con fotogramas clave para animarlos en el tiempo."
-        },
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/crabting/fotos/cap3.webp",
-          "titulo": "Exportar",
-          "texto": "Elige el formato, la calidad y el audio, revisa el resumen y exporta tu video terminado."
-        }
-      ],
-      "caracteristicas": [
-        {
-          "titulo": "Línea de tiempo",
-          "texto": "Varias pistas de video y audio, cortes, recortes de onda y rizo, imanes y herramientas como la cuchilla y la selección de pista."
-        },
-        {
-          "titulo": "Transiciones y efectos",
-          "texto": "Disolvencias, barridos y más transiciones, corrección de color, desenfoques y efectos con fotogramas clave."
-        },
-        {
-          "titulo": "Títulos y gráficos",
-          "texto": "Textos, formas y capas con fuentes, contornos y sombras, directo sobre el monitor de programa."
-        },
-        {
-          "titulo": "Audio",
-          "texto": "Mezclador de clips y pistas, niveles con medidor de sonoridad, fundidos y transiciones de audio."
-        },
-        {
-          "titulo": "Subtítulos",
-          "texto": "Crea y edita subtítulos en la línea de tiempo y expórtalos aparte o grabados en el video."
-        },
-        {
-          "titulo": "Y muchas funciones más",
-          "texto": "Marcadores, multicámara, velocidad y reasignación de tiempo, espacios de trabajo y mucho más por descubrir."
-        }
-      ],
-      "ficha": [
-        [
-          "Tipo",
-          "Edición de video"
-        ],
-        [
-          "Categoría",
-          "Video"
-        ],
-        [
-          "Estado",
-          "Beta"
-        ],
-        [
-          "Abre",
-          "MP4, MOV, MKV, WebM, imágenes y audio"
-        ],
-        [
-          "Exporta",
-          "MP4 (H.264, HEVC), ProRes, GIF, PNG, WAV, MP3 y más"
-        ]
-      ],
       "version": null,
       "url": "",
       "sha256": "",
@@ -454,85 +69,8 @@
       "id": "cloweffect",
       "nombre": "Cloweffect",
       "tipo": "Animación y efectos",
-      "parecido": "After Effects",
-      "sigla": "Ce",
-      "categoria": "Video",
-      "descripcion": "Anima textos y gráficos, y agrega efectos visuales y composiciones a tus videos.",
-      "estado": "Beta",
       "color": "#f8cc0c",
-      "colores": [
-        "#f8cc0c",
-        "#ffe27a",
-        "#d9a800"
-      ],
       "logo": "https://abyss-cv5.pages.dev/img/programas/cloweffect/logo.webp",
-      "emoji": "https://abyss-cv5.pages.dev/img/programas/cloweffect/emoji.webp",
-      "intro": "Cloweffect es el programa de animación y efectos visuales de Abyss, inspirado en After Effects. Anima textos, formas y gráficos con fotogramas clave, combina capas en composiciones, aplica efectos y crea escenas en 3D, todo en español.",
-      "fotos": [
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/cloweffect/fotos/cap1.webp",
-          "titulo": "Animación con fotogramas clave",
-          "texto": "La presentación de una cafetería: el título entra animado y sus fotogramas clave se ven en la línea de tiempo."
-        },
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/cloweffect/fotos/cap2.webp",
-          "titulo": "Efectos",
-          "texto": "Una gráfica de ventas con barras de colores y el efecto Resplandor ajustado en Controles de efectos."
-        },
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/cloweffect/fotos/cap3.webp",
-          "titulo": "Escenas en 3D",
-          "texto": "Un cubo, una esfera y un toroide en 3D, iluminados y con sombras, dentro de una composición."
-        }
-      ],
-      "caracteristicas": [
-        {
-          "titulo": "Composiciones y capas",
-          "texto": "Capas de texto, forma, sólido, imagen y video, con modos de fusión, máscaras, mates y precomposiciones."
-        },
-        {
-          "titulo": "Fotogramas clave",
-          "texto": "Anima posición, escala, rotación y opacidad con suavizados, editor de gráficas y expresiones."
-        },
-        {
-          "titulo": "Efectos",
-          "texto": "Desenfoques, resplandor, color, distorsiones y muchos efectos más que puedes combinar y animar."
-        },
-        {
-          "titulo": "Texto animado",
-          "texto": "Animadores de texto y ajustes preestablecidos como máquina de escribir, desenfoque o rebote por palabras."
-        },
-        {
-          "titulo": "3D",
-          "texto": "Formas 3D, luces, cámaras y modelos, con sombras y materiales, en la misma composición."
-        },
-        {
-          "titulo": "Y muchas funciones más",
-          "texto": "Seguimiento de movimiento, rotoscopia, plantillas, cola de procesamiento y mucho más por descubrir."
-        }
-      ],
-      "ficha": [
-        [
-          "Tipo",
-          "Animación y efectos visuales"
-        ],
-        [
-          "Categoría",
-          "Video"
-        ],
-        [
-          "Estado",
-          "Beta"
-        ],
-        [
-          "Abre",
-          "Proyectos de Cloweffect, video, imágenes, PSD, SVG y más"
-        ],
-        [
-          "Exporta",
-          "MP4 (H.264, HEVC), WebM, ProRes, GIF, PNG y más"
-        ]
-      ],
       "version": null,
       "url": "",
       "sha256": "",
@@ -543,85 +81,8 @@
       "id": "mantling",
       "nombre": "Mantling",
       "tipo": "Dibujo técnico (CAD)",
-      "parecido": "AutoCAD",
-      "sigla": "Ml",
-      "categoria": "Arquitectura e ingeniería",
-      "descripcion": "Dibuja planos y diseños técnicos en 2D con medidas precisas, capas y cotas.",
-      "estado": "Beta",
       "color": "#e62828",
-      "colores": [
-        "#e62828",
-        "#ff7a7a",
-        "#8a0f0f"
-      ],
       "logo": "https://abyss-cv5.pages.dev/img/programas/mantling/logo.webp",
-      "emoji": "https://abyss-cv5.pages.dev/img/programas/mantling/emoji.webp",
-      "intro": "Mantling es el programa de dibujo técnico de Abyss, inspirado en AutoCAD. Dibuja planos y piezas en 2D con medidas exactas, usa la línea de comandos, referencias a objetos, capas, cotas, sombreados y bloques, y trabaja con archivos DWG y DXF, todo en español.",
-      "fotos": [
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/mantling/fotos/cap1.webp",
-          "titulo": "Espacio de trabajo",
-          "texto": "El plano de una casa en Mantling: herramientas a la izquierda, el dibujo al centro y Capas y Propiedades a la derecha."
-        },
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/mantling/fotos/cap2.webp",
-          "titulo": "Cotas y medidas",
-          "texto": "Una pieza mecánica acotada, con cotas lineales, de radio y de diámetro, ejes y un rótulo."
-        },
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/mantling/fotos/cap3.webp",
-          "titulo": "Capas",
-          "texto": "El plano de un parque organizado en capas de colores: árboles, caminos, agua, bancas y juegos."
-        }
-      ],
-      "caracteristicas": [
-        {
-          "titulo": "Dibujo preciso",
-          "texto": "Líneas, círculos, arcos, polilíneas y splines con coordenadas exactas, modo orto, rastreo polar y referencias a objetos."
-        },
-        {
-          "titulo": "Línea de comandos",
-          "texto": "Escribe comandos como LÍNEA, DESFASE o RECORTAR, con opciones en pantalla, historial y entrada dinámica junto al cursor."
-        },
-        {
-          "titulo": "Cotas y textos",
-          "texto": "Cotas lineales, alineadas, de radio y de ángulo, directrices múltiples, textos de varias líneas y tablas."
-        },
-        {
-          "titulo": "Capas y bloques",
-          "texto": "Organiza el dibujo en capas con color y tipo de línea, y reutiliza piezas como bloques con atributos."
-        },
-        {
-          "titulo": "Edición",
-          "texto": "Desfase, recorte, alargue, empalme, chaflán, simetría y matrices para editar rápido sin perder precisión."
-        },
-        {
-          "titulo": "Y muchas funciones más",
-          "texto": "Sombreados, presentaciones para imprimir, restricciones paramétricas, vista 3D, exportar a PDF y SVG y mucho más por descubrir."
-        }
-      ],
-      "ficha": [
-        [
-          "Tipo",
-          "Dibujo técnico y diseño asistido (CAD)"
-        ],
-        [
-          "Categoría",
-          "Arquitectura e ingeniería"
-        ],
-        [
-          "Estado",
-          "Beta"
-        ],
-        [
-          "Abre",
-          "DWG, DXF y más"
-        ],
-        [
-          "Exporta",
-          "DWG, DXF, PDF, SVG y PNG"
-        ]
-      ],
       "version": null,
       "url": "",
       "sha256": "",
@@ -632,85 +93,8 @@
       "id": "sealroom",
       "nombre": "Sealroom",
       "tipo": "Revelado y biblioteca de fotos",
-      "parecido": "Lightroom",
-      "sigla": "Sr",
-      "categoria": "Fotografía",
-      "descripcion": "Revela fotos RAW, ajusta luz y color, y organiza tu biblioteca de imágenes.",
-      "estado": "Beta",
       "color": "#afd3e9",
-      "colores": [
-        "#afd3e9",
-        "#e1f0f9",
-        "#4f9fcc"
-      ],
       "logo": "https://abyss-cv5.pages.dev/img/programas/sealroom/logo.webp",
-      "emoji": "https://abyss-cv5.pages.dev/img/programas/sealroom/emoji.webp",
-      "intro": "Sealroom es el programa de fotografía de Abyss, inspirado en Lightroom. Organiza tu biblioteca de fotos, revela archivos RAW y JPEG, ajusta luz, color y detalle sin tocar los originales, y exporta tus fotos terminadas, todo en español.",
-      "fotos": [
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/sealroom/fotos/cap1.webp",
-          "titulo": "Biblioteca",
-          "texto": "Una playa, montañas, un festival, un plato de comida y una ciudad al atardecer, ordenados en la cuadrícula de la biblioteca."
-        },
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/sealroom/fotos/cap2.webp",
-          "titulo": "Revelado",
-          "texto": "La foto de la playa con exposición, contraste, luces, sombras e intensidad ajustadas en el panel Editar."
-        },
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/sealroom/fotos/cap3.webp",
-          "titulo": "Recorte y geometría",
-          "texto": "Recorta, endereza y corrige la perspectiva con una guía de tercios encima de la foto."
-        }
-      ],
-      "caracteristicas": [
-        {
-          "titulo": "Biblioteca",
-          "texto": "Importa y organiza tus fotos con estrellas, banderas, etiquetas de color, álbumes, filtros y búsqueda."
-        },
-        {
-          "titulo": "Revelado RAW",
-          "texto": "Abre los archivos RAW de muchas cámaras y ajusta exposición, contraste, luces, sombras, blancos y negros."
-        },
-        {
-          "titulo": "Color",
-          "texto": "Balance de blancos, intensidad, saturación, curvas, mezclador de color y conversión a blanco y negro."
-        },
-        {
-          "titulo": "Detalle y óptica",
-          "texto": "Enfoque, reducción de ruido y correcciones de lente para fotos más nítidas y limpias."
-        },
-        {
-          "titulo": "No destructivo",
-          "texto": "Tus originales nunca cambian: cada ajuste se guarda aparte y puedes revisarlo o deshacerlo cuando quieras."
-        },
-        {
-          "titulo": "Y muchas funciones más",
-          "texto": "Recorte, máscaras, ajustes preestablecidos, copiar ajustes entre fotos, mapa, exportación y mucho más por descubrir."
-        }
-      ],
-      "ficha": [
-        [
-          "Tipo",
-          "Revelado y organización de fotos"
-        ],
-        [
-          "Categoría",
-          "Fotografía"
-        ],
-        [
-          "Estado",
-          "Beta"
-        ],
-        [
-          "Abre",
-          "RAW, JPEG, PNG, TIFF, HEIC y más"
-        ],
-        [
-          "Exporta",
-          "JPEG, PNG, TIFF y más"
-        ]
-      ],
       "version": null,
       "url": "",
       "sha256": "",
@@ -721,85 +105,8 @@
       "id": "jellyon",
       "nombre": "Jellyon",
       "tipo": "Animación 2D",
-      "parecido": "Animación 2D",
-      "sigla": "Jo",
-      "categoria": "Animación",
-      "descripcion": "Crea animaciones 2D cuadro a cuadro o con huesos, con línea de tiempo y papel cebolla.",
-      "estado": "Beta",
       "color": "#a1cd42",
-      "colores": [
-        "#a1cd42",
-        "#c8e68a",
-        "#5f8f12"
-      ],
       "logo": "https://abyss-cv5.pages.dev/img/programas/jellyon/logo.webp",
-      "emoji": "https://abyss-cv5.pages.dev/img/programas/jellyon/emoji.webp",
-      "intro": "Jellyon es el programa de animación 2D de Abyss, inspirado en Animate. Dibuja con vectores, organiza tu escena en capas y símbolos, anima con interpolaciones o cuadro a cuadro y exporta tus animaciones como GIF, video o para la web, todo en español.",
-      "fotos": [
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/jellyon/fotos/cap1.webp",
-          "titulo": "Papel cebolla",
-          "texto": "Una pelota rebotando con el papel cebolla activado: ves los cuadros anteriores y siguientes para afinar el movimiento."
-        },
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/jellyon/fotos/cap2.webp",
-          "titulo": "Línea de tiempo",
-          "texto": "Un cohete despegando entre estrellas, con el fuego y las estrellas animados por fotogramas clave en sus propias capas."
-        },
-        {
-          "src": "https://abyss-cv5.pages.dev/img/programas/jellyon/fotos/cap3.webp",
-          "titulo": "Capas y símbolos",
-          "texto": "Una flor que se abre pétalo a pétalo: cada parte es un símbolo de la biblioteca en su propia capa."
-        }
-      ],
-      "caracteristicas": [
-        {
-          "titulo": "Dibujo vectorial",
-          "texto": "Pincel, lápiz, pluma, formas y texto con trazos vectoriales que se ven nítidos a cualquier tamaño."
-        },
-        {
-          "titulo": "Línea de tiempo",
-          "texto": "Capas, carpetas, fotogramas clave y escenas para organizar animaciones cortas o largas."
-        },
-        {
-          "titulo": "Interpolaciones",
-          "texto": "Interpolación de movimiento y de forma con suavizado, y un editor de movimiento para ajustar cada propiedad."
-        },
-        {
-          "titulo": "Papel cebolla",
-          "texto": "Mira los cuadros vecinos mientras dibujas para animar cuadro a cuadro con fluidez."
-        },
-        {
-          "titulo": "Símbolos y biblioteca",
-          "texto": "Reutiliza gráficos y clips en toda la animación y cambia todas sus copias de una sola vez."
-        },
-        {
-          "titulo": "Y muchas funciones más",
-          "texto": "Huesos, sonido, cámara, plantillas, importación de Lottie y SVG, exportación a GIF y video y mucho más por descubrir."
-        }
-      ],
-      "ficha": [
-        [
-          "Tipo",
-          "Animación 2D"
-        ],
-        [
-          "Categoría",
-          "Animación"
-        ],
-        [
-          "Estado",
-          "Beta"
-        ],
-        [
-          "Abre",
-          "Proyectos de Jellyon, FLA, XFL, Lottie, SVG e imágenes"
-        ],
-        [
-          "Exporta",
-          "GIF, APNG, WebP, MP4, WebM, Lottie, SVG y secuencias PNG"
-        ]
-      ],
       "version": null,
       "url": "",
       "sha256": "",

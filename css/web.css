@@ -496,61 +496,6 @@ body {
   color: var(--tinta);
 }
 
-.ficha {
-  padding: 36px var(--margen);
-  border-bottom: 1px solid var(--linea);
-}
-
-.ficha__info {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-
-.ficha__logo { width: 96px; height: 96px; flex-shrink: 0; }
-
-/* El botón Abrir de la ficha va a la derecha */
-.ficha__info > .boton-abrir { margin-left: auto; align-self: center; }
-
-.ficha h1 {
-  margin: 8px 0 6px;
-  font-family: var(--fuente-titulo);
-  font-size: clamp(36px, 5vw, 64px);
-  font-weight: 400;
-  line-height: 1;
-}
-
-.ficha__info p:not(.etiqueta) {
-  max-width: 620px;
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--tinta-suave);
-}
-
-.ficha .etiqueta { color: var(--acento); }
-
-.ficha__etiquetas {
-  display: flex;
-  gap: 6px;
-  margin-top: 14px;
-  list-style: none;
-  font-family: var(--fuente-boton);
-  font-size: 10px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-
-.ficha__etiquetas li {
-  padding: 4px 8px;
-  border: 1px solid var(--linea);
-  color: var(--gris);
-}
-
-.ficha__etiquetas .ficha__etiqueta--tipo {
-  border-color: color-mix(in srgb, var(--acento) 60%, transparent);
-  color: var(--acento);
-}
-
 /* Página informativa del programa (la misma del sitio):
    logo, nombre con efecto de vidrio y descripción, centrados */
 .pagina-programa {
@@ -617,41 +562,6 @@ body {
   justify-content: center;
   white-space: pre-line;
 }
-
-/* Espacio de trabajo (por ahora, aviso de que viene pronto) */
-.espacio {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 420px;
-  padding: 48px var(--margen);
-  text-align: center;
-  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--acento) 10%, transparent), transparent 60%);
-}
-
-.espacio img {
-  width: 180px;
-  height: 180px;
-  margin-bottom: 10px;
-  object-fit: contain;
-  opacity: .85;
-}
-
-.espacio h2 {
-  font-family: var(--fuente-titulo);
-  font-size: 30px;
-  font-weight: 400;
-}
-
-.espacio p:not(.etiqueta) {
-  font-size: 14px;
-  color: var(--tinta-suave);
-}
-
-.espacio .boton-abrir { margin-top: 14px; }
-
 
 /* Aviso al salir de un programa abierto */
 .aviso {
