@@ -25,11 +25,13 @@
       "tipo": "Ilustración vectorial",
       "color": "#ff9a00",
       "logo": "https://abyss-cv5.pages.dev/img/programas/octoking/logo.webp",
-      "version": null,
-      "url": "",
-      "sha256": "",
-      "tamano": 0,
-      "ejecutable": "Octoking.exe"
+      "version": "0.1.0",
+      "url": "https://github.com/anWav/9ye-st9/releases/download/octoking-v0.1.0/octoking-0.1.0-windows.zip",
+      "sha256": "db32088353e2eb108ee44cff2bf66c377be1e817a285e880f9c2045e524e2cb4",
+      "tamano": 133666650,
+      "ejecutable": "Octoking.exe",
+      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/octoking-0.1.0-windows.zip",
+      "partes": 7
     },
     {
       "id": "tortuing",
