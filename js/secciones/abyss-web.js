@@ -30,7 +30,7 @@ registrarCatalogo("abyss-web", {
       { icono: "navegador", texto: "Navegador", enlace: "web.html" }, // abre Abyss Web
       { icono: "instalar", texto: "Instalar app", enlace: "#abyss-suite" }, // lleva a la pestaña Abyss Suite
     ],
-    nota: "Versión 0.1 · En desarrollo",
+    nota: "Versión 26.12.1 · En desarrollo",
   },
 
   // Resumen de Abyss Web en tres bloques

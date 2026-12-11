@@ -43,9 +43,16 @@
     if (enPrograma) window.ipc.postMessage(JSON.stringify({ accion, ...datos }));
   }
 
+  // Las versiones pasaron a ser por fecha (año.mes.número). Lo instalado con el nombre de antes
+  // es el mismo programa que su primera versión por fecha, así que no se pide actualizarlo.
+  const VERSIONES_VIEJAS = { "0.1.0": "26.12.1" };
+
   // El programa llama a esta función cada vez que algo cambia
   window.abyssEstado = (estado) => {
     E = estado || E;
+    for (const s of Object.values(E.programas || {})) {
+      if (s.instalada) s.instalada = VERSIONES_VIEJAS[s.instalada] || s.instalada;
+    }
     actualizarPartes();
   };
 
@@ -325,7 +332,7 @@
       const s = E.programas?.[id] || {};
       if (s.abierto) return `Abierto ahora · versión ${s.instalada}`;
       if (s.instalada) return `Instalado · versión ${s.instalada}`;
-      if (s.disponible) return `Versión ${s.disponible} · Gratis`;
+      if (s.disponible) return `Versión ${s.disponible} · Windows`;
       return "Disponible en Abyss Web";
     },
 
