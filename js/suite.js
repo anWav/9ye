@@ -420,6 +420,20 @@
 
   $("#buscar").addEventListener("click", () => enviar("buscar"));
 
+  // Recargar: vuelve a cargar la página (con los últimos cambios) y la lista de programas.
+  // Lo que se esté descargando sigue: eso lo hace el programa, no la página.
+  function recargar() {
+    enviar("buscar");
+    location.reload();
+  }
+  $("#recargar").addEventListener("click", recargar);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "F5" || (e.ctrlKey && e.key.toLowerCase() === "r")) {
+      e.preventDefault();
+      recargar();
+    }
+  });
+
   const aviso = $("#aviso");
   let porDesinstalar = null;
 
