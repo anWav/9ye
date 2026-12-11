@@ -57,6 +57,11 @@ registrarCatalogo("novedades", {
       descripcion: "La maquetación de revistas, libros y documentos ya se instala en Windows desde Abyss Suite, además de abrirse en el navegador.",
     },
     {
+      nombre: "Mantling", logo: imagenesPrograma("mantling").logo, acento: "#e62828",
+      categoria: "Programas", tipo: "v26.12.1", estado: "Windows",
+      descripcion: "El dibujo de planos y diseños técnicos ya se instala en Windows desde Abyss Suite, además de abrirse en el navegador.",
+    },
+    {
       nombre: "Abyss Web", acento: "#02f2c3",
       categoria: "Navegador", tipo: "v26.12.1", estado: `${PROGRAMAS.length} programas`,
       descripcion: `Los ${PROGRAMAS.length} programas se abren en el navegador sin instalar nada, todos con las mismas fuentes.`,

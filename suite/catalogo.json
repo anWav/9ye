@@ -89,11 +89,13 @@
       "tipo": "Dibujo técnico (CAD)",
       "color": "#e62828",
       "logo": "https://abyss-cv5.pages.dev/img/programas/mantling/logo.webp",
-      "version": null,
-      "url": "",
-      "sha256": "",
-      "tamano": 0,
-      "ejecutable": "Mantling.exe"
+      "version": "26.12.1",
+      "url": "https://github.com/anWav/9ye-st9/releases/download/mantling-v26.12.1/mantling-26.12.1-windows.zip",
+      "sha256": "a21fce990dabaa49e3bd8e3a22524fc5b3ba2712e11d22f94b30b6df791a8a6a",
+      "tamano": 41270107,
+      "ejecutable": "Mantling.exe",
+      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/mantling-26.12.1-windows.zip",
+      "partes": 2
     },
     {
       "id": "sealroom",
