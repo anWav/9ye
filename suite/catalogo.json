@@ -39,11 +39,13 @@
       "tipo": "Diseño editorial",
       "color": "#ff3366",
       "logo": "https://abyss-cv5.pages.dev/img/programas/tortuing/logo.webp",
-      "version": null,
-      "url": "",
-      "sha256": "",
-      "tamano": 0,
-      "ejecutable": "Tortuing.exe"
+      "version": "26.12.1",
+      "url": "https://github.com/anWav/9ye-st9/releases/download/tortuing-v26.12.1/tortuing-26.12.1-windows.zip",
+      "sha256": "bcfba3ba6f45176c51f230bb8c6ea9e5a9bdb9ea239cee1cc103b0d6440f2ba6",
+      "tamano": 96882712,
+      "ejecutable": "Tortuing.exe",
+      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/tortuing-26.12.1-windows.zip",
+      "partes": 5
     },
     {
       "id": "whalsing",

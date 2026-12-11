@@ -52,6 +52,11 @@ registrarCatalogo("novedades", {
       descripcion: "El ilustrador vectorial ya se instala en Windows desde Abyss Suite, además de abrirse en el navegador.",
     },
     {
+      nombre: "Tortuing", logo: imagenesPrograma("tortuing").logo, acento: "#ff3366",
+      categoria: "Programas", tipo: "v26.12.1", estado: "Windows",
+      descripcion: "La maquetación de revistas, libros y documentos ya se instala en Windows desde Abyss Suite, además de abrirse en el navegador.",
+    },
+    {
       nombre: "Abyss Web", acento: "#02f2c3",
       categoria: "Navegador", tipo: "v26.12.1", estado: `${PROGRAMAS.length} programas`,
       descripcion: `Los ${PROGRAMAS.length} programas se abren en el navegador sin instalar nada, todos con las mismas fuentes.`,
