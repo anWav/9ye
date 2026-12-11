@@ -164,7 +164,39 @@
       </section>
       ${fuera}
       <div data-parte="suite"></div>
-      <div class="herramientas">${bloques}</div>`;
+      <section class="suite-grupo" data-grupo="instalados" hidden>
+        <h2 class="suite-grupo__titulo">Instalados <span data-cuenta></span></h2>
+        <div class="herramientas"></div>
+      </section>
+      <section class="suite-grupo" data-grupo="sin-instalar">
+        <h2 class="suite-grupo__titulo"><span data-titulo>${enPrograma ? "Sin instalar" : "Programas"}</span> <span data-cuenta></span></h2>
+        <div class="herramientas">${bloques}</div>
+      </section>`;
+  }
+
+  // Reparte las tarjetas del inicio: arriba las instaladas y abajo las demás (primero las que se
+  // pueden instalar, después las que llegan pronto). Solo mueve las tarjetas cuando algo cambia.
+  function repartirTarjetas() {
+    const instalados = document.querySelector('[data-grupo="instalados"]');
+    const resto = document.querySelector('[data-grupo="sin-instalar"]');
+    if (!instalados || !resto) return;
+    const s = (id) => E.programas?.[id] || {};
+    const orden = (p) => (s(p.id).instalada ? 0 : s(p.id).disponible ? 1 : 2);
+    const clave = PROGRAMAS.map((p) => (enPrograma ? orden(p) : 1)).join("");
+    if (resto.dataset.clave === clave) return; // nada cambió desde la última vez
+    resto.dataset.clave = clave;
+    const tarjeta = (id) => document.querySelector(`[data-tarjeta="${id}"]`);
+    const lista = PROGRAMAS.map((p, i) => ({ p, i, o: enPrograma ? orden(p) : 1 }))
+      .sort((a, b) => a.o - b.o || a.i - b.i);
+    for (const { p, o } of lista) {
+      const el = tarjeta(p.id);
+      if (el) (o === 0 ? instalados : resto).querySelector(".herramientas").appendChild(el);
+    }
+    for (const g of [instalados, resto]) {
+      const n = g.querySelectorAll("[data-tarjeta]").length;
+      g.hidden = n === 0;
+      g.querySelector("[data-cuenta]").textContent = n;
+    }
   }
 
   // Página del programa: la misma de Abyss Web, con el rectángulo de acceso para instalar o abrir
@@ -341,6 +373,7 @@
   let avisoVisto = null, avisoOculto = false, avisoReloj = 0;
 
   function actualizarPartes() {
+    repartirTarjetas();
     document.querySelectorAll("[data-tarjeta]").forEach((el) => {
       el.classList.toggle("herramienta--sin-instalar", enPrograma && !E.programas?.[el.dataset.tarjeta]?.instalada);
     });
