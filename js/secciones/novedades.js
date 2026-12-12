@@ -42,24 +42,9 @@ registrarCatalogo("novedades", {
       descripcion: "Los programas instalados van arriba, a color, y se abren con un toque; los demás van abajo en blanco y negro. Nuevo botón Recargar (F5).",
     },
     {
-      nombre: "Pholfing", logo: imagenesPrograma("pholfing").logo, acento: "#31a8ff",
-      categoria: "Programas", tipo: "v26.12.1", estado: "Windows",
-      descripcion: "El editor de imágenes ya se instala en Windows desde Abyss Suite, además de abrirse en el navegador.",
-    },
-    {
-      nombre: "Octoking", logo: imagenesPrograma("octoking").logo, acento: "#ff9a00",
-      categoria: "Programas", tipo: "v26.12.1", estado: "Windows",
-      descripcion: "El ilustrador vectorial ya se instala en Windows desde Abyss Suite, además de abrirse en el navegador.",
-    },
-    {
-      nombre: "Tortuing", logo: imagenesPrograma("tortuing").logo, acento: "#ff3366",
-      categoria: "Programas", tipo: "v26.12.1", estado: "Windows",
-      descripcion: "La maquetación de revistas, libros y documentos ya se instala en Windows desde Abyss Suite, además de abrirse en el navegador.",
-    },
-    {
-      nombre: "Mantling", logo: imagenesPrograma("mantling").logo, acento: "#e62828",
-      categoria: "Programas", tipo: "v26.12.1", estado: "Windows",
-      descripcion: "El dibujo de planos y diseños técnicos ya se instala en Windows desde Abyss Suite, además de abrirse en el navegador.",
+      nombre: "Los 9 en Windows", acento: "#31a8ff",
+      categoria: "Programas", tipo: "v26.12.1", estado: `${PROGRAMAS.length} programas`,
+      descripcion: `${PROGRAMAS.map((p) => emojiPrograma(p.id)).join(" ")} ya se instalan en Windows desde Abyss Suite, además de abrirse en el navegador.`,
     },
     {
       nombre: "Abyss Web", acento: "#02f2c3",

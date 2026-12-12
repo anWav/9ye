@@ -53,11 +53,13 @@
       "tipo": "Producción de audio",
       "color": "#ea77ff",
       "logo": "https://abyss-cv5.pages.dev/img/programas/whalsing/logo.webp",
-      "version": null,
-      "url": "",
-      "sha256": "",
-      "tamano": 0,
-      "ejecutable": "Whalsing.exe"
+      "version": "26.12.1",
+      "url": "https://github.com/anWav/9ye-st9/releases/download/whalsing-v26.12.1/whalsing-26.12.1-windows.zip",
+      "sha256": "8130e624684e71bf247e9e1984028f667f22ad13474314c9e1409ce346ddec25",
+      "tamano": 26203739,
+      "ejecutable": "Whalsing.exe",
+      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/whalsing-26.12.1-windows.zip",
+      "partes": 2
     },
     {
       "id": "crabting",
@@ -65,11 +67,13 @@
       "tipo": "Edición de video",
       "color": "#02f2c3",
       "logo": "https://abyss-cv5.pages.dev/img/programas/crabting/logo.webp",
-      "version": null,
-      "url": "",
-      "sha256": "",
-      "tamano": 0,
-      "ejecutable": "Crabting.exe"
+      "version": "26.12.1",
+      "url": "https://github.com/anWav/9ye-st9/releases/download/crabting-v26.12.1/crabting-26.12.1-windows.zip",
+      "sha256": "c9a59a9643af085ebcb6996e724095c091a70cb659537c511d0b524905751ee9",
+      "tamano": 65363632,
+      "ejecutable": "Crabting.exe",
+      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/crabting-26.12.1-windows.zip",
+      "partes": 4
     },
     {
       "id": "cloweffect",
@@ -77,11 +81,13 @@
       "tipo": "Animación y efectos",
       "color": "#f8cc0c",
       "logo": "https://abyss-cv5.pages.dev/img/programas/cloweffect/logo.webp",
-      "version": null,
-      "url": "",
-      "sha256": "",
-      "tamano": 0,
-      "ejecutable": "Cloweffect.exe"
+      "version": "26.12.1",
+      "url": "https://github.com/anWav/9ye-st9/releases/download/cloweffect-v26.12.1/cloweffect-26.12.1-windows.zip",
+      "sha256": "ee4ef340651f0f0ae2825d051185647a4e76c7d1b316187f52ae8c8d516dd2d1",
+      "tamano": 59320006,
+      "ejecutable": "Cloweffect.exe",
+      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/cloweffect-26.12.1-windows.zip",
+      "partes": 3
     },
     {
       "id": "mantling",
@@ -103,11 +109,13 @@
       "tipo": "Revelado y biblioteca de fotos",
       "color": "#afd3e9",
       "logo": "https://abyss-cv5.pages.dev/img/programas/sealroom/logo.webp",
-      "version": null,
-      "url": "",
-      "sha256": "",
-      "tamano": 0,
-      "ejecutable": "Sealroom.exe"
+      "version": "26.12.1",
+      "url": "https://github.com/anWav/9ye-st9/releases/download/sealroom-v26.12.1/sealroom-26.12.1-windows.zip",
+      "sha256": "027cee0596f895538b63fbfc81967ca5c910e9aa9668ff5ae084418d1cec7cc0",
+      "tamano": 71476960,
+      "ejecutable": "Sealroom.exe",
+      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/sealroom-26.12.1-windows.zip",
+      "partes": 4
     },
     {
       "id": "jellyon",
@@ -115,11 +123,13 @@
       "tipo": "Animación 2D",
       "color": "#a1cd42",
       "logo": "https://abyss-cv5.pages.dev/img/programas/jellyon/logo.webp",
-      "version": null,
-      "url": "",
-      "sha256": "",
-      "tamano": 0,
-      "ejecutable": "Jellyon.exe"
+      "version": "26.12.1",
+      "url": "https://github.com/anWav/9ye-st9/releases/download/jellyon-v26.12.1/jellyon-26.12.1-windows.zip",
+      "sha256": "6334cdfb1264abb8bf3e40a70d5d20fabdce01ba06422de4447155a35676e2d2",
+      "tamano": 26255741,
+      "ejecutable": "Jellyon.exe",
+      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/jellyon-26.12.1-windows.zip",
+      "partes": 2
     }
   ]
 }
