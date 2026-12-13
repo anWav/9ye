@@ -17,14 +17,14 @@ registrarCatalogo("novedades", {
     Lo nuevo en Abyss, versión por versión. Cada versión lleva la fecha en su número:
     la v26.12.1 es la primera de diciembre de 2026.`,
 
-  // Rectángulo de descarga de la última versión
+  // Rectángulo de la última versión: lleva a Abyss Suite o a Abyss Web
   descarga: {
     etiqueta: "Última versión",
     titulo: "Abyss v26.12.3",
-    texto: "Descarga Abyss Suite para Windows o usa los programas en tu navegador con Abyss Web.",
+    texto: "Instala Abyss Suite en Windows o usa los programas en tu navegador con Abyss Web.",
     encabezado: "Elige dónde usar",
     opciones: [
-      { icono: "windows", texto: "Windows", enlace: "suite/Abyss.exe", descargar: true },
+      { icono: "windows", texto: "Windows", enlace: "#abyss-suite" }, // lleva a la pestaña Abyss Suite
       { icono: "web", texto: "Web", enlace: "#abyss-web" },
     ],
     nota: "Diciembre de 2026",
