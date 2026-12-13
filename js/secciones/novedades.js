@@ -20,7 +20,7 @@ registrarCatalogo("novedades", {
   // Rectángulo de descarga de la última versión
   descarga: {
     etiqueta: "Última versión",
-    titulo: "Abyss v26.12.2",
+    titulo: "Abyss v26.12.3",
     texto: "Descarga Abyss Suite para Windows o usa los programas en tu navegador con Abyss Web.",
     encabezado: "Elige dónde usar",
     opciones: [
@@ -33,8 +33,8 @@ registrarCatalogo("novedades", {
   elementos: [
     {
       nombre: "Abyss Suite", logo: "img/abyss/logo.webp", acento: "#6f6bff",
-      categoria: "Escritorio", tipo: "v26.12.2", estado: "Mejora",
-      descripcion: "Al abrir un programa, Abyss Suite se oculta y el programa se abre maximizado. Cuando lo cierras, la suite vuelve a aparecer.",
+      categoria: "Escritorio", tipo: "v26.12.3", estado: "Mejora",
+      descripcion: "Al abrir un programa, Abyss Suite se oculta y el programa se abre maximizado, aunque recuerde otro tamaño. Cuando lo cierras, la suite vuelve a aparecer.",
     },
     {
       nombre: "Abyss Suite", logo: "img/abyss/logo.webp", acento: "#6f6bff",
