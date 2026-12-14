@@ -1,0 +1,178 @@
+/* ==========================================================
+   ABYSS — Ventana de la cuenta (js/cuenta.js)
+   Se usa en la página, Abyss Web, Abyss Suite y el panel.
+   ========================================================== */
+
+.cuenta {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(0, 0, 0, .6);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.cuenta[hidden] { display: none; }
+
+.cuenta__caja {
+  position: relative;
+  width: min(420px, 100%);
+  max-height: calc(100vh - 36px);
+  overflow: auto;
+  border: 1px solid var(--linea, rgba(255, 255, 255, .18));
+  background: #0b0b0c;
+  color: var(--tinta, #f2f2f2);
+  font-family: var(--fuente-texto, Inter, system-ui, sans-serif);
+}
+
+.cuenta__cuerpo { padding: 26px 24px 24px; }
+
+.cuenta .etiqueta {
+  margin: 0;
+  font-family: var(--fuente-boton, "Space Mono", monospace);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gris, #8a8a8a);
+}
+
+.cuenta h2 {
+  margin: 8px 0 8px;
+  font-family: var(--fuente-titulo, "Amarante", serif);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.cuenta__texto {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--tinta-suave, rgba(242, 242, 242, .8));
+}
+
+.cuenta__rol {
+  display: inline-block;
+  margin: 0 0 20px;
+  padding: 4px 8px;
+  border: 1px solid var(--linea, rgba(255, 255, 255, .18));
+  font-family: var(--fuente-boton, "Space Mono", monospace);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.cuenta__cerrar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: none;
+  color: var(--gris, #8a8a8a);
+  cursor: pointer;
+}
+
+.cuenta__cerrar:hover { color: var(--tinta, #f2f2f2); }
+
+.cuenta__cerrar svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.cuenta__formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cuenta__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--gris, #8a8a8a);
+}
+
+.cuenta__campo input {
+  padding: 11px 12px;
+  border: 1px solid var(--linea, rgba(255, 255, 255, .18));
+  background: rgba(255, 255, 255, .04);
+  color: var(--tinta, #f2f2f2);
+  font: 14px var(--fuente-texto, Inter, system-ui, sans-serif);
+  outline: none;
+}
+
+.cuenta__campo input:focus { border-color: var(--tinta, #f2f2f2); }
+
+/* Campo con el @ del instituto fijo a la derecha: [luis][@abyss.dev] */
+.cuenta__con-sufijo { display: flex; }
+.cuenta__con-sufijo input { flex: 1; min-width: 0; }
+.cuenta__con-sufijo em,
+.panel-sufijo {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--linea, rgba(255, 255, 255, .18));
+  border-left: 0;
+  font: 14px var(--fuente-texto, Inter, system-ui, sans-serif);
+  font-style: normal;
+  color: var(--gris, #8a8a8a);
+  white-space: nowrap;
+}
+
+.cuenta__error {
+  margin: 0;
+  min-height: 1em;
+  font-size: 13px;
+  color: #ff8a8a;
+}
+
+.cuenta__error:empty { display: none; }
+
+.cuenta__acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cuenta__boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 18px;
+  border: 1px solid var(--tinta, #f2f2f2);
+  background: var(--tinta, #f2f2f2);
+  color: var(--fondo, #000);
+  font-family: var(--fuente-boton, "Space Mono", monospace);
+  font-size: 11px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+
+.cuenta__boton:hover {
+  background: transparent;
+  color: var(--tinta, #f2f2f2);
+}
+
+.cuenta__boton:disabled { opacity: .5; cursor: progress; }
+
+.cuenta__boton--secundario {
+  background: transparent;
+  color: var(--tinta, #f2f2f2);
+  border-color: var(--linea, rgba(255, 255, 255, .18));
+}
+
+.cuenta__boton--secundario:hover { border-color: var(--tinta, #f2f2f2); }

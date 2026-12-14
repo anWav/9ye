@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Panel — Abyss</title>
+
+  <!-- Fuentes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amarante&family=Space+Mono:wght@700&family=Inter:wght@400;500;600&display=swap">
+
+  <!-- Mismo diseño que Abyss Web + lo propio del panel -->
+  <link rel="stylesheet" href="css/web.css">
+  <link rel="stylesheet" href="css/secciones/catalogo.css">
+  <link rel="stylesheet" href="css/cuenta.css">
+  <link rel="stylesheet" href="css/panel.css">
+</head>
+<body>
+
+  <!-- =========================================================
+       PANEL DE DESARROLLADORES
+       - Estadísticas: descargas, instalaciones y uso de los programas
+       - Novedades: publicar lo nuevo sin tocar código
+       - Cuentas: crear y administrar cuentas (solo administradores)
+       - Mi cuenta: cambiar la contraseña
+       Solo funciona con sesión iniciada (js/cuenta.js).
+       ========================================================= -->
+  <div class="app" id="app">
+
+    <aside class="lateral" id="lateral">
+      <header class="lateral__cabecera">
+        <a class="lateral__marca" href="index.html" title="Volver a Abyss">Panel</a>
+        <button class="lateral__plegar" id="plegar" type="button" aria-label="Plegar menú">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/></svg>
+        </button>
+      </header>
+
+      <nav class="lateral__nav" id="lateral-nav" aria-label="Panel"></nav>
+
+      <footer class="lateral__pie">
+        <a class="lateral__volver" href="index.html" title="Volver a Abyss">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          <span class="lateral__texto">Volver a Abyss</span>
+        </a>
+      </footer>
+    </aside>
+
+    <div class="principal">
+      <header class="barra">
+        <button class="barra__menu" id="abrir-menu" type="button" aria-label="Abrir menú">
+          <span></span><span></span>
+        </button>
+        <p class="barra__ruta" id="barra-ruta">Panel</p>
+        <a class="barra__cuenta" href="#" data-cuenta>Cuenta</a>
+      </header>
+
+      <main class="contenido" id="contenido"></main>
+    </div>
+  </div>
+
+  <!-- Confirmar antes de borrar algo -->
+  <div class="aviso" id="aviso" hidden>
+    <div class="aviso__caja" role="alertdialog" aria-modal="true" aria-labelledby="aviso-titulo" aria-describedby="aviso-texto">
+      <p class="etiqueta">Confirmar</p>
+      <h2 id="aviso-titulo"></h2>
+      <p id="aviso-texto"></p>
+      <div class="aviso__botones">
+        <button type="button" data-accion="cancelar">Cancelar</button>
+        <button type="button" data-accion="aceptar" class="aviso__principal">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/catalogo-programas.js"></script>
+  <script src="js/plantilla-catalogo.js"></script>
+  <script src="js/cuenta.js"></script>
+  <script src="js/panel.js"></script>
+</body>
+</html>

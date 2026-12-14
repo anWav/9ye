@@ -10,3 +10,7 @@ Thumbs.db
 
 # Archivos de trabajo de Abyss Suite (tienen su propio repositorio, 9ye-st9)
 _escritorio/
+
+# Pruebas locales del servidor (npx wrangler pages dev)
+.wrangler/
+node_modules/

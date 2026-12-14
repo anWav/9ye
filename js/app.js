@@ -330,7 +330,15 @@
     if (!encabezado.contains(e.target)) cerrarMenus();
   });
 
-  // Botón "Cuenta" (#boton-cuenta): pendiente, aquí irá el inicio de sesión.
+  // Botón "Cuenta" (#boton-cuenta): lo maneja js/cuenta.js (atributo data-cuenta).
+
+  // Una pestaña cambió su contenido (ej. Novedades llegaron del servidor): si está abierta, se redibuja
+  window.addEventListener("abyss:seccion-cambiada", (e) => {
+    const seccion = secciones[e.detail];
+    if (!seccion || seccion !== seccionActual) return;
+    panel.contenido.innerHTML = seccion.dibujar?.() ?? "";
+    seccion.alMostrar?.(panel.raiz);
+  });
 
 
   /* 7. TECLADO ============================================ */

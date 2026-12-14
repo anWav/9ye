@@ -1,0 +1,94 @@
+/* ==========================================================
+   ABYSS — tablas de la base de datos (D1: abyss-db)
+   ----------------------------------------------------------
+   No hay que crearlas a mano: el servidor las crea solo la primera
+   vez que alguien usa /api (CREATE TABLE IF NOT EXISTS).
+
+   institutos → Abyss (@abyss.dev) y cada institución con su @ propio
+   usuarios   → las cuentas: nombre@dominio del instituto (no hay registro
+                público; no son correos reales)
+   sesiones   → sesiones abiertas (solo la huella de la cookie)
+   fallos     → intentos fallidos de inicio de sesión (para bloquear)
+   novedades  → las tarjetas de la pestaña Novedades
+   eventos    → estadísticas: cuántas veces pasó algo cada día
+                (no guarda quién fue)
+
+   Si agregas una columna nueva, usa ALTER TABLE aquí abajo para que
+   también se agregue en la base que ya existe.
+   ========================================================== */
+
+export const TABLAS = [
+  `CREATE TABLE IF NOT EXISTS institutos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nombre TEXT NOT NULL,
+    dominio TEXT NOT NULL UNIQUE COLLATE NOCASE, -- lo que va después de la @, ej. ejemplo.edu
+    tipo TEXT NOT NULL DEFAULT 'instituto',      -- 'abyss' (el equipo) o 'instituto'
+    activo INTEGER NOT NULL DEFAULT 1,
+    creado TEXT NOT NULL,
+    creado_por TEXT
+  )`,
+  `CREATE TABLE IF NOT EXISTS usuarios (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cuenta TEXT NOT NULL UNIQUE COLLATE NOCASE,  -- nombre@dominio, ej. luis@abyss.dev
+    instituto_id INTEGER NOT NULL,
+    nombre TEXT NOT NULL,
+    rol TEXT NOT NULL,                           -- Abyss: 'admin' o 'desarrollador'
+                                                 -- instituto: 'instituto', 'maestro' o 'alumno'
+    hash TEXT NOT NULL,                          -- contraseña cifrada (PBKDF2)
+    sal TEXT NOT NULL,
+    iteraciones INTEGER NOT NULL,
+    activo INTEGER NOT NULL DEFAULT 1,
+    cambiar_contrasena INTEGER NOT NULL DEFAULT 0, -- 1 = tiene contraseña temporal
+    creado TEXT NOT NULL,
+    ultimo_acceso TEXT
+  )`,
+  `CREATE TABLE IF NOT EXISTS sesiones (
+    huella TEXT PRIMARY KEY,                     -- SHA-256 de la cookie
+    usuario_id INTEGER NOT NULL,
+    creada TEXT NOT NULL,
+    expira TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS fallos (
+    cuenta TEXT NOT NULL COLLATE NOCASE,
+    momento TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS novedades (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nombre TEXT NOT NULL,
+    categoria TEXT NOT NULL,
+    version TEXT NOT NULL,                       -- año.mes.número, ej. 26.12.1
+    estado TEXT NOT NULL,                        -- etiqueta: Nueva, Mejora…
+    descripcion TEXT NOT NULL,                   -- {pholfing}, {todos}… ponen íconos
+    icono TEXT NOT NULL DEFAULT '',              -- '', 'abyss' o el id de un programa
+    acento TEXT NOT NULL DEFAULT '#6f6bff',
+    orden INTEGER NOT NULL,                      -- la más alta va primero
+    autor TEXT,
+    creada TEXT NOT NULL,
+    editada TEXT
+  )`,
+  `CREATE TABLE IF NOT EXISTS eventos (
+    dia TEXT NOT NULL,                           -- AAAA-MM-DD
+    evento TEXT NOT NULL,                        -- descarga-suite, instalar, abrir, abrir-web
+    programa TEXT NOT NULL DEFAULT '',
+    cuenta INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (dia, evento, programa)
+  )`,
+];
+
+// Las novedades que ya estaban en la página, para que no empiece vacía
+export async function sembrarNovedades(db) {
+  const hay = await db.prepare("SELECT COUNT(*) AS n FROM novedades").first("n");
+  if (hay > 0) return;
+  const ahora = new Date().toISOString();
+  const lista = [
+    ["Abyss Suite", "Escritorio", "26.12.3", "Mejora", "Al abrir un programa, Abyss Suite se oculta y el programa se abre maximizado, aunque recuerde otro tamaño. Cuando lo cierras, la suite vuelve a aparecer.", "abyss", "#6f6bff"],
+    ["Abyss Suite", "Escritorio", "26.12.1", "Nueva", "Hecha de nuevo con la misma interfaz de Abyss Web. Instala, abre, actualiza y desinstala los programas, se actualiza sola y, si se corta el internet, la descarga sigue donde se quedó.", "abyss", "#6f6bff"],
+    ["Inicio de la suite", "Abyss Suite", "26.12.1", "Mejora", "Los programas instalados van arriba, a color, y se abren con un toque; los demás van abajo en blanco y negro. Nuevo botón Recargar (F5).", "", "#68FF30"],
+    ["Los 9 en Windows", "Programas", "26.12.1", "9 programas", "{todos} ya se instalan en Windows desde Abyss Suite, además de abrirse en el navegador.", "", "#31a8ff"],
+    ["Abyss Web", "Navegador", "26.12.1", "9 programas", "Los 9 programas se abren en el navegador sin instalar nada, todos con las mismas fuentes.", "", "#02f2c3"],
+    ["La página", "Abyss", "26.12.1", "Mejora", "Nuevas pestañas de Contacto y Novedades, capturas de cada programa y versiones por fecha.", "", "#FF307C"],
+  ];
+  await db.batch(lista.map((n, i) =>
+    db.prepare(`INSERT INTO novedades (nombre, categoria, version, estado, descripcion, icono, acento, orden, autor, creada)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Abyss', ?)`).bind(...n, lista.length - i, ahora)));
+}

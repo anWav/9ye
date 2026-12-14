@@ -181,6 +181,7 @@
     limpiarPagina?.();
     limpiarPagina = null;
     $("#contenido").innerHTML = abierto ? vistaApp(p) : p ? vistaPaginaPrograma(p) : vistaInicio();
+    if (abierto) window.AbyssCuenta?.evento("abrir-web", p.id); // para las estadísticas
     if (p && !abierto && PAGINAS_PROGRAMA[p.id]) montarPaginaPrograma(p);
     $("#contenido").classList.toggle("contenido--app", abierto);
     $("#contenido").scrollTop = 0;

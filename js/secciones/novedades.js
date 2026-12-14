@@ -3,10 +3,12 @@
    - Diseño: js/plantilla-catalogo.js
    - Una tarjeta por cambio. Las versiones van por fecha:
      año.mes.número (26.12.1 = 2026, diciembre, primera del mes).
-     Para agregar una versión nueva, pon su tarjeta al principio.
+   - Las novedades se escriben en el panel de desarrolladores
+     (panel.html) y llegan de /api/novedades. Las de abajo solo se
+     muestran si el servidor no responde (por ejemplo con Live Server).
    ========================================================== */
 
-registrarCatalogo("novedades", {
+const NOVEDADES = {
   titulo: "Novedades",
   etiqueta: "Novedades",
   sinLogos: true,       // sin logo al lado del título
@@ -20,7 +22,7 @@ registrarCatalogo("novedades", {
   // Rectángulo de la última versión: lleva a Abyss Suite o a Abyss Web
   descarga: {
     etiqueta: "Última versión",
-    titulo: "Abyss v26.12.3",
+    titulo: "Abyss v26.12.3", // se cambia por la versión de la novedad más reciente
     texto: "Instala Abyss Suite en Windows o usa los programas en tu navegador con Abyss Web.",
     encabezado: "Elige dónde usar",
     opciones: [
@@ -62,4 +64,22 @@ registrarCatalogo("novedades", {
       descripcion: "Nuevas pestañas de Contacto y Novedades, capturas de cada programa y versiones por fecha.",
     },
   ],
-});
+};
+
+registrarCatalogo("novedades", NOVEDADES);
+
+// Las novedades publicadas desde el panel
+(async () => {
+  try {
+    const r = await fetch("/api/novedades", { headers: { accept: "application/json" } });
+    if (!r.ok || !(r.headers.get("content-type") || "").includes("json")) return;
+    const { novedades } = await r.json();
+    if (!novedades?.length) return;
+    NOVEDADES.elementos.splice(0, NOVEDADES.elementos.length, ...novedades.map(novedadAElemento));
+    NOVEDADES.descarga.titulo = `Abyss v${novedades[0].version}`;
+    // Si la pestaña ya está abierta, se vuelve a dibujar
+    window.dispatchEvent(new CustomEvent("abyss:seccion-cambiada", { detail: "novedades" }));
+  } catch {
+    /* sin servidor: se quedan las de arriba */
+  }
+})();
