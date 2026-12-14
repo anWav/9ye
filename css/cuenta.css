@@ -50,6 +50,8 @@ html.ventana-abierta { overflow: hidden; }
   transition: color .2s ease, background .2s ease;
 }
 
+.ventana__cerrar[hidden] { display: none; }
+
 .ventana__cerrar:hover { color: var(--tinta, #f2f2f2); background: var(--resalte, rgba(255, 255, 255, .06)); }
 
 .ventana__cerrar svg {

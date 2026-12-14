@@ -9,7 +9,7 @@
    3. Estadísticas            (equipo de Abyss)
    4. Novedades               (equipo de Abyss)
    5. Institutos              (equipo de Abyss)
-   6. Cuentas de un instituto (admin: equipo de Abyss; instituto: el suyo)
+   6. Cuentas de un instituto (admin: equipo de Abyss; instituto y administración: el suyo)
    7. Mi cuenta               (todos)
    8. Ventanas (formulario, confirmar, contraseña) y avisos
    Los datos vienen de /api (functions/api) con la sesión de js/cuenta.js.
@@ -36,7 +36,7 @@
     "mi-cuenta": `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>`,
   };
 
-  // quien: equipo (admin y desarrollador), admin, instituto o todos
+  // quien: equipo (admin y desarrollador), admin, instituto (instituto y administración) o todos
   const VISTAS = {
     estadisticas: { titulo: "Estadísticas", dibujar: vistaEstadisticas, quien: "equipo" },
     novedades: { titulo: "Novedades", dibujar: vistaNovedades, quien: "equipo" },
@@ -46,9 +46,10 @@
     "mi-cuenta": { titulo: "Mi cuenta", dibujar: vistaMiCuenta, quien: "todos" },
   };
   const esEquipo = (u) => u.rol === "admin" || u.rol === "desarrollador";
+  const esDelInstituto = (u) => u.rol === "instituto" || u.rol === "administracion";
   const puedeVer = (v) => v.quien === "todos" || (v.quien === "equipo" && esEquipo(usuario))
-    || (v.quien === "admin" && usuario.rol === "admin") || (v.quien === "instituto" && usuario.rol === "instituto");
-  const vistaInicial = () => (esEquipo(usuario) ? "estadisticas" : usuario.rol === "instituto" ? "mi-instituto" : "mi-cuenta");
+    || (v.quien === "admin" && usuario.rol === "admin") || (v.quien === "instituto" && esDelInstituto(usuario));
+  const vistaInicial = () => (esEquipo(usuario) ? "estadisticas" : esDelInstituto(usuario) ? "mi-instituto" : "mi-cuenta");
 
   let usuario = null;
 
@@ -443,9 +444,21 @@
   /* 6. CUENTAS DE UN INSTITUTO ============================= */
   const ROLES = {
     abyss: [["desarrollador", "Desarrollador"], ["admin", "Administrador"]],
-    instituto: [["alumno", "Alumno"], ["maestro", "Maestro"], ["instituto", "Instituto"]],
+    instituto: [["alumno", "Alumno"], ["maestro", "Maestro"], ["administracion", "Administración"], ["instituto", "Instituto"]],
   };
-  const COLOR_ROL = { alumno: "#b4e02a", maestro: "#31a8ff", instituto: "#ff9a00", desarrollador: "#6f6bff", admin: "#ff5a5a" };
+  const COLOR_ROL = { alumno: "#b4e02a", maestro: "#31a8ff", administracion: "#d1a6ff", instituto: "#ff9a00", desarrollador: "#6f6bff", admin: "#ff5a5a" };
+
+  // Los mismos permisos que el servidor (functions/api/_permisos.js)
+  function rolesQuePuede(inst) {
+    if (inst.tipo === "abyss") return usuario.rol === "admin" ? ["desarrollador", "admin"] : [];
+    if (esEquipo(usuario)) return ROLES.instituto.map(([v]) => v);
+    if (usuario.rol === "instituto") return ["alumno", "maestro", "administracion"];
+    if (usuario.rol === "administracion") return ["alumno", "maestro"];
+    return [];
+  }
+
+  // Maestros y alumnos entran con la contraseña que se les pone; las demás cuentas la cambian al entrar
+  const conTemporal = (rol) => rol !== "maestro" && rol !== "alumno";
   let filtroRol = "";
 
   // Sin institutoId: el instituto propio (el equipo de Abyss o el instituto que entró)
@@ -459,6 +472,8 @@
     }
     const roles = ROLES[inst.tipo];
     const nombreRol = Object.fromEntries(roles);
+    const puede = rolesQuePuede(inst);
+    const opciones = roles.filter(([v]) => puede.includes(v));
     if (!nombreRol[filtroRol]) filtroRol = "";
     const deAbyss = inst.tipo === "abyss";
     const cuantos = (rol) => cuentas.filter((c) => c.rol === rol).length;
@@ -476,17 +491,19 @@
         datos: `data-id="${c.id}" data-rol-tarjeta="${c.rol}" data-busqueda="${esc(`${c.nombre} ${c.cuenta}`.toLowerCase())}"`,
         acciones: soyYo
           ? `<a href="#mi-cuenta">Mi cuenta ↗</a>`
-          : `<span class="panel-botones">
-              <button type="button" data-rol>Rol</button>
-              <button type="button" data-restablecer>Contraseña</button>
-            </span>
-            <button type="button" data-activo>${c.activo ? "Desactivar" : "Activar"}</button>`,
+          : puede.includes(c.rol)
+            ? `<span class="panel-botones">
+                <button type="button" data-rol>Rol</button>
+                <button type="button" data-restablecer>Contraseña</button>
+              </span>
+              <button type="button" data-activo>${c.activo ? "Desactivar" : "Activar"}</button>`
+            : `<span>${c.rol === "instituto" ? "La cambia Abyss" : "La cambia el instituto"}</span>`,
       });
     }).join("");
 
     const resumen = deAbyss ? "" : `
       <div class="panel-resumen">
-        ${[["maestro", "Maestros"], ["alumno", "Alumnos"], ["instituto", "Cuenta principal"]]
+        ${[["maestro", "Maestros"], ["alumno", "Alumnos"], ["administracion", "Administración"], ["instituto", "Cuenta principal"]]
           .map(([r, t]) => `<p style="--acento:${COLOR_ROL[r]}"><strong>${numero(cuantos(r))}</strong><span>${t}</span></p>`).join("")}
       </div>`;
 
@@ -496,14 +513,18 @@
         ${[["", "Todas"], ...roles].map(([v, t]) => `<button type="button" data-filtro="${v}" class="${v === filtroRol ? "activo" : ""}">${t}</button>`).join("")}
       </span>`;
 
+    const textoFranja = deAbyss ? "Agrega a alguien al <strong>equipo de Abyss</strong>."
+      : puede.includes("administracion") ? `Crea cuentas de <strong>administración, maestros y alumnos</strong> con @${esc(inst.dominio)}.`
+      : `Crea cuentas de <strong>maestros y alumnos</strong> con @${esc(inst.dominio)}.`;
+
     donde.innerHTML = `
       ${institutoId ? `<a class="panel-volver" href="#institutos">← Todos los institutos</a>` : ""}
       ${cabecera(deAbyss ? "Equipo" : `@${esc(inst.dominio)}`, esc(deAbyss ? "Equipo de Abyss" : inst.nombre),
         deAbyss
           ? "Las cuentas del equipo de Abyss llevan @abyss.dev. Solo los administradores pueden crearlas."
-          : `Todas las cuentas de este instituto llevan @${esc(inst.dominio)}. Cada persona entra con la contraseña temporal que le des y la cambia la primera vez.`)}
+          : `Todas las cuentas de este instituto llevan @${esc(inst.dominio)}. Los maestros y alumnos entran con la contraseña que les pongas.`)}
       ${resumen}
-      ${franja(deAbyss ? "Agrega a alguien al <strong>equipo de Abyss</strong>." : `Crea la cuenta de un <strong>maestro o alumno</strong> con @${esc(inst.dominio)}.`, "Nueva cuenta", "data-nueva", ICONO_MAS)}
+      ${opciones.length ? franja(textoFranja, "Nueva cuenta", "data-nueva", ICONO_MAS) : ""}
       ${grupo("Cuentas", cuentas.length, `<div class="herramientas">${tarjetas}</div>${vacio("No hay cuentas con ese filtro.").replace("<p ", '<p id="sin-resultados" hidden ')}`, filtros)}`;
 
     // Buscar y filtrar por rol (sin volver a pedir al servidor)
@@ -525,23 +546,34 @@
     }));
     filtrar();
 
-    $("[data-nueva]", donde).addEventListener("click", () => {
+    // El campo de contraseña cambia según el rol: maestros y alumnos usan la que se escribe
+    const campoClave = (rol) => conTemporal(rol)
+      ? campo("contrasena", "Contraseña temporal (la cambiará al entrar)", `minlength="10" value="${contrasenaTemporal()}"`)
+      : campo("contrasena", "Contraseña", 'minlength="10" autocomplete="new-password" placeholder="Mínimo 10 caracteres"');
+
+    $("[data-nueva]", donde)?.addEventListener("click", () => {
+      const inicial = opciones.some(([v]) => v === filtroRol) ? filtroRol : opciones[0][0];
       formularioEmergente({
         etiqueta: deAbyss ? "Equipo de Abyss" : esc(inst.nombre),
         titulo: "Nueva cuenta",
-        texto: "Dale la cuenta y la contraseña temporal a la persona. Después, la contraseña ya no se puede ver.",
+        texto: "Dale la cuenta y la contraseña a la persona. Después, la contraseña ya no se puede ver.",
         ancho: true,
         campos: `
           <div class="ventana__fila">
             ${campo("nombre", "Nombre de la persona", 'maxlength="80"')}
-            <label class="ventana__campo"><span>Rol</span><select name="rol">${roles.map(([v, t]) => `<option value="${v}" ${v === filtroRol ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+            <label class="ventana__campo"><span>Rol</span><select name="rol">${opciones.map(([v, t]) => `<option value="${v}" ${v === inicial ? "selected" : ""}>${t}</option>`).join("")}</select></label>
           </div>
           ${campoCuenta(inst.dominio)}
-          ${campo("contrasena", "Contraseña temporal", `minlength="10" value="${contrasenaTemporal()}"`)}`,
+          <div data-clave>${campoClave(inicial)}</div>`,
         boton: "Crear cuenta",
+        alAbrir(form) {
+          form.rol.addEventListener("change", () => {
+            $("[data-clave]", form).innerHTML = campoClave(form.rol.value);
+          });
+        },
         async alEnviar(datos) {
           const { cuenta } = await pedir("/cuentas", { cuerpo: { ...datos, instituto: inst.id } });
-          await mostrarClave(`Cuenta de ${esc(datos.nombre)}`, cuenta.cuenta, datos.contrasena);
+          await mostrarClave(`Cuenta de ${esc(datos.nombre)}`, cuenta.cuenta, datos.contrasena, conTemporal(datos.rol));
           vistaCuentas(donde, institutoId);
         },
       });
@@ -557,7 +589,7 @@
           formularioEmergente({
             etiqueta: esc(c.cuenta),
             titulo: `Rol de ${esc(c.nombre)}`,
-            campos: `<label class="ventana__campo"><span>Rol</span><select name="rol">${roles.map(([v, t]) => `<option value="${v}" ${v === c.rol ? "selected" : ""}>${t}</option>`).join("")}</select></label>`,
+            campos: `<label class="ventana__campo"><span>Rol</span><select name="rol">${opciones.map(([v, t]) => `<option value="${v}" ${v === c.rol ? "selected" : ""}>${t}</option>`).join("")}</select></label>`,
             boton: "Guardar",
             async alEnviar(datos) {
               await pedir(`/cuentas/${c.id}`, { metodo: "PATCH", cuerpo: { rol: datos.rol } });
@@ -569,11 +601,27 @@
           if (c.activo && !(await confirmar(esc(c.cuenta), `¿Desactivar a ${esc(c.nombre)}?`, "No podrá entrar hasta que la vuelvas a activar. Se cierran sus sesiones abiertas.", "Desactivar"))) return;
           await pedir(`/cuentas/${c.id}`, { metodo: "PATCH", cuerpo: { activo: !c.activo } });
           vistaCuentas(donde, institutoId);
+        } else if ("restablecer" in boton.dataset && !conTemporal(c.rol)) {
+          // Maestros y alumnos: se escribe la contraseña nueva
+          formularioEmergente({
+            etiqueta: esc(c.cuenta),
+            titulo: `Contraseña de ${esc(c.nombre)}`,
+            texto: "Su contraseña de antes dejará de funcionar y se cerrarán sus sesiones abiertas.",
+            campos: `
+              ${campo("contrasena", "Contraseña nueva", 'minlength="10" autocomplete="new-password" placeholder="Mínimo 10 caracteres"')}
+              ${campo("repetir", "Repítela", 'minlength="10" autocomplete="new-password"')}`,
+            boton: "Guardar contraseña",
+            async alEnviar(datos) {
+              if (datos.contrasena !== datos.repetir) throw new Error("Las contraseñas no son iguales.");
+              await pedir(`/cuentas/${c.id}`, { metodo: "PATCH", cuerpo: { contrasena: datos.contrasena } });
+              avisoBreve("Contraseña cambiada.");
+            },
+          });
         } else if ("restablecer" in boton.dataset) {
           if (!(await confirmar(esc(c.cuenta), `¿Nueva contraseña para ${esc(c.nombre)}?`, "Su contraseña actual dejará de funcionar y tendrá que entrar con una temporal.", "Cambiar"))) return;
           const clave = contrasenaTemporal();
           await pedir(`/cuentas/${c.id}`, { metodo: "PATCH", cuerpo: { contrasena: clave } });
-          await mostrarClave(`Nueva contraseña de ${esc(c.nombre)}`, c.cuenta, clave);
+          await mostrarClave(`Nueva contraseña de ${esc(c.nombre)}`, c.cuenta, clave, true);
           vistaCuentas(donde, institutoId);
         }
       } catch (err) {
@@ -706,12 +754,16 @@
     });
   }
 
-  // Muestra la contraseña temporal una sola vez, con botón para copiarla
-  function mostrarClave(titulo, cuenta, clave) {
-    return confirmar("Guárdala ahora", titulo, "Dale estos datos a la persona por un medio seguro. Al entrar tendrá que elegir una contraseña propia.", "Listo", true, `
+  // Muestra la contraseña una sola vez, con botón para copiarla
+  function mostrarClave(titulo, cuenta, clave, temporal = true) {
+    return confirmar("Guárdala ahora", titulo,
+      temporal
+        ? "Dale estos datos a la persona por un medio seguro. Al entrar tendrá que elegir una contraseña propia."
+        : "Dale estos datos a la persona por un medio seguro. Entra con esta contraseña y puede cambiarla en Mi cuenta.",
+      "Listo", true, `
       <div class="ventana__campos">
         <div class="ventana__dato"><span>Cuenta</span><strong>${esc(cuenta)}</strong></div>
-        <div class="ventana__dato"><span>Contraseña temporal</span><code>${esc(clave)}</code></div>
+        <div class="ventana__dato"><span>${temporal ? "Contraseña temporal" : "Contraseña"}</span><code>${esc(clave)}</code></div>
       </div>
       <div class="ventana__botones"><button type="button" data-copiar="${esc(clave)}">Copiar contraseña</button></div>`);
   }

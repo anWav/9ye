@@ -1,8 +1,9 @@
 /* Quién puede hacer qué
    - Equipo de Abyss (admin, desarrollador): estadísticas, novedades e institutos.
      Solo un admin crea o cambia cuentas de Abyss (@abyss.dev).
-   - Instituto (su cuenta principal): crea y cambia las cuentas de SU instituto
-     (maestros, alumnos y otras cuentas de instituto).
+   - Instituto (su cuenta principal): crea y cambia las cuentas de administración,
+     maestros y alumnos de SU instituto. No puede crear otras cuentas de instituto.
+   - Administración: crea y cambia las cuentas de maestros y alumnos de su instituto.
    - Maestro y alumno: solo su propia cuenta. */
 import { error, esEquipo, ROLES } from "./_lib.js";
 
@@ -16,11 +17,16 @@ export function exigir(data, nivel = "equipo") {
   return null;
 }
 
-// ¿Puede esta cuenta administrar las cuentas del instituto `inst` (con ese rol)?
-export function puedeAdministrar(u, inst, rol) {
-  if (!u || !inst) return false;
-  if (rol && !ROLES[inst.tipo]?.includes(rol)) return false;
-  if (inst.tipo === "abyss") return u.rol === "admin";
-  if (esEquipo(u)) return true;
-  return u.rol === "instituto" && u.instituto_id === inst.id;
+// Los roles que esta cuenta puede crear o cambiar en el instituto `inst`
+export function rolesQuePuede(u, inst) {
+  if (!u || !inst) return [];
+  if (inst.tipo === "abyss") return u.rol === "admin" ? ROLES.abyss : [];
+  if (esEquipo(u)) return ROLES.instituto;
+  if (u.instituto_id !== inst.id) return [];
+  if (u.rol === "instituto") return ["administracion", "maestro", "alumno"];
+  if (u.rol === "administracion") return ["maestro", "alumno"];
+  return [];
 }
+
+// ¿Puede ver las cuentas de ese instituto? (quien puede cambiar alguna)
+export const puedeVerCuentas = (u, inst) => rolesQuePuede(u, inst).length > 0;

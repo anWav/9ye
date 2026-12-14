@@ -1,7 +1,7 @@
-import { limpiarTexto, usuarioValido, contrasenaValida, guardarContrasena } from "../_lib.js";
+import { limpiarTexto, usuarioValido, contrasenaValida, guardarContrasena, conContrasenaTemporal } from "../_lib.js";
 
 // Crea una cuenta nombre@dominio en un instituto. Devuelve { id } o { error, estado }.
-// La contraseña es temporal: la persona la cambia al entrar por primera vez.
+// Maestros y alumnos usan la contraseña que se les pone; las demás cuentas la cambian al entrar.
 export async function crearCuenta(db, inst, datos) {
   const nombre = limpiarTexto(datos?.nombre, 80);
   const usuario = limpiarTexto(datos?.usuario, 40).toLowerCase();
@@ -16,7 +16,7 @@ export async function crearCuenta(db, inst, datos) {
 
   const k = await guardarContrasena(datos.contrasena);
   const r = await db.prepare(`INSERT INTO usuarios (cuenta, instituto_id, nombre, rol, hash, sal, iteraciones, cambiar_contrasena, creado)
-                              VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)`)
-    .bind(cuenta, inst.id, nombre, datos.rol, k.hash, k.sal, k.iteraciones, new Date().toISOString()).run();
+                              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .bind(cuenta, inst.id, nombre, datos.rol, k.hash, k.sal, k.iteraciones, conContrasenaTemporal(datos.rol) ? 1 : 0, new Date().toISOString()).run();
   return { id: r.meta.last_row_id };
 }

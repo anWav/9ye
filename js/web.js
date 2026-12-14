@@ -162,8 +162,25 @@
   let actual = null;        // lo que se está mostrando (leerRuta)
   let confirmado = false;   // el usuario ya aceptó cerrar el programa
 
+  let porAbrir = null;      // el programa que se quiso abrir sin sesión
+  window.AbyssCuenta?.alCambiar(() => {
+    if (porAbrir && window.AbyssCuenta.conSesion()) {
+      location.hash = porAbrir;
+      porAbrir = null;
+    }
+  });
+
   function mostrar() {
     const destino = leerRuta(location.hash);
+
+    // Los programas solo se abren con cuenta: sin sesión se queda en la página del programa
+    // y, en cuanto entra (o se termina de revisar la sesión), se abre.
+    if (destino.abierto && window.AbyssCuenta && !window.AbyssCuenta.conSesion()) {
+      porAbrir = destino.ruta;
+      history.replaceState(null, "", `#${destino.p.id}`);
+      window.AbyssCuenta.verificar();
+      return mostrar();
+    }
 
     // Con un programa abierto, salir de él pide confirmación
     if (actual?.abierto && destino.ruta !== actual.ruta && !confirmado) {
@@ -181,7 +198,16 @@
     limpiarPagina?.();
     limpiarPagina = null;
     $("#contenido").innerHTML = abierto ? vistaApp(p) : p ? vistaPaginaPrograma(p) : vistaInicio();
-    if (abierto) window.AbyssCuenta?.evento("abrir-web", p.id); // para las estadísticas
+    if (abierto) {
+      window.AbyssCuenta?.evento("abrir-web", p.id); // para las estadísticas
+      // Se revisa con el servidor que la sesión siga abierta; si no, se cierra el programa
+      window.AbyssCuenta?.verificar().then((ok) => {
+        if (!ok && actual?.p === p && actual.abierto) {
+          confirmado = true;
+          location.hash = p.id;
+        }
+      });
+    }
     if (p && !abierto && PAGINAS_PROGRAMA[p.id]) montarPaginaPrograma(p);
     $("#contenido").classList.toggle("contenido--app", abierto);
     $("#contenido").scrollTop = 0;

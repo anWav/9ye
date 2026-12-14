@@ -24,11 +24,14 @@ export const DOMINIO_ABYSS = "abyss.dev";
 // Roles según el tipo de instituto
 export const ROLES = {
   abyss: ["admin", "desarrollador"],
-  instituto: ["instituto", "maestro", "alumno"],
+  instituto: ["instituto", "administracion", "maestro", "alumno"],
 };
+// Maestros y alumnos entran con la contraseña que les pone su instituto (no es temporal).
+// Las demás cuentas reciben una temporal y la cambian la primera vez que entran.
+export const conContrasenaTemporal = (rol) => rol !== "maestro" && rol !== "alumno";
 const NOMBRE_ROL = {
   admin: "Administrador", desarrollador: "Desarrollador",
-  instituto: "Instituto", maestro: "Maestro", alumno: "Alumno",
+  instituto: "Instituto", administracion: "Administración", maestro: "Maestro", alumno: "Alumno",
 };
 export const esEquipo = (u) => u && (u.rol === "admin" || u.rol === "desarrollador");
 export const PROGRAMAS = ["pholfing", "octoking", "tortuing", "whalsing", "crabting", "cloweffect", "mantling", "sealroom", "jellyon"];
@@ -55,6 +58,8 @@ export async function prepararBase(env) {
   if (preparada) return env.DB;
   await env.DB.batch(TABLAS.map((sql) => env.DB.prepare(sql)));
   await sembrarNovedades(env.DB);
+  // Maestros y alumnos ya no usan contraseña temporal (cuentas creadas antes de ese cambio)
+  await env.DB.prepare("UPDATE usuarios SET cambiar_contrasena = 0 WHERE cambiar_contrasena = 1 AND rol IN ('maestro', 'alumno')").run();
   preparada = true;
   return env.DB;
 }

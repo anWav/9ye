@@ -13,11 +13,15 @@
      La primera cuenta (administrador de Abyss) se crea una sola vez con
      la clave inicial que se pone en Cloudflare.
    - El servidor está en functions/api (Cloudflare Pages Functions).
+   - Las páginas con <html data-solo-con-cuenta> (Abyss Web y Abyss Suite) y el
+     panel no se pueden usar sin entrar: la ventana no se cierra hasta tener sesión.
 
    Uso desde otros scripts:
      AbyssCuenta.estado            → { listo, disponible, configurado, usuario }
      AbyssCuenta.alCambiar(fn)     → fn(estado) cada vez que cambia
      AbyssCuenta.abrir()           → muestra la ventana
+     AbyssCuenta.conSesion()       → true si hay una sesión lista para usar
+     AbyssCuenta.verificar()       → pregunta al servidor si la sesión sigue; si no, pide entrar
      AbyssCuenta.evento(e, prog)   → cuenta algo para las estadísticas
    ========================================================== */
 
@@ -62,8 +66,26 @@
     avisar();
   }
 
+  const conSesion = () => Boolean(estado.usuario && !estado.usuario.cambiarContrasena);
+
+  // Antes de abrir o instalar un programa: ¿la sesión sigue abierta en el servidor?
+  // Si no hay internet en ese momento, vale la sesión que ya se había revisado.
+  async function verificar() {
+    try {
+      const d = await pedir("/sesion");
+      Object.assign(estado, { listo: true, disponible: true, configurado: d.configurado, usuario: d.usuario, aviso: "" });
+      avisar();
+    } catch {
+      /* sin conexión: se queda la sesión de antes */
+    }
+    if (conSesion()) return true;
+    abrir();
+    return false;
+  }
+
   function avisar() {
     actualizarBotones();
+    if (soloConCuenta && !conSesion() && fondo.hidden) abrir();
     oyentes.forEach((fn) => fn(estado));
     if (!fondo.hidden) dibujar();
   }
@@ -101,6 +123,9 @@
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const DOMINIO_ABYSS = "abyss.dev";
   const enPanel = /\/panel(\.html)?$/.test(location.pathname);
+  // Abyss Web, Abyss Suite y el panel solo se usan con cuenta
+  const soloConCuenta = enPanel || document.documentElement.hasAttribute("data-solo-con-cuenta");
+  const nombrePagina = enPanel ? "el panel" : /suite/.test(location.pathname) ? "Abyss Suite" : "Abyss Web";
   const enSuite = Boolean(window.ipc && window.ipc.postMessage);
   const FLECHA = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
 
@@ -127,11 +152,14 @@
 
   // Lo que abre el botón del panel según el rol
   const textoPanel = (u) => (u.rol === "admin" || u.rol === "desarrollador") ? "Abrir el panel"
-    : u.rol === "instituto" ? "Mi instituto" : "Mi cuenta";
+    : u.rol === "instituto" || u.rol === "administracion" ? "Mi instituto" : "Mi cuenta";
 
   function vista() {
     if (!estado.listo) return cabeza("Cuenta", "Cargando…", "");
-    if (!estado.disponible) return cabeza("Cuenta", "Cuentas no disponibles", esc(estado.aviso));
+    if (!estado.disponible) {
+      return `${cabeza("Cuenta", "Cuentas no disponibles", `${esc(estado.aviso)}${soloConCuenta ? ` Para usar ${nombrePagina} hay que revisar tu cuenta.` : ""}`)}
+        <div class="ventana__botones"><button class="ventana__principal" type="button" data-reintentar>Reintentar ${FLECHA}</button></div>`;
+    }
     const u = estado.usuario;
     if (u && u.cambiarContrasena) {
       return formulario("contrasena", "Primera vez", "Elige tu contraseña",
@@ -168,13 +196,15 @@
         "Crear cuenta");
     }
     return formulario("entrar", "Cuenta", "Iniciar sesión",
-      "Entra con la cuenta que te dio tu instituto o Abyss. Si no tienes una, pídesela a tu instituto.",
+      `${soloConCuenta ? `Para usar ${nombrePagina} necesitas tu cuenta. ` : ""}Entra con la cuenta que te dio tu instituto o Abyss. Si no tienes una, pídesela a tu instituto.`,
       campo("cuenta", "Cuenta", "text", 'autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nombre@instituto.edu"')
       + campo("contrasena", "Contraseña", "password", 'autocomplete="current-password"'),
       "Entrar");
   }
 
   function dibujar() {
+    // Donde la cuenta es obligatoria, la ventana no se puede cerrar sin sesión
+    fondo.querySelector(".ventana__cerrar").hidden = soloConCuenta && !conSesion();
     cuerpo.innerHTML = vista();
     cuerpo.querySelector("input")?.focus();
   }
@@ -183,11 +213,11 @@
     fondo.hidden = false;
     document.documentElement.classList.add("ventana-abierta");
     dibujar();
-    if (!estado.listo || !estado.disponible) cargar();
+    if (!estado.listo) cargar();
   }
 
   function cerrar() {
-    if (enPanel && !estado.usuario) return; // en el panel hay que entrar
+    if (soloConCuenta && !conSesion()) return; // aquí hay que entrar
     fondo.hidden = true;
     document.documentElement.classList.remove("ventana-abierta");
   }
@@ -195,6 +225,11 @@
   fondo.addEventListener("click", (e) => {
     if (e.target === fondo || e.target.closest("[data-cerrar]")) cerrar();
     if (e.target.closest("[data-salir]")) salir();
+    if (e.target.closest("[data-reintentar]")) {
+      estado.listo = false;
+      dibujar();
+      cargar();
+    }
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !fondo.hidden) cerrar();
@@ -208,7 +243,7 @@
     }
     estado.usuario = null;
     avisar();
-    if (enPanel) dibujar();
+    dibujar();
   }
 
   cuerpo.addEventListener("submit", async (e) => {
@@ -237,7 +272,7 @@
       }
       avisar();
       dibujar();
-      if (enPanel && estado.usuario && !estado.usuario.cambiarContrasena) cerrar();
+      if (soloConCuenta && conSesion()) cerrar();
     } catch (err) {
       mal.textContent = err.message;
       boton.disabled = false;
@@ -275,6 +310,8 @@
     evento,
     abrir,
     cerrar,
+    conSesion,
+    verificar,
     recargar: cargar,
     alCambiar(fn) {
       oyentes.push(fn);

@@ -30,12 +30,20 @@ Las cuentas **no son correos**: son `nombre@dominio`, y el dominio lo da Abyss.
 |---|---|
 | Administrador (`@abyss.dev`) | Todo, y crear cuentas del equipo de Abyss |
 | Desarrollador (`@abyss.dev`) | Estadísticas, Novedades, crear institutos y ver sus cuentas |
-| Instituto (`direccion@ejemplo.edu`) | Crear y administrar las cuentas de **su** instituto |
-| Maestro / Alumno | Entrar y cambiar su contraseña |
+| Instituto (`direccion@ejemplo.edu`) | Crear y administrar las cuentas de administración, maestros y alumnos de **su** instituto |
+| Administración | Crear y administrar las cuentas de maestros y alumnos de su instituto |
+| Maestro / Alumno | Entrar a Abyss Web y Abyss Suite, y cambiar su contraseña |
 
 No hay registro público. Al crear un instituto se crea también su cuenta principal (rol
-*Instituto*); esa cuenta crea las de sus maestros y alumnos. Todas las cuentas nuevas
-empiezan con una contraseña temporal que la persona cambia al entrar.
+*Instituto*); solo el equipo de Abyss puede crear cuentas de instituto.
+
+- Las cuentas de **maestros y alumnos** entran con la contraseña que les pone su
+  instituto (no es temporal; la pueden cambiar en *Mi cuenta*).
+- Las demás cuentas (instituto, administración, equipo de Abyss) empiezan con una
+  contraseña temporal que la persona cambia al entrar.
+- **Abyss Web y Abyss Suite solo se usan con cuenta.** Antes de instalar o abrir un
+  programa se revisa con el servidor que la sesión siga abierta (`AbyssCuenta.verificar()`
+  en `js/cuenta.js`). Abyss Suite necesita internet para entrar.
 
 ## Configuración en Cloudflare (una sola vez)
 

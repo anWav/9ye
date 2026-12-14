@@ -33,7 +33,7 @@ export const TABLAS = [
     instituto_id INTEGER NOT NULL,
     nombre TEXT NOT NULL,
     rol TEXT NOT NULL,                           -- Abyss: 'admin' o 'desarrollador'
-                                                 -- instituto: 'instituto', 'maestro' o 'alumno'
+                                                 -- instituto: 'instituto', 'administracion', 'maestro' o 'alumno'
     hash TEXT NOT NULL,                          -- contraseña cifrada (PBKDF2)
     sal TEXT NOT NULL,
     iteraciones INTEGER NOT NULL,

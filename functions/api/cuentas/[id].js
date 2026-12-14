@@ -1,8 +1,9 @@
 /* /api/cuentas/:id
-   PATCH → cambiar { nombre?, rol?, activo?, contrasena? (temporal) }
-   Permisos en _permisos.js (puedeAdministrar). */
-import { json, error, leerJson, limpiarTexto, contrasenaValida, guardarContrasena, publico, buscarUsuario } from "../_lib.js";
-import { exigir, puedeAdministrar } from "../_permisos.js";
+   PATCH → cambiar { nombre?, rol?, activo?, contrasena? }
+   Permisos en _permisos.js (rolesQuePuede): hay que poder manejar el rol que la
+   cuenta tiene y, si se cambia, también el rol nuevo. */
+import { json, error, leerJson, limpiarTexto, contrasenaValida, guardarContrasena, conContrasenaTemporal, publico, buscarUsuario } from "../_lib.js";
+import { exigir, rolesQuePuede } from "../_permisos.js";
 
 // Cuántas cuentas activas con ese rol quedan en el instituto
 const activas = (db, inst, rol) => db.prepare("SELECT COUNT(*) AS n FROM usuarios WHERE instituto_id = ? AND rol = ? AND activo = 1")
@@ -17,7 +18,8 @@ export async function onRequestPatch({ request, params, data }) {
   if (!u) return error("Esa cuenta no existe.", 404);
   const inst = { id: u.instituto_id, tipo: u.tipo };
   const c = (await leerJson(request)) || {};
-  if (!puedeAdministrar(data.usuario, inst) || (c.rol && !puedeAdministrar(data.usuario, inst, c.rol))) {
+  const puede = rolesQuePuede(data.usuario, inst);
+  if (!puede.includes(u.rol) || (c.rol && !puede.includes(c.rol))) {
     return error("No puedes cambiar esta cuenta.", 403);
   }
   const yo = id === data.usuario.id;
@@ -46,8 +48,9 @@ export async function onRequestPatch({ request, params, data }) {
     const mal = contrasenaValida(c.contrasena);
     if (mal) return error(mal);
     const k = await guardarContrasena(c.contrasena);
-    cambios.push(db.prepare("UPDATE usuarios SET hash = ?, sal = ?, iteraciones = ?, cambiar_contrasena = 1 WHERE id = ?")
-      .bind(k.hash, k.sal, k.iteraciones, id));
+    const temporal = conContrasenaTemporal(c.rol || u.rol) ? 1 : 0;
+    cambios.push(db.prepare("UPDATE usuarios SET hash = ?, sal = ?, iteraciones = ?, cambiar_contrasena = ? WHERE id = ?")
+      .bind(k.hash, k.sal, k.iteraciones, temporal, id));
     if (!yo) cambios.push(db.prepare("DELETE FROM sesiones WHERE usuario_id = ?").bind(id));
   }
   if (cambios.length) await db.batch(cambios);

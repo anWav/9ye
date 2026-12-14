@@ -102,7 +102,9 @@
 
   const TEXTO_ACCION = { instalar: "Instalar", abrir: "Abrir", actualizar: "Actualizar", proximamente: "Próximamente" };
 
-  function hacer(id, accion) {
+  // Instalar, actualizar o abrir un programa: antes se revisa la cuenta con el servidor
+  async function hacer(id, accion) {
+    if (window.AbyssCuenta && !(await window.AbyssCuenta.verificar())) return;
     if (accion === "instalar" || accion === "actualizar") enviar("instalar", { id });
     else if (accion === "abrir") {
       enviar("abrir", { id });

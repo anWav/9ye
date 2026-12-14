@@ -242,7 +242,7 @@
 /* Cuántos maestros, alumnos y cuenta principal */
 .panel-resumen {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   border-bottom: 1px solid var(--linea);
 }
 
@@ -336,6 +336,9 @@
   .panel-cuatro .herramienta:nth-child(n) { border-right: 1px solid var(--linea); }
   .panel-cuatro .herramienta:nth-child(2n) { border-right: 0; }
   .panel-filtros { margin-left: 0; }
+  .panel-resumen { grid-template-columns: repeat(2, 1fr); }
+  .panel-resumen p:nth-child(3) { border-left: 0; }
+  .panel-resumen p:nth-child(n+3) { border-top: 1px solid var(--linea); }
 }
 
 @media (max-width: 760px) {
