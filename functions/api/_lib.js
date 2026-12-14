@@ -12,7 +12,7 @@
 
 import { TABLAS, sembrarNovedades } from "./_esquema.js";
 
-export const COOKIE = "abyss_sesion";
+const COOKIE = "abyss_sesion";
 const DIAS_SESION = 30;
 const ITERACIONES = 100000; // lo más alto que permite Cloudflare
 const MAX_FALLOS = 5;       // intentos fallidos por correo…
@@ -26,7 +26,7 @@ export const ROLES = {
   abyss: ["admin", "desarrollador"],
   instituto: ["instituto", "maestro", "alumno"],
 };
-export const NOMBRE_ROL = {
+const NOMBRE_ROL = {
   admin: "Administrador", desarrollador: "Desarrollador",
   instituto: "Instituto", maestro: "Maestro", alumno: "Alumno",
 };
@@ -71,7 +71,7 @@ function aBase64(bytes) {
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-export function aleatorio(n = 32) {
+function aleatorio(n = 32) {
   return aBase64(crypto.getRandomValues(new Uint8Array(n)));
 }
 
@@ -105,7 +105,7 @@ export function contrasenaValida(c) {
   return null;
 }
 
-export async function huella(valor) {
+async function huella(valor) {
   return aBase64(await crypto.subtle.digest("SHA-256", texto.encode(valor)));
 }
 

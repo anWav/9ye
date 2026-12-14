@@ -11,20 +11,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amarante&family=Space+Mono:wght@700&family=Inter:wght@400;500;600&display=swap">
 
-  <!-- Mismo diseño que Abyss Web + lo propio del panel -->
+  <!-- Mismo diseño que Abyss Suite (web.css) + ventanas (cuenta.css) + lo propio del panel -->
   <link rel="stylesheet" href="css/web.css">
-  <link rel="stylesheet" href="css/secciones/catalogo.css">
   <link rel="stylesheet" href="css/cuenta.css">
   <link rel="stylesheet" href="css/panel.css">
 </head>
 <body>
 
   <!-- =========================================================
-       PANEL DE DESARROLLADORES
-       - Estadísticas: descargas, instalaciones y uso de los programas
-       - Novedades: publicar lo nuevo sin tocar código
-       - Cuentas: crear y administrar cuentas (solo administradores)
-       - Mi cuenta: cambiar la contraseña
+       PANEL (cada rol ve lo suyo, ver js/panel.js)
+       - Equipo de Abyss: Estadísticas, Novedades, Institutos y su equipo
+       - Instituto: las cuentas de sus maestros y alumnos
+       - Todos: Mi cuenta (cambiar la contraseña)
        Solo funciona con sesión iniciada (js/cuenta.js).
        ========================================================= -->
   <div class="app" id="app">
@@ -60,21 +58,7 @@
     </div>
   </div>
 
-  <!-- Confirmar antes de borrar algo -->
-  <div class="aviso" id="aviso" hidden>
-    <div class="aviso__caja" role="alertdialog" aria-modal="true" aria-labelledby="aviso-titulo" aria-describedby="aviso-texto">
-      <p class="etiqueta">Confirmar</p>
-      <h2 id="aviso-titulo"></h2>
-      <p id="aviso-texto"></p>
-      <div class="aviso__botones">
-        <button type="button" data-accion="cancelar">Cancelar</button>
-        <button type="button" data-accion="aceptar" class="aviso__principal">Aceptar</button>
-      </div>
-    </div>
-  </div>
-
   <script src="js/catalogo-programas.js"></script>
-  <script src="js/plantilla-catalogo.js"></script>
   <script src="js/cuenta.js"></script>
   <script src="js/panel.js"></script>
 </body>

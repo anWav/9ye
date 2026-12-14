@@ -1,144 +1,204 @@
 /* ==========================================================
-   ABYSS — Panel de desarrolladores (panel.html)
-   El marco (menú lateral, barra) viene de css/web.css.
+   ABYSS — Panel (panel.html)
+   Usa las mismas piezas de Abyss Suite (css/web.css): cabecera
+   .bienvenida, tarjetas .herramienta y el botón .boton-abrir.
+   Aquí solo va lo propio del panel.
+   1. Franja con botón y grupos
+   2. Tarjetas
+   3. Estadísticas
+   4. Cuentas (resumen y filtros)
+   5. Avisos y móvil
+   Las ventanas (formularios) están en css/cuenta.css.
    ========================================================== */
 
 .contenido { padding-bottom: 60px; }
 
-.panel-cabecera,
+.bienvenida h1 { overflow-wrap: anywhere; }
+
 .panel-vacio {
-  padding: 40px var(--margen) 28px;
+  padding: 22px var(--margen);
   border-bottom: 1px solid var(--linea);
-}
-
-.panel-cabecera h1,
-.panel-vacio h1 {
-  margin: 10px 0 8px;
-  font-family: var(--fuente-titulo);
-  font-size: clamp(34px, 5vw, 60px);
-  font-weight: 400;
-  line-height: 1;
-}
-
-.panel-cabecera p:not(.etiqueta),
-.panel-vacio p:not(.etiqueta) {
-  max-width: 640px;
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--tinta-suave);
-}
-
-.panel-cargando,
-.panel-error {
-  padding: 18px var(--margen);
   font-size: 14px;
   color: var(--gris);
 }
 
-.panel-error { color: #ff8a8a; }
-.panel-error:empty { display: none; }
-.panel-formulario .panel-error { padding: 0; }
+.panel-vacio[hidden] { display: none; }
 
-.panel-bloque {
-  padding: 26px var(--margen);
+.panel-volver {
+  display: block;
+  padding: 16px var(--margen);
   border-bottom: 1px solid var(--linea);
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gris);
+  transition: color .2s ease;
 }
 
-.panel-bloque h2,
-.panel-formulario h2 {
+.panel-volver:hover { color: var(--tinta); }
+
+
+/* 1. FRANJA Y GRUPOS ===================================== */
+/* Como "Esta es la interfaz de Abyss Suite… [Descargar Abyss Suite]" */
+.panel-franja {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px var(--margen);
+  border-bottom: 1px solid var(--linea);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--tinta-suave);
+}
+
+.panel-franja strong { color: var(--tinta); font-weight: 600; }
+.panel-franja .boton-abrir { cursor: pointer; }
+
+/* Como "Programas 9" */
+.panel-grupo__titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
-  margin: 0 0 16px;
+  margin: 0;
+  padding: 20px var(--margen);
+  border-bottom: 1px solid var(--linea);
+  line-height: 1;
   font-family: var(--fuente-boton);
   font-size: 11px;
   font-weight: 400;
   letter-spacing: .22em;
   text-transform: uppercase;
+  color: var(--tinta);
 }
 
-.panel-cuenta,
-.panel-version {
-  padding: 3px 7px;
+.panel-grupo__numero {
+  padding: 4px 7px 3px;
+  line-height: 1;
   border: 1px solid var(--linea);
-  font-family: var(--fuente-boton);
   font-size: 10px;
   letter-spacing: .1em;
   color: var(--gris);
 }
 
-.panel-nota {
-  margin: 10px 0 0;
-  font-size: 12px;
+
+/* 2. TARJETAS ============================================ */
+.herramientas > [hidden] { display: none; }
+
+/* Las tarjetas no son enlaces: solo se iluminan */
+.panel-tarjeta .herramienta__abrir { color: var(--gris); }
+.panel-tarjeta:hover .herramienta__abrir { color: var(--gris); }
+
+/* Inicial en lugar del logo (institutos, cuentas, novedades sin programa) */
+.panel-inicial {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border: 1px solid color-mix(in srgb, var(--acento) 55%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--acento) 16%, #0b0b0c);
+  color: var(--acento);
+  font-family: var(--fuente-titulo);
+  font-size: 26px;
+  line-height: 1;
+}
+
+.herramienta__titulo > div { min-width: 0; }
+.herramienta__titulo h3 { display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+.herramienta__titulo p { overflow-wrap: anywhere; }
+
+.panel-tu {
+  padding: 3px 6px 2px;
+  border: 1px solid var(--linea);
+  font-family: var(--fuente-boton);
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: .12em;
+  text-transform: uppercase;
   color: var(--gris);
 }
 
-.panel-nota code,
-.panel-clave {
-  padding: 1px 5px;
-  border: 1px solid var(--linea);
-  font-family: ui-monospace, monospace;
-  font-size: 12px;
-  color: var(--tinta);
+.panel-tarjeta--apagada .herramienta__titulo { filter: grayscale(1); opacity: .55; }
+.panel-tarjeta--apagada .herramienta__descripcion { opacity: .55; }
+
+/* Acciones de abajo: como "Ver ↗", texto que se ilumina */
+.panel-tarjeta__acciones { align-items: center; gap: 12px; }
+
+.panel-tarjeta__acciones a,
+.panel-tarjeta__acciones button {
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--gris);
+  transition: color .2s ease;
 }
 
-.panel-clave { font-size: 15px; user-select: all; }
+.panel-tarjeta__acciones a:hover,
+.panel-tarjeta__acciones button:hover:not(:disabled) { color: var(--acento); }
+.panel-tarjeta__acciones button:disabled { opacity: .3; cursor: default; }
 
-/* Periodo de las estadísticas */
+.panel-botones { display: inline-flex; gap: 16px; }
+
+.herramienta__descripcion strong { color: var(--tinta); font-weight: 500; }
+
+
+/* 3. ESTADÍSTICAS ======================================== */
 .panel-periodo {
   display: flex;
   border-bottom: 1px solid var(--linea);
 }
 
 .panel-periodo button {
-  padding: 14px 20px;
-  border: 0;
+  padding: 16px 22px;
   border-right: 1px solid var(--linea);
-  background: none;
-  color: var(--gris);
   font-family: var(--fuente-boton);
   font-size: 10px;
   letter-spacing: .16em;
   text-transform: uppercase;
-  cursor: pointer;
+  color: var(--gris);
+  transition: background .2s ease, color .2s ease;
 }
 
 .panel-periodo button:hover { color: var(--tinta); background: var(--resalte); }
 .panel-periodo button.activo { color: var(--fondo); background: var(--tinta); }
 
-/* Cifras grandes */
-.panel-cifras {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+.panel-cuatro { grid-template-columns: repeat(4, 1fr); }
+.panel-cuatro .herramienta:nth-child(3n) { border-right: 1px solid var(--linea); }
+.panel-cuatro .herramienta:nth-child(4n) { border-right: 0; }
+
+.panel-cifra__numero {
+  font-family: var(--fuente-titulo);
+  font-size: clamp(48px, 5vw, 72px);
+  font-weight: 400;
+  line-height: .9;
+  color: var(--tinta);
+}
+
+.panel-cifra__titulo {
+  margin-bottom: 4px;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--acento);
+}
+
+.panel-cifra .herramienta__abrir { color: var(--gris); }
+.panel-cifra:hover .herramienta__abrir { color: var(--acento); }
+
+.panel-grafica {
+  padding: 22px var(--margen) 14px;
   border-bottom: 1px solid var(--linea);
 }
 
-.panel-cifra {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 22px var(--margen);
-  border-right: 1px solid var(--linea);
-}
-
-.panel-cifra:last-child { border-right: 0; }
-
-.panel-cifra strong {
-  font-family: var(--fuente-titulo);
-  font-size: 46px;
-  font-weight: 400;
-  line-height: 1;
-}
-
-.panel-cifra span { font-size: 12px; color: var(--gris); }
-
-/* Barras por día */
 .panel-barras {
   display: flex;
   align-items: flex-end;
   gap: 3px;
-  height: 140px;
-  padding-top: 6px;
+  height: 150px;
   border-bottom: 1px solid var(--linea);
 }
 
@@ -152,182 +212,116 @@
 .panel-barra span {
   width: 100%;
   height: max(var(--alto), 2px);
-  background: linear-gradient(180deg, #6f6bff, rgba(111, 107, 255, .35));
+  background: var(--tinta-suave);
+  transition: background .15s ease;
 }
 
-.panel-barra:hover span { background: var(--tinta); }
+.panel-barra:hover span { background: #6f6bff; }
 
-/* Tablas */
-.panel-tabla {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-
-.panel-tabla th {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--linea);
+.panel-grafica__pie {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 10px;
   font-family: var(--fuente-boton);
   font-size: 10px;
-  font-weight: 400;
   letter-spacing: .14em;
   text-transform: uppercase;
-  text-align: left;
   color: var(--gris);
 }
 
-.panel-tabla td {
-  padding: 12px;
+.panel-numeros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.panel-numeros b { color: var(--tinta); font-weight: 600; }
+
+
+/* 4. CUENTAS ============================================= */
+/* Cuántos maestros, alumnos y cuenta principal */
+.panel-resumen {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   border-bottom: 1px solid var(--linea);
-  vertical-align: middle;
 }
 
-.panel-tabla td small {
-  display: block;
-  margin-top: 2px;
-  font-size: 12px;
+.panel-resumen p {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 18px var(--margen);
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
   color: var(--gris);
 }
 
-.panel-tabla tr.inactiva td { opacity: .5; }
+.panel-resumen p + p { border-left: 1px solid var(--linea); }
 
-.panel-tabla select,
-.panel-formulario input,
-.panel-formulario select,
-.panel-formulario textarea {
-  padding: 10px 12px;
+.panel-resumen strong {
+  font-family: var(--fuente-titulo);
+  font-size: 40px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+  color: var(--acento);
+}
+
+/* Buscar y filtrar, a la derecha del título del grupo, todo pegado */
+.panel-filtros {
+  display: inline-flex;
+  margin: -8px 0 -8px auto;
   border: 1px solid var(--linea);
-  background: rgba(255, 255, 255, .04);
+  letter-spacing: .14em;
+}
+
+.panel-filtros > * + * { border-left: 1px solid var(--linea); }
+
+.panel-filtros input {
+  width: 180px;
+  padding: 8px 12px;
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
+  background: transparent;
   color: var(--tinta);
-  font: 14px var(--fuente-texto);
+  font: 13px var(--fuente-texto);
+  letter-spacing: 0;
+  text-transform: none;
   outline: none;
 }
 
-.panel-tabla select { padding: 6px 8px; font-size: 13px; }
-.panel-formulario select option,
-.panel-tabla select option { background: #0b0b0c; }
+.panel-filtros input:focus { background: var(--resalte); }
 
-.panel-formulario input:focus,
-.panel-formulario select:focus,
-.panel-formulario textarea:focus { border-color: var(--tinta); }
-
-.panel-formulario textarea { resize: vertical; line-height: 1.5; }
-
-/* Formularios */
-.panel-formulario {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.panel-formulario--angosto { max-width: 420px; }
-
-.panel-formulario label {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 12px;
+.panel-filtros button {
+  padding: 8px 12px;
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
   color: var(--gris);
+  transition: background .2s ease, color .2s ease;
 }
 
-.panel-fila {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-}
+.panel-filtros button:hover { color: var(--tinta); background: var(--resalte); }
+.panel-filtros button.activo { color: var(--fondo); background: var(--tinta); }
 
-.panel-fila label { min-width: 160px; }
 
-.panel-color input { height: 42px; padding: 4px; cursor: pointer; }
-
-.panel-botones { display: flex; gap: 10px; }
-.panel-botones .cuenta__boton { min-width: 180px; }
-
-/* Novedades: formulario y vista previa lado a lado */
-.panel-dos {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 28px;
-}
-
-.panel-vista { display: flex; flex-direction: column; gap: 12px; }
-
-.panel-vista__ficha {
-  grid-template-columns: 1fr;
-  border: 1px solid var(--linea);
-}
-
-.panel-vista__ficha::after { display: none; }
-.panel-vista__ficha .catalogo-ficha { border: 0; }
-
-/* Lista de novedades publicadas */
-.panel-lista {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.panel-lista li {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--linea);
-}
-
-.panel-lista li:last-child { border-bottom: 0; }
-
-.panel-lista p {
-  margin: 6px 0 4px;
-  max-width: 720px;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--tinta-suave);
-}
-
-.panel-lista small { font-size: 12px; color: var(--gris); }
-
-.panel-acciones {
-  display: flex;
-  flex-shrink: 0;
-  gap: 6px;
-}
-
-.panel-acciones button,
-.panel-copiar {
-  padding: 7px 10px;
-  border: 1px solid var(--linea);
-  background: none;
-  color: var(--tinta);
-  font: 12px var(--fuente-texto);
-  cursor: pointer;
-}
-
-.panel-acciones button:hover:not(:disabled),
-.panel-copiar:hover { background: var(--resalte); border-color: var(--tinta); }
-.panel-acciones button:disabled { opacity: .3; cursor: default; }
-
-.panel-copiar { margin: 8px 0; }
-
-/* Confirmación de dos botones (la de Abyss Web tiene tres) */
-#aviso .aviso__botones { grid-template-columns: 1fr 1fr; }
-#aviso .aviso__botones button[hidden] { display: none; }
-#aviso .aviso__botones:has(button[hidden]) { grid-template-columns: 1fr; }
-#aviso #aviso-texto { line-height: 1.7; }
-
-/* Aviso breve abajo */
+/* 5. AVISOS Y MÓVIL ====================================== */
 .panel-toast {
   position: fixed;
   right: 20px;
   bottom: 20px;
   z-index: 300;
-  margin: 0;
-  padding: 12px 16px;
+  padding: 13px 18px;
   border: 1px solid var(--linea);
-  background: #0b0b0c;
-  font-size: 13px;
+  background: var(--panel);
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
   opacity: 0;
   transform: translateY(8px);
   pointer-events: none;
@@ -335,71 +329,21 @@
 }
 
 .panel-toast.visible { opacity: 1; transform: none; }
-.panel-toast--error { color: #ff8a8a; border-color: rgba(255, 138, 138, .5); }
+.panel-toast--error { color: #ff8a8a; }
 
-@media (max-width: 1000px) {
-  .panel-cifras { grid-template-columns: repeat(2, 1fr); }
-  .panel-cifra:nth-child(2) { border-right: 0; }
-  .panel-cifra:nth-child(-n+2) { border-bottom: 1px solid var(--linea); }
-  .panel-dos { grid-template-columns: 1fr; }
+@media (max-width: 1100px) {
+  .panel-cuatro { grid-template-columns: repeat(2, 1fr); }
+  .panel-cuatro .herramienta:nth-child(n) { border-right: 1px solid var(--linea); }
+  .panel-cuatro .herramienta:nth-child(2n) { border-right: 0; }
+  .panel-filtros { margin-left: 0; }
 }
 
 @media (max-width: 760px) {
-  .panel-tabla { display: block; overflow-x: auto; }
-  .panel-lista li { flex-direction: column; }
+  .panel-franja { flex-direction: column; align-items: flex-start; }
+  .panel-cuatro { grid-template-columns: 1fr; }
+  .panel-cuatro .herramienta:nth-child(n) { border-right: 0; }
+  .panel-resumen { grid-template-columns: 1fr; }
+  .panel-resumen p + p { border-left: 0; border-top: 1px solid var(--linea); }
+  .panel-filtros { flex-wrap: wrap; width: 100%; margin: 0; }
+  .panel-filtros input { width: 100%; }
 }
-
-/* Institutos y cuentas */
-.panel-cifras--tres { grid-template-columns: repeat(3, 1fr); }
-
-.panel-volver {
-  margin: 0;
-  padding: 18px var(--margen) 0;
-  font-size: 13px;
-}
-
-.panel-volver a,
-.panel-enlace { color: var(--tinta); text-decoration: none; }
-.panel-volver a:hover,
-.panel-enlace:hover { text-decoration: underline; text-underline-offset: 3px; }
-
-.panel-boton {
-  display: inline-flex;
-  align-items: center;
-  padding: 7px 10px;
-  border: 1px solid var(--linea);
-  font-size: 12px;
-  color: var(--tinta);
-  text-decoration: none;
-}
-
-.panel-boton:hover { background: var(--resalte); border-color: var(--tinta); }
-
-.panel-sufijo--antes { border-left: 1px solid var(--linea); border-right: 0; }
-
-.panel-titulo-fila {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.panel-titulo-fila h2 { margin: 0; }
-
-.panel-filtros { display: flex; gap: 8px; }
-
-.panel-filtros input,
-.panel-filtros select {
-  padding: 8px 10px;
-  border: 1px solid var(--linea);
-  background: rgba(255, 255, 255, .04);
-  color: var(--tinta);
-  font: 13px var(--fuente-texto);
-  outline: none;
-}
-
-.panel-filtros input { width: 230px; }
-.panel-filtros select option { background: #0b0b0c; }
-.panel-tabla tr[hidden] { display: none; }

@@ -65,7 +65,7 @@
   function avisar() {
     actualizarBotones();
     oyentes.forEach((fn) => fn(estado));
-    if (!caja.hidden) dibujar();
+    if (!fondo.hidden) dibujar();
   }
 
   // Estadísticas: no guarda quién fue, solo cuenta
@@ -84,95 +84,94 @@
 
 
   /* 2. VENTANA ============================================= */
+  // Mismo diseño que la ventana "Desinstalar" de Abyss Suite (estilos en css/cuenta.css)
   const fondo = document.createElement("div");
-  fondo.className = "cuenta";
+  fondo.className = "ventana";
   fondo.hidden = true;
   fondo.innerHTML = `
-    <div class="cuenta__caja" role="dialog" aria-modal="true" aria-labelledby="cuenta-titulo">
-      <button class="cuenta__cerrar" type="button" data-cerrar aria-label="Cerrar">
+    <div class="ventana__caja" role="dialog" aria-modal="true" aria-labelledby="cuenta-titulo">
+      <button class="ventana__cerrar" type="button" data-cerrar aria-label="Cerrar">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
-      <div class="cuenta__cuerpo"></div>
+      <div class="ventana__cuerpo"></div>
     </div>`;
   document.body.appendChild(fondo);
-  const caja = fondo;
-  const cuerpo = fondo.querySelector(".cuenta__cuerpo");
+  const cuerpo = fondo.querySelector(".ventana__cuerpo");
 
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const DOMINIO_ABYSS = "abyss.dev";
   const enPanel = /\/panel(\.html)?$/.test(location.pathname);
   const enSuite = Boolean(window.ipc && window.ipc.postMessage);
+  const FLECHA = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
 
   const campo = (nombre, etiqueta, tipo = "text", extra = "", sufijo = "") => `
-    <label class="cuenta__campo">
+    <label class="ventana__campo">
       <span>${etiqueta}</span>
       ${sufijo
-        ? `<span class="cuenta__con-sufijo"><input name="${nombre}" type="${tipo}" ${extra} required><em>${sufijo}</em></span>`
+        ? `<span class="ventana__sufijo"><input name="${nombre}" type="${tipo}" ${extra} required><em>${sufijo}</em></span>`
         : `<input name="${nombre}" type="${tipo}" ${extra} required>`}
     </label>`;
 
+  const cabeza = (etiqueta, titulo, texto) => `
+    <p class="ventana__etiqueta">${etiqueta}</p>
+    <h2 class="ventana__titulo" id="cuenta-titulo">${titulo}</h2>
+    ${texto ? `<p class="ventana__texto">${texto}</p>` : ""}`;
+
+  const formulario = (tipo, etiqueta, titulo, texto, campos, boton) => `
+    <form data-form="${tipo}">
+      ${cabeza(etiqueta, titulo, texto)}
+      <div class="ventana__campos">${campos}</div>
+      <p class="ventana__error" role="alert"></p>
+      <div class="ventana__botones"><button class="ventana__principal" type="submit">${boton} ${FLECHA}</button></div>
+    </form>`;
+
   // Lo que abre el botón del panel según el rol
   const textoPanel = (u) => (u.rol === "admin" || u.rol === "desarrollador") ? "Abrir el panel"
-    : u.rol === "instituto" ? "Administrar mi instituto" : "Mi cuenta";
+    : u.rol === "instituto" ? "Mi instituto" : "Mi cuenta";
 
   function vista() {
-    if (!estado.listo) return `<p class="cuenta__texto">Cargando…</p>`;
-    if (!estado.disponible) {
-      return `
-        <p class="etiqueta">Cuenta</p>
-        <h2 id="cuenta-titulo">Cuentas no disponibles</h2>
-        <p class="cuenta__texto">${esc(estado.aviso)}</p>`;
-    }
+    if (!estado.listo) return cabeza("Cuenta", "Cargando…", "");
+    if (!estado.disponible) return cabeza("Cuenta", "Cuentas no disponibles", esc(estado.aviso));
     const u = estado.usuario;
     if (u && u.cambiarContrasena) {
-      return `
-        <p class="etiqueta">Cuenta</p>
-        <h2 id="cuenta-titulo">Elige tu contraseña</h2>
-        <p class="cuenta__texto">Entraste con una contraseña temporal. Cámbiala por una tuya para seguir.</p>
-        <form class="cuenta__formulario" data-form="contrasena">
-          ${campo("actual", "Contraseña temporal", "password", 'autocomplete="current-password"')}
-          ${campo("nueva", "Contraseña nueva (mínimo 10 caracteres)", "password", 'autocomplete="new-password" minlength="10"')}
-          ${campo("repetir", "Repite la contraseña nueva", "password", 'autocomplete="new-password" minlength="10"')}
-          <p class="cuenta__error" role="alert"></p>
-          <button class="cuenta__boton" type="submit">Guardar contraseña</button>
-        </form>`;
+      return formulario("contrasena", "Primera vez", "Elige tu contraseña",
+        "Entraste con una contraseña temporal. Cámbiala por una tuya para seguir.",
+        campo("actual", "Contraseña temporal", "password", 'autocomplete="current-password"')
+        + campo("nueva", "Contraseña nueva (mínimo 10 caracteres)", "password", 'autocomplete="new-password" minlength="10"')
+        + campo("repetir", "Repite la contraseña nueva", "password", 'autocomplete="new-password" minlength="10"'),
+        "Guardar contraseña");
     }
     if (u) {
       return `
-        <p class="etiqueta">${esc(u.instituto)}</p>
-        <h2 id="cuenta-titulo">${esc(u.nombre)}</h2>
-        <p class="cuenta__texto">${esc(u.cuenta)}</p>
-        <p class="cuenta__rol">${esc(u.nombreRol)}</p>
-        <div class="cuenta__acciones">
-          ${enPanel ? "" : `<a class="cuenta__boton" href="panel.html">${textoPanel(u)}</a>`}
-          <button class="cuenta__boton cuenta__boton--secundario" type="button" data-salir>Cerrar sesión</button>
+        ${cabeza(esc(u.instituto), esc(u.nombre), "")}
+        <div class="ventana__campos">
+          <div class="ventana__fila">
+            <div class="ventana__dato"><span>Cuenta</span><strong>${esc(u.cuenta)}</strong></div>
+            <div class="ventana__dato"><span>Rol</span><strong>${esc(u.nombreRol)}</strong></div>
+          </div>
+        </div>
+        <div class="ventana__botones">
+          <button type="button" data-salir>Cerrar sesión</button>
+          ${enPanel ? "" : `<a class="ventana__principal" href="panel.html">${textoPanel(u)} ${FLECHA}</a>`}
         </div>`;
     }
     if (!estado.configurado) {
-      return `
-        <p class="etiqueta">Primera vez</p>
-        <h2 id="cuenta-titulo">Crear la cuenta de administrador</h2>
-        <p class="cuenta__texto">Esta es la primera cuenta de Abyss. Necesitas la clave inicial que pusiste en Cloudflare. Después, las demás cuentas se crean desde el panel.</p>
-        <form class="cuenta__formulario" data-form="configurar">
-          ${campo("clave", "Clave inicial", "password", 'autocomplete="off"')}
-          ${campo("nombre", "Tu nombre", "text", 'autocomplete="name" maxlength="80"')}
-          ${campo("usuario", "Tu cuenta", "text", 'autocomplete="off" maxlength="40" autocapitalize="none" spellcheck="false" placeholder="luis"', `@${DOMINIO_ABYSS}`)}
-          ${campo("contrasena", "Contraseña (mínimo 10 caracteres)", "password", 'autocomplete="new-password" minlength="10"')}
-          ${campo("repetir", "Repite la contraseña", "password", 'autocomplete="new-password" minlength="10"')}
-          <p class="cuenta__error" role="alert"></p>
-          <button class="cuenta__boton" type="submit">Crear cuenta</button>
-        </form>`;
+      return formulario("configurar", "Primera vez", "Cuenta de administrador",
+        "Es la primera cuenta de Abyss. Necesitas la clave inicial que pusiste en Cloudflare; las demás cuentas se crean desde el panel.",
+        campo("clave", "Clave inicial", "password", 'autocomplete="off"')
+        + campo("nombre", "Tu nombre", "text", 'autocomplete="name" maxlength="80"')
+        + campo("usuario", "Tu cuenta", "text", 'autocomplete="off" maxlength="40" autocapitalize="none" spellcheck="false" placeholder="luis"', `@${DOMINIO_ABYSS}`)
+        + `<div class="ventana__fila">
+            ${campo("contrasena", "Contraseña", "password", 'autocomplete="new-password" minlength="10" placeholder="Mínimo 10"')}
+            ${campo("repetir", "Repítela", "password", 'autocomplete="new-password" minlength="10"')}
+          </div>`,
+        "Crear cuenta");
     }
-    return `
-      <p class="etiqueta">Cuenta</p>
-      <h2 id="cuenta-titulo">Iniciar sesión</h2>
-      <p class="cuenta__texto">Entra con la cuenta que te dio tu instituto o Abyss. No hay registro: si no tienes una, pídesela a tu instituto.</p>
-      <form class="cuenta__formulario" data-form="entrar">
-        ${campo("cuenta", "Cuenta", "text", 'autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nombre@instituto.edu"')}
-        ${campo("contrasena", "Contraseña", "password", 'autocomplete="current-password"')}
-        <p class="cuenta__error" role="alert"></p>
-        <button class="cuenta__boton" type="submit">Entrar</button>
-      </form>`;
+    return formulario("entrar", "Cuenta", "Iniciar sesión",
+      "Entra con la cuenta que te dio tu instituto o Abyss. Si no tienes una, pídesela a tu instituto.",
+      campo("cuenta", "Cuenta", "text", 'autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nombre@instituto.edu"')
+      + campo("contrasena", "Contraseña", "password", 'autocomplete="current-password"'),
+      "Entrar");
   }
 
   function dibujar() {
@@ -182,7 +181,7 @@
 
   function abrir() {
     fondo.hidden = false;
-    document.documentElement.classList.add("cuenta-abierta");
+    document.documentElement.classList.add("ventana-abierta");
     dibujar();
     if (!estado.listo || !estado.disponible) cargar();
   }
@@ -190,7 +189,7 @@
   function cerrar() {
     if (enPanel && !estado.usuario) return; // en el panel hay que entrar
     fondo.hidden = true;
-    document.documentElement.classList.remove("cuenta-abierta");
+    document.documentElement.classList.remove("ventana-abierta");
   }
 
   fondo.addEventListener("click", (e) => {
@@ -216,7 +215,7 @@
     e.preventDefault();
     const form = e.target;
     const datos = Object.fromEntries(new FormData(form));
-    const mal = form.querySelector(".cuenta__error");
+    const mal = form.querySelector(".ventana__error");
     const boton = form.querySelector("button[type=submit]");
     mal.textContent = "";
     if ("repetir" in datos && datos.repetir !== (datos.nueva ?? datos.contrasena)) {

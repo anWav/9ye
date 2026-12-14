@@ -9,7 +9,7 @@ junto con la página (no se ve desde el navegador). Todo lo que está en `api/` 
 | `api/_esquema.js` | **Las tablas de la base de datos** (se crean solas la primera vez) |
 | `api/_lib.js` | Contraseñas, sesiones, respuestas y utilidades |
 | `api/_middleware.js` | Pasa por aquí cada petición: abre la base y reconoce la sesión |
-| `api/_permisos.js` | Quién puede hacer qué (desarrollador / administrador) |
+| `api/_permisos.js` | Quién puede hacer qué (equipo de Abyss, instituto, maestro, alumno) |
 | `api/sesion.js` | Iniciar y cerrar sesión |
 | `api/configurar.js` | Crear la **primera** cuenta (administrador), una sola vez |
 | `api/contrasena.js` | Cambiar la contraseña propia |
@@ -17,7 +17,7 @@ junto con la página (no se ve desde el navegador). Todo lo que está en `api/` 
 | `api/cuentas/` | Crear y administrar cuentas de un instituto |
 | `api/novedades/` | La pestaña Novedades: leer (todos) y publicar (desarrolladores) |
 | `api/evento.js` | Contar descargas, instalaciones y aperturas |
-| `api/estadisticas.js` | Ver esas cuentas en el panel |
+| `api/estadisticas.js` | Ver esos números en el panel |
 
 ## Cuentas e institutos
 

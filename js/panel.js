@@ -1,13 +1,17 @@
 /* ==========================================================
-   ABYSS — Panel de desarrolladores (panel.html)
+   ABYSS — Panel (panel.html)
    ----------------------------------------------------------
+   Mismo diseño que Abyss Suite: cabecera grande, franjas con
+   un botón, grupos con su título y tarjetas divididas por líneas.
+   Los formularios se abren en ventanas (css/cuenta.css).
    1. Arranque y menú (cada rol ve lo suyo)
-   2. Estadísticas            (equipo de Abyss)
-   3. Novedades               (equipo de Abyss)
-   4. Institutos              (equipo de Abyss)
-   5. Cuentas de un instituto (admin: equipo de Abyss; instituto: el suyo)
-   6. Mi cuenta               (todos)
-   7. Utilidades (confirmar, avisos)
+   2. Piezas (cabecera, franja, grupo, tarjeta)
+   3. Estadísticas            (equipo de Abyss)
+   4. Novedades               (equipo de Abyss)
+   5. Institutos              (equipo de Abyss)
+   6. Cuentas de un instituto (admin: equipo de Abyss; instituto: el suyo)
+   7. Mi cuenta               (todos)
+   8. Ventanas (formulario, confirmar, contraseña) y avisos
    Los datos vienen de /api (functions/api) con la sesión de js/cuenta.js.
    ========================================================== */
 
@@ -18,7 +22,12 @@
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pedir = (...a) => AbyssCuenta.pedir(...a);
   const programa = (id) => PROGRAMAS.find((p) => p.id === id);
+  const numero = (n) => Number(n || 0).toLocaleString("es");
+  const plural = (n, uno, varios) => `${numero(n)} ${n === 1 ? uno : varios}`;
+  const fecha = (f) => (f ? new Date(f).toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" }) : "nunca");
 
+  const ICONO_FLECHA = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+  const ICONO_MAS = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
   const ICONOS = {
     estadisticas: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`,
     novedades: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.9 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>`,
@@ -26,11 +35,12 @@
     cuentas: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c1.8.8 3 2.6 3.5 5.4"/></svg>`,
     "mi-cuenta": `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>`,
   };
+
   // quien: equipo (admin y desarrollador), admin, instituto o todos
   const VISTAS = {
     estadisticas: { titulo: "Estadísticas", dibujar: vistaEstadisticas, quien: "equipo" },
     novedades: { titulo: "Novedades", dibujar: vistaNovedades, quien: "equipo" },
-    institutos: { titulo: "Institutos", dibujar: vistaInstitutos, quien: "equipo", icono: "institutos" },
+    institutos: { titulo: "Institutos", dibujar: vistaInstitutos, quien: "equipo" },
     cuentas: { titulo: "Equipo de Abyss", dibujar: (d) => vistaCuentas(d), quien: "admin" },
     "mi-instituto": { titulo: "Mi instituto", dibujar: (d) => vistaCuentas(d), quien: "instituto", icono: "institutos" },
     "mi-cuenta": { titulo: "Mi cuenta", dibujar: vistaMiCuenta, quien: "todos" },
@@ -49,12 +59,11 @@
     usuario = estado.usuario && !estado.usuario.cambiarContrasena ? estado.usuario : null;
     if (!usuario) {
       $("#lateral-nav").innerHTML = "";
+      $("#barra-ruta").textContent = "Panel";
       $("#contenido").innerHTML = `
-        <section class="panel-vacio">
-          <p class="etiqueta">Panel</p>
-          <h1>Panel de Abyss</h1>
-          <p>Inicia sesión con tu cuenta para entrar.</p>
-        </section>`;
+        ${cabecera("Abyss", "Panel", "El espacio de trabajo del equipo de Abyss y de cada instituto.")}
+        ${franja("Entra con la cuenta que te dio <strong>Abyss</strong> o tu instituto.", "Iniciar sesión", "data-entrar")}`;
+      $("[data-entrar]").addEventListener("click", () => AbyssCuenta.abrir());
       AbyssCuenta.abrir();
       return;
     }
@@ -94,17 +103,51 @@
   $("#plegar").addEventListener("click", () => $("#app").classList.toggle("plegado"));
   $("#abrir-menu").addEventListener("click", () => $("#app").classList.toggle("menu-abierto"));
 
+
+  /* 2. PIEZAS (las mismas de Abyss Suite) ================== */
+  // Cabecera: como "¿Qué vas a crear hoy?"
   const cabecera = (etiqueta, titulo, texto) => `
-    <section class="panel-cabecera">
+    <section class="bienvenida">
       <p class="etiqueta">${etiqueta}</p>
       <h1>${titulo}</h1>
       ${texto ? `<p>${texto}</p>` : ""}
     </section>`;
 
-  const cargando = (donde) => (donde.innerHTML = `<p class="panel-cargando">Cargando…</p>`);
+  // Franja con texto y un botón blanco: como "Descargar Abyss Suite"
+  const franja = (texto, boton, atributo, icono = ICONO_FLECHA) => `
+    <div class="panel-franja">
+      <p>${texto}</p>
+      ${boton ? `<button class="boton-abrir" type="button" ${atributo}>${boton} ${icono}</button>` : ""}
+    </div>`;
+
+  // Grupo: título con su número (como "Programas 9") y lo que va dentro
+  const grupo = (titulo, cuenta, dentro, extra = "") => `
+    <section class="panel-grupo">
+      <h2 class="panel-grupo__titulo">
+        <span>${titulo}</span>${cuenta === null ? "" : `<span class="panel-grupo__numero">${numero(cuenta)}</span>`}
+        ${extra}
+      </h2>
+      ${dentro}
+    </section>`;
+
+  // Tarjeta: como las de los programas en el inicio de la suite
+  const tarjeta = ({ acento = "#8a8a8a", arriba = ["", ""], imagen, inicial, titulo, subtitulo, texto, acciones = "", clase = "", datos = "" }) => `
+    <article class="herramienta panel-tarjeta ${clase}" style="--acento:${acento}" ${datos}>
+      <header class="herramienta__arriba"><span>${arriba[0]}</span><span>${arriba[1]}</span></header>
+      <div class="herramienta__titulo">
+        ${imagen ? `<img src="${imagen}" alt="">` : `<span class="panel-inicial" aria-hidden="true">${esc((inicial || "?").slice(0, 1).toUpperCase())}</span>`}
+        <div><h3>${titulo}</h3>${subtitulo ? `<p>${subtitulo}</p>` : ""}</div>
+      </div>
+      ${texto ? `<p class="herramienta__descripcion">${texto}</p>` : ""}
+      ${acciones ? `<footer class="herramienta__abrir panel-tarjeta__acciones">${acciones}</footer>` : ""}
+    </article>`;
+
+  const vacio = (texto) => `<p class="panel-vacio">${texto}</p>`;
+  const cargando = (donde) => (donde.innerHTML = `<p class="panel-vacio">Cargando…</p>`);
+  const fallo = (donde, titulo, e) => (donde.innerHTML = cabecera("Panel", titulo) + vacio(esc(e.message)));
 
 
-  /* 2. ESTADÍSTICAS ======================================== */
+  /* 3. ESTADÍSTICAS ======================================== */
   let diasElegidos = 30;
 
   async function vistaEstadisticas(donde) {
@@ -113,31 +156,25 @@
     try {
       d = await pedir(`/estadisticas?dias=${diasElegidos}`);
     } catch (e) {
-      donde.innerHTML = cabecera("Estadísticas", "Estadísticas") + `<p class="panel-error">${esc(e.message)}</p>`;
-      return;
+      return fallo(donde, "Estadísticas", e);
     }
     const suma = (lista, evento, prog) => lista
       .filter((f) => f.evento === evento && (prog === undefined || f.programa === prog))
       .reduce((s, f) => s + f.total, 0);
+    const periodo = diasElegidos === 365 ? "Último año" : `Últimos ${diasElegidos} días`;
 
-    const tarjetas = [
-      ["Descargas de Abyss Suite", "descarga-suite"],
-      ["Programas instalados", "instalar"],
-      ["Abiertos en Abyss Suite", "abrir"],
-      ["Abiertos en Abyss Web", "abrir-web"],
-    ].map(([t, ev]) => `
-      <article class="panel-cifra">
-        <p class="etiqueta">${t}</p>
-        <strong>${suma(d.periodo, ev).toLocaleString("es")}</strong>
-        <span>${suma(d.totales, ev).toLocaleString("es")} en total</span>
+    const cifras = [
+      ["Descargas", "Abyss Suite", "descarga-suite", "#6f6bff", "Veces que se bajó Abyss.exe"],
+      ["Instalados", "Abyss Suite", "instalar", "#b4e02a", "Programas instalados con la suite"],
+      ["Abiertos", "Abyss Suite", "abrir", "#ff5a5a", "Programas abiertos desde la suite"],
+      ["Abiertos", "Abyss Web", "abrir-web", "#02f2c3", "Programas abiertos en el navegador"],
+    ].map(([t, donde, ev, color, texto]) => `
+      <article class="herramienta panel-cifra" style="--acento:${color}">
+        <header class="herramienta__arriba"><span>${donde}</span><span>${periodo}</span></header>
+        <strong class="panel-cifra__numero">${numero(suma(d.periodo, ev))}</strong>
+        <div><h3 class="panel-cifra__titulo">${t}</h3><p class="herramienta__descripcion">${texto}</p></div>
+        <footer class="herramienta__abrir"><span>Desde siempre</span><span>${numero(suma(d.totales, ev))}</span></footer>
       </article>`).join("");
-
-    const filas = PROGRAMAS.map((p) => `
-      <tr>
-        <td><span class="emoji-programa" style="--acento:${p.acento}"><img src="${imagenesPrograma(p.id).emoji}" alt="">${p.nombre}</span></td>
-        ${["instalar", "abrir", "abrir-web"].map((ev) => `
-          <td>${suma(d.periodo, ev, p.id).toLocaleString("es")}<small>${suma(d.totales, ev, p.id).toLocaleString("es")}</small></td>`).join("")}
-      </tr>`).join("");
 
     // Uso por día: una barra por día con todo lo que pasó
     const dias = [];
@@ -147,29 +184,38 @@
     const maximo = Math.max(1, ...Object.values(porDia));
     const barras = dias.map((dia) => {
       const n = porDia[dia];
-      const fecha = new Date(`${dia}T12:00:00Z`).toLocaleDateString("es", { day: "numeric", month: "short" });
-      return `<div class="panel-barra" style="--alto:${(n / maximo) * 100}%" title="${fecha}: ${n}"><span></span></div>`;
+      const f = new Date(`${dia}T12:00:00Z`).toLocaleDateString("es", { day: "numeric", month: "short" });
+      return `<div class="panel-barra" style="--alto:${(n / maximo) * 100}%" title="${f}: ${n}"><span></span></div>`;
     }).join("");
+    const desde = new Date(`${dias[0]}T12:00:00Z`).toLocaleDateString("es", { day: "numeric", month: "long" });
+
+    const programas = PROGRAMAS.map((p) => tarjeta({
+      acento: p.acento,
+      arriba: [p.categoria, periodo],
+      imagen: imagenesPrograma(p.id).logo,
+      titulo: p.nombre,
+      subtitulo: p.tipo,
+      texto: `
+        <span class="panel-numeros">
+          <span><b>${numero(suma(d.periodo, "instalar", p.id))}</b> instalado</span>
+          <span><b>${numero(suma(d.periodo, "abrir", p.id))}</b> en la suite</span>
+          <span><b>${numero(suma(d.periodo, "abrir-web", p.id))}</b> en la web</span>
+        </span>`,
+      acciones: `<span>Desde siempre</span><span>${numero(suma(d.totales, "instalar", p.id) + suma(d.totales, "abrir", p.id) + suma(d.totales, "abrir-web", p.id))}</span>`,
+    })).join("");
 
     donde.innerHTML = `
-      ${cabecera("Estadísticas", "Estadísticas", "Cuántas veces se descargó, instaló y abrió cada cosa. No se guarda quién fue.")}
+      ${cabecera("Estadísticas", "¿Cómo va Abyss?", "Cuántas veces se descargó, instaló y abrió cada cosa. No se guarda quién fue.")}
       <div class="panel-periodo" role="group" aria-label="Periodo">
         ${[7, 30, 90, 365].map((n) => `<button type="button" data-dias="${n}" class="${n === diasElegidos ? "activo" : ""}">${n === 365 ? "1 año" : `${n} días`}</button>`).join("")}
       </div>
-      <div class="panel-cifras">${tarjetas}</div>
-      <section class="panel-bloque">
-        <h2>Uso por día</h2>
-        <div class="panel-barras">${barras}</div>
-        <p class="panel-nota">${new Date(`${dias[0]}T12:00:00Z`).toLocaleDateString("es", { day: "numeric", month: "long" })} — hoy</p>
-      </section>
-      <section class="panel-bloque">
-        <h2>Por programa</h2>
-        <table class="panel-tabla">
-          <thead><tr><th>Programa</th><th>Instalado</th><th>Abierto en la suite</th><th>Abierto en la web</th></tr></thead>
-          <tbody>${filas}</tbody>
-        </table>
-        <p class="panel-nota">El número grande es del periodo elegido; el pequeño, desde siempre.</p>
-      </section>`;
+      <div class="herramientas panel-cuatro">${cifras}</div>
+      ${grupo("Uso por día", null, `
+        <div class="panel-grafica">
+          <div class="panel-barras">${barras}</div>
+          <p class="panel-grafica__pie"><span>${desde}</span><span>Hoy</span></p>
+        </div>`)}
+      ${grupo("Por programa", PROGRAMAS.length, `<div class="herramientas">${programas}</div>`)}`;
 
     donde.querySelectorAll("[data-dias]").forEach((b) => b.addEventListener("click", () => {
       diasElegidos = Number(b.dataset.dias);
@@ -178,13 +224,18 @@
   }
 
 
-  /* 3. NOVEDADES =========================================== */
-  let editando = null; // la novedad que se está editando, o null para una nueva
-
+  /* 4. NOVEDADES =========================================== */
   function versionDeHoy() {
     const h = new Date();
     return `${String(h.getFullYear()).slice(2)}.${h.getMonth() + 1}.1`;
   }
+
+  // El texto con {pholfing} o {todos} se muestra con el nombre de los programas
+  const textoNovedad = (t) => esc(t)
+    .replace(/\{todos\}/g, "<strong>los 9 programas</strong>")
+    .replace(/\{([a-z]+)\}/g, (m, id) => (programa(id) ? `<strong>${programa(id).nombre}</strong>` : m));
+
+  const imagenNovedad = (n) => (programa(n.icono) ? imagenesPrograma(n.icono).logo : "");
 
   async function vistaNovedades(donde) {
     cargando(donde);
@@ -192,110 +243,91 @@
     try {
       ({ novedades: lista } = await pedir("/novedades"));
     } catch (e) {
-      donde.innerHTML = cabecera("Novedades", "Novedades") + `<p class="panel-error">${esc(e.message)}</p>`;
-      return;
+      return fallo(donde, "Novedades", e);
     }
-    const n = editando || { nombre: "", categoria: "Programas", version: lista[0]?.version || versionDeHoy(), estado: "Nueva", descripcion: "", icono: "", acento: "#6f6bff" };
-    const opcionesIcono = [["", "Sin ícono (su inicial)"], ["abyss", "Abyss"], ...PROGRAMAS.map((p) => [p.id, p.nombre])]
-      .map(([v, t]) => `<option value="${v}" ${v === n.icono ? "selected" : ""}>${t}</option>`).join("");
+
+    const tarjetas = lista.map((n, i) => tarjeta({
+      acento: n.acento,
+      arriba: [esc(n.categoria), `v${esc(n.version)}`],
+      imagen: imagenNovedad(n),
+      inicial: n.icono === "abyss" ? "A" : n.nombre,
+      titulo: esc(n.nombre),
+      subtitulo: esc(n.estado),
+      texto: textoNovedad(n.descripcion),
+      datos: `data-id="${n.id}"`,
+      acciones: `
+        <span class="panel-botones">
+          <button type="button" data-mover="arriba" ${i === 0 ? "disabled" : ""} title="Subir">↑</button>
+          <button type="button" data-mover="abajo" ${i === lista.length - 1 ? "disabled" : ""} title="Bajar">↓</button>
+        </span>
+        <span class="panel-botones">
+          <button type="button" data-editar>Editar</button>
+          <button type="button" data-borrar>Borrar</button>
+        </span>`,
+    })).join("");
 
     donde.innerHTML = `
-      ${cabecera("Novedades", "Novedades", "Lo que escribas aquí aparece en la pestaña Novedades de la página. La más nueva va primero.")}
-      <section class="panel-bloque panel-dos">
-        <form class="panel-formulario" id="form-novedad">
-          <h2>${editando ? "Editar novedad" : "Nueva novedad"}</h2>
-          <label><span>Título</span><input name="nombre" maxlength="60" required value="${esc(n.nombre)}" placeholder="Por ejemplo: Pholfing"></label>
-          <div class="panel-fila">
-            <label><span>Categoría</span><input name="categoria" maxlength="40" required value="${esc(n.categoria)}" list="categorias"></label>
-            <label><span>Versión</span><input name="version" maxlength="20" required value="${esc(n.version)}" pattern="v?\\d{2}\\.\\d{1,2}\\.\\d{1,3}" title="año.mes.número, por ejemplo 26.12.1"></label>
-            <label><span>Etiqueta</span><input name="estado" maxlength="30" required value="${esc(n.estado)}" list="etiquetas"></label>
-          </div>
-          <label><span>Qué cambió</span><textarea name="descripcion" maxlength="600" rows="4" required>${esc(n.descripcion)}</textarea></label>
-          <p class="panel-nota">Escribe <code>{pholfing}</code>, <code>{octoking}</code>… para poner un programa con su ícono, o <code>{todos}</code> para los 9.</p>
-          <div class="panel-fila">
-            <label><span>Ícono</span><select name="icono">${opcionesIcono}</select></label>
-            <label class="panel-color"><span>Color</span><input name="acento" type="color" value="${esc(n.acento)}"></label>
-          </div>
-          <p class="panel-error" role="alert"></p>
-          <div class="panel-botones">
-            <button class="cuenta__boton" type="submit">${editando ? "Guardar cambios" : "Publicar"}</button>
-            ${editando ? `<button class="cuenta__boton cuenta__boton--secundario" type="button" data-cancelar>Cancelar</button>` : ""}
-          </div>
-          <datalist id="categorias"><option>Programas</option><option>Escritorio</option><option>Navegador</option><option>Abyss Suite</option><option>Abyss</option></datalist>
-          <datalist id="etiquetas"><option>Nueva</option><option>Mejora</option><option>Arreglo</option><option>Windows</option></datalist>
-        </form>
-        <div class="panel-vista">
-          <p class="etiqueta">Así se verá</p>
-          <div class="catalogo-fichas panel-vista__ficha" id="vista-previa"></div>
-        </div>
-      </section>
-      <section class="panel-bloque">
-        <h2>Publicadas <span class="panel-cuenta">${lista.length}</span></h2>
-        <ul class="panel-lista">
-          ${lista.map((x, i) => `
-            <li data-id="${x.id}">
-              <div>
-                <strong>${esc(x.nombre)}</strong> <span class="panel-version">v${esc(x.version)}</span>
-                <p>${esc(x.descripcion)}</p>
-                <small>${esc(x.autor || "")} · ${new Date(x.editada || x.creada).toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" })}</small>
-              </div>
-              <div class="panel-acciones">
-                <button type="button" data-mover="arriba" ${i === 0 ? "disabled" : ""} title="Subir">↑</button>
-                <button type="button" data-mover="abajo" ${i === lista.length - 1 ? "disabled" : ""} title="Bajar">↓</button>
-                <button type="button" data-editar>Editar</button>
-                <button type="button" data-borrar>Borrar</button>
-              </div>
-            </li>`).join("")}
-        </ul>
-      </section>`;
+      ${cabecera("Novedades", "¿Qué hay de nuevo?", "Lo que publiques aquí aparece en la pestaña Novedades de la página. La primera es la más nueva.")}
+      ${franja("Publica una versión nueva o un cambio <strong>sin tocar código</strong>.", "Nueva novedad", "data-nueva", ICONO_MAS)}
+      ${grupo("Publicadas", lista.length, lista.length ? `<div class="herramientas">${tarjetas}</div>` : vacio("Todavía no hay novedades."))}`;
 
-    const form = $("#form-novedad", donde);
-    const leer = () => Object.fromEntries(new FormData(form));
-    const previa = () => ($("#vista-previa", donde).innerHTML = fichaCatalogo(novedadAElemento({ ...leer(), version: leer().version.replace(/^v/i, "") }), 0));
-    form.addEventListener("input", previa);
-    // Al elegir un programa como ícono, toma su color
-    form.icono.addEventListener("change", () => {
-      const p = programa(form.icono.value);
-      if (p) form.acento.value = p.acento;
-      previa();
-    });
-    previa();
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const mal = $(".panel-error", form);
-      mal.textContent = "";
-      try {
-        if (editando) await pedir(`/novedades/${editando.id}`, { metodo: "PUT", cuerpo: leer() });
-        else await pedir("/novedades", { cuerpo: leer() });
-        avisoBreve(editando ? "Cambios guardados." : "Novedad publicada.");
-        editando = null;
-        vistaNovedades(donde);
-      } catch (err) {
-        mal.textContent = err.message;
-      }
-    });
-    $("[data-cancelar]", donde)?.addEventListener("click", () => {
-      editando = null;
-      vistaNovedades(donde);
-    });
-
-    donde.querySelector(".panel-lista").addEventListener("click", async (e) => {
-      const li = e.target.closest("[data-id]");
-      if (!li) return;
-      const id = Number(li.dataset.id);
-      const x = lista.find((y) => y.id === id);
-      try {
-        if (e.target.closest("[data-mover]")) {
-          await pedir(`/novedades/${id}`, { metodo: "PATCH", cuerpo: { mover: e.target.closest("[data-mover]").dataset.mover } });
+    const formularioNovedad = (n) => {
+      const iconos = [["", "Sin ícono (su inicial)"], ["abyss", "Abyss"], ...PROGRAMAS.map((p) => [p.id, p.nombre])]
+        .map(([v, t]) => `<option value="${v}" ${v === n.icono ? "selected" : ""}>${t}</option>`).join("");
+      formularioEmergente({
+        etiqueta: "Novedades",
+        titulo: n.id ? "Editar novedad" : "Nueva novedad",
+        ancho: true,
+        campos: `
+          ${campo("nombre", "Título", `maxlength="60" value="${esc(n.nombre)}" placeholder="Por ejemplo: Pholfing"`)}
+          <div class="ventana__fila">
+            ${campo("categoria", "Categoría", `maxlength="40" value="${esc(n.categoria)}" list="lista-categorias"`)}
+            ${campo("version", "Versión", `maxlength="20" value="${esc(n.version)}" pattern="v?\\d{2}\\.\\d{1,2}\\.\\d{1,3}" title="año.mes.número, por ejemplo 26.12.1"`)}
+            ${campo("estado", "Etiqueta", `maxlength="30" value="${esc(n.estado)}" list="lista-etiquetas"`)}
+          </div>
+          <label class="ventana__campo"><span>Qué cambió</span><textarea name="descripcion" maxlength="600" rows="4" required>${esc(n.descripcion)}</textarea></label>
+          <p class="ventana__nota">Escribe <code>{pholfing}</code>, <code>{octoking}</code>… para nombrar un programa con su ícono, o <code>{todos}</code> para los 9.</p>
+          <div class="ventana__fila">
+            <label class="ventana__campo"><span>Ícono</span><select name="icono">${iconos}</select></label>
+            <label class="ventana__campo"><span>Color</span><input name="acento" type="color" value="${esc(n.acento)}"></label>
+          </div>
+          <datalist id="lista-categorias"><option>Programas</option><option>Escritorio</option><option>Navegador</option><option>Abyss Suite</option><option>Abyss</option></datalist>
+          <datalist id="lista-etiquetas"><option>Nueva</option><option>Mejora</option><option>Arreglo</option><option>Windows</option></datalist>`,
+        boton: n.id ? "Guardar cambios" : "Publicar",
+        alAbrir(form) {
+          // Al elegir un programa como ícono, toma su color
+          form.icono.addEventListener("change", () => {
+            const p = programa(form.icono.value);
+            if (p) form.acento.value = p.acento;
+          });
+        },
+        async alEnviar(datos) {
+          if (n.id) await pedir(`/novedades/${n.id}`, { metodo: "PUT", cuerpo: datos });
+          else await pedir("/novedades", { cuerpo: datos });
+          avisoBreve(n.id ? "Cambios guardados." : "Novedad publicada.");
           vistaNovedades(donde);
-        } else if (e.target.closest("[data-editar]")) {
-          editando = x;
+        },
+      });
+    };
+
+    $("[data-nueva]", donde).addEventListener("click", () => formularioNovedad({
+      nombre: "", categoria: "Programas", version: lista[0]?.version || versionDeHoy(), estado: "Nueva", descripcion: "", icono: "", acento: "#6f6bff",
+    }));
+
+    donde.querySelector(".herramientas")?.addEventListener("click", async (e) => {
+      const el = e.target.closest("[data-id]");
+      const boton = e.target.closest("button");
+      if (!el || !boton) return;
+      const n = lista.find((x) => x.id === Number(el.dataset.id));
+      try {
+        if (boton.dataset.mover) {
+          await pedir(`/novedades/${n.id}`, { metodo: "PATCH", cuerpo: { mover: boton.dataset.mover } });
           vistaNovedades(donde);
-        } else if (e.target.closest("[data-borrar]")) {
-          if (!(await confirmar(`¿Borrar “${x.nombre} v${x.version}”?`, "Se quitará de la pestaña Novedades. No se puede deshacer.", "Borrar"))) return;
-          await pedir(`/novedades/${id}`, { metodo: "DELETE" });
-          if (editando?.id === id) editando = null;
+        } else if ("editar" in boton.dataset) {
+          formularioNovedad(n);
+        } else if ("borrar" in boton.dataset) {
+          if (!(await confirmar("Novedades", `¿Borrar ${esc(n.nombre)} v${esc(n.version)}?`, "Se quitará de la pestaña Novedades. No se puede deshacer.", "Borrar"))) return;
+          await pedir(`/novedades/${n.id}`, { metodo: "DELETE" });
           avisoBreve("Novedad borrada.");
           vistaNovedades(donde);
         }
@@ -306,23 +338,30 @@
   }
 
 
-  /* 4. INSTITUTOS (EQUIPO DE ABYSS) ======================= */
+  /* 5. INSTITUTOS (EQUIPO DE ABYSS) ======================= */
   function contrasenaTemporal() {
     const letras = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789";
     const v = crypto.getRandomValues(new Uint32Array(14));
     return Array.from(v, (n) => letras[n % letras.length]).join("");
   }
 
-  const fecha = (f) => (f ? new Date(f).toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" }) : "Nunca");
+  // Un campo de las ventanas (estilos en css/cuenta.css)
+  const campo = (nombre, etiqueta, extra = "", tipo = "text") => `
+    <label class="ventana__campo"><span>${etiqueta}</span><input name="${nombre}" type="${tipo}" ${extra} required></label>`;
 
   // Campo "nombre" + "@dominio" fijo a la derecha
   const campoCuenta = (dominio, etiqueta = "Cuenta") => `
-    <label><span>${etiqueta}</span>
-      <span class="cuenta__con-sufijo">
-        <input name="usuario" required maxlength="40" autocapitalize="none" spellcheck="false" pattern="[a-zA-Z0-9]([a-zA-Z0-9._\\-]{0,38}[a-zA-Z0-9])?" title="Letras sin acentos, números, punto, guion o guion bajo, sin espacios">
-        <em class="panel-sufijo" data-sufijo>@${esc(dominio)}</em>
+    <label class="ventana__campo"><span>${etiqueta}</span>
+      <span class="ventana__sufijo">
+        <input name="usuario" required maxlength="40" autocapitalize="none" spellcheck="false" placeholder="nombre"
+          pattern="[a-zA-Z0-9]([a-zA-Z0-9._\\-]{0,38}[a-zA-Z0-9])?" title="Letras sin acentos, números, punto, guion o guion bajo, sin espacios">
+        <em data-sufijo>@${esc(dominio)}</em>
       </span>
     </label>`;
+
+  // Un color para cada instituto, siempre el mismo
+  const COLORES = ["#6f6bff", "#ff5a5a", "#b4e02a", "#31a8ff", "#ff9a00", "#02f2c3", "#ff307c", "#d1a6ff"];
+  const colorDe = (texto) => COLORES[[...String(texto)].reduce((s, c) => s + c.charCodeAt(0), 0) % COLORES.length];
 
   async function vistaInstitutos(donde) {
     cargando(donde);
@@ -330,76 +369,68 @@
     try {
       ({ institutos } = await pedir("/institutos"));
     } catch (e) {
-      donde.innerHTML = cabecera("Institutos", "Institutos") + `<p class="panel-error">${esc(e.message)}</p>`;
-      return;
+      return fallo(donde, "Institutos", e);
     }
+
+    const tarjetas = institutos.map((i) => tarjeta({
+      acento: colorDe(i.dominio),
+      arriba: [`@${esc(i.dominio)}`, i.activo ? "Activo" : "Desactivado"],
+      inicial: i.nombre,
+      titulo: esc(i.nombre),
+      subtitulo: plural(i.cuentas, "cuenta", "cuentas"),
+      texto: `${plural(i.maestros, "maestro", "maestros")} y ${plural(i.alumnos, "alumno", "alumnos")}. Creado el ${fecha(i.creado)}${i.creadoPor ? ` por ${esc(i.creadoPor)}` : ""}.`,
+      clase: i.activo ? "" : "panel-tarjeta--apagada",
+      datos: `data-id="${i.id}"`,
+      acciones: `
+        <a href="#institutos/${i.id}">Ver cuentas ↗</a>
+        <button type="button" data-activo>${i.activo ? "Desactivar" : "Activar"}</button>`,
+    })).join("");
+
     donde.innerHTML = `
-      ${cabecera("Institutos", "Institutos", "Cada instituto tiene su propio @ (por ejemplo @ejemplo.edu). Al crearlo se crea también su cuenta principal, que es la que crea las cuentas de sus maestros y alumnos con ese mismo @.")}
-      <section class="panel-bloque">
-        <form class="panel-formulario" id="form-instituto">
-          <h2>Nuevo instituto</h2>
-          <div class="panel-fila">
-            <label><span>Nombre del instituto</span><input name="nombre" maxlength="100" required placeholder="Instituto Nacional Central"></label>
-            <label><span>Su @</span>
-              <span class="cuenta__con-sufijo"><em class="panel-sufijo panel-sufijo--antes">@</em><input name="dominio" required maxlength="80" autocapitalize="none" spellcheck="false" placeholder="ejemplo.edu"></span>
+      ${cabecera("Institutos", "Institutos", "Cada instituto tiene su propio @, por ejemplo @ejemplo.edu. Al crearlo se crea también su cuenta principal, que es la que crea las cuentas de sus maestros y alumnos.")}
+      ${franja("Agrega un instituto con <strong>su @ y su cuenta principal</strong>.", "Nuevo instituto", "data-nuevo", ICONO_MAS)}
+      ${grupo("Institutos", institutos.length, institutos.length ? `<div class="herramientas">${tarjetas}</div>` : vacio("Todavía no hay institutos. Crea el primero con “Nuevo instituto”."))}`;
+
+    $("[data-nuevo]", donde).addEventListener("click", () => {
+      formularioEmergente({
+        etiqueta: "Institutos",
+        titulo: "Nuevo instituto",
+        texto: "Se crea el instituto con su @ y su cuenta principal. Esa cuenta es la que crea a los maestros y alumnos.",
+        ancho: true,
+        campos: `
+          <div class="ventana__fila">
+            ${campo("nombre", "Nombre del instituto", 'maxlength="100" placeholder="Instituto Nacional Central"')}
+            <label class="ventana__campo"><span>Su @</span>
+              <span class="ventana__sufijo"><em>@</em><input name="dominio" required maxlength="80" autocapitalize="none" spellcheck="false" placeholder="ejemplo.edu"></span>
             </label>
           </div>
-          <div class="panel-fila">
+          <div class="ventana__fila">
             ${campoCuenta("…", "Cuenta principal")}
-            <label><span>Nombre de quien la usa (opcional)</span><input name="nombrePersona" maxlength="80" placeholder="Dirección"></label>
+            <label class="ventana__campo"><span>Quién la usa (opcional)</span><input name="nombrePersona" maxlength="80" placeholder="Dirección"></label>
           </div>
-          <div class="panel-fila">
-            <label><span>Contraseña temporal</span><input name="contrasena" required minlength="10" value="${contrasenaTemporal()}"></label>
-          </div>
-          <p class="panel-error" role="alert"></p>
-          <div class="panel-botones"><button class="cuenta__boton" type="submit">Crear instituto</button></div>
-        </form>
-      </section>
-      <section class="panel-bloque">
-        <h2>Institutos <span class="panel-cuenta">${institutos.length}</span></h2>
-        ${institutos.length ? `
-        <table class="panel-tabla">
-          <thead><tr><th>Instituto</th><th>Cuentas</th><th>Estado</th><th>Creado</th><th></th></tr></thead>
-          <tbody>
-            ${institutos.map((i) => `
-              <tr data-id="${i.id}" class="${i.activo ? "" : "inactiva"}">
-                <td><a class="panel-enlace" href="#institutos/${i.id}"><strong>${esc(i.nombre)}</strong></a><small>@${esc(i.dominio)}</small></td>
-                <td>${i.cuentas}<small>${i.maestros} ${i.maestros === 1 ? "maestro" : "maestros"} · ${i.alumnos} ${i.alumnos === 1 ? "alumno" : "alumnos"}</small></td>
-                <td>${i.activo ? "Activo" : "Desactivado"}</td>
-                <td>${fecha(i.creado)}<small>${esc(i.creadoPor || "")}</small></td>
-                <td><div class="panel-acciones">
-                  <a class="panel-boton" href="#institutos/${i.id}">Ver cuentas</a>
-                  <button type="button" data-activo>${i.activo ? "Desactivar" : "Activar"}</button>
-                </div></td>
-              </tr>`).join("")}
-          </tbody>
-        </table>` : `<p class="panel-nota">Todavía no hay institutos.</p>`}
-      </section>`;
-
-    const form = $("#form-instituto", donde);
-    // El @ de la cuenta principal sigue al @ del instituto
-    form.dominio.addEventListener("input", () => {
-      $("[data-sufijo]", form).textContent = `@${form.dominio.value.trim().toLowerCase().replace(/^@/, "") || "…"}`;
-    });
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const datos = Object.fromEntries(new FormData(form));
-      const mal = $(".panel-error", form);
-      mal.textContent = "";
-      try {
-        const r = await pedir("/institutos", { cuerpo: datos });
-        await mostrarClave(`Instituto creado: ${datos.nombre}`, r.cuenta, datos.contrasena);
-        location.hash = `#institutos/${r.instituto.id}`;
-      } catch (err) {
-        mal.textContent = err.message;
-      }
+          ${campo("contrasena", "Contraseña temporal", `minlength="10" value="${contrasenaTemporal()}"`)}`,
+        boton: "Crear instituto",
+        alAbrir(form) {
+          // El @ de la cuenta principal sigue al @ del instituto
+          const seguir = () => {
+            $("[data-sufijo]", form).textContent = `@${form.dominio.value.trim().toLowerCase().replace(/^@/, "") || "…"}`;
+          };
+          form.dominio.addEventListener("input", seguir);
+          seguir();
+        },
+        async alEnviar(datos) {
+          const r = await pedir("/institutos", { cuerpo: datos });
+          await mostrarClave(`${esc(datos.nombre)} ya está listo`, r.cuenta, datos.contrasena);
+          location.hash = `#institutos/${r.instituto.id}`;
+        },
+      });
     });
 
-    donde.querySelector("tbody")?.addEventListener("click", async (e) => {
+    donde.querySelector(".herramientas")?.addEventListener("click", async (e) => {
       if (!e.target.closest("[data-activo]")) return;
       const i = institutos.find((x) => x.id === Number(e.target.closest("[data-id]").dataset.id));
       try {
-        if (i.activo && !(await confirmar(`¿Desactivar ${i.nombre}?`, `Nadie con @${esc(i.dominio)} podrá entrar hasta que lo vuelvas a activar.`, "Desactivar"))) return;
+        if (i.activo && !(await confirmar("Institutos", `¿Desactivar ${esc(i.nombre)}?`, `Nadie con @${esc(i.dominio)} podrá entrar hasta que lo vuelvas a activar.`, "Desactivar"))) return;
         await pedir(`/institutos/${i.id}`, { metodo: "PATCH", cuerpo: { activo: !i.activo } });
         vistaInstitutos(donde);
       } catch (err) {
@@ -409,11 +440,12 @@
   }
 
 
-  /* 5. CUENTAS DE UN INSTITUTO ============================= */
+  /* 6. CUENTAS DE UN INSTITUTO ============================= */
   const ROLES = {
     abyss: [["desarrollador", "Desarrollador"], ["admin", "Administrador"]],
     instituto: [["alumno", "Alumno"], ["maestro", "Maestro"], ["instituto", "Instituto"]],
   };
+  const COLOR_ROL = { alumno: "#b4e02a", maestro: "#31a8ff", instituto: "#ff9a00", desarrollador: "#6f6bff", admin: "#ff5a5a" };
   let filtroRol = "";
 
   // Sin institutoId: el instituto propio (el equipo de Abyss o el instituto que entró)
@@ -423,128 +455,125 @@
     try {
       ({ instituto: inst, cuentas } = await pedir(`/cuentas${institutoId ? `?instituto=${institutoId}` : ""}`));
     } catch (e) {
-      donde.innerHTML = cabecera("Cuentas", "Cuentas") + `<p class="panel-error">${esc(e.message)}</p>`;
-      return;
+      return fallo(donde, "Cuentas", e);
     }
     const roles = ROLES[inst.tipo];
     const nombreRol = Object.fromEntries(roles);
+    if (!nombreRol[filtroRol]) filtroRol = "";
     const deAbyss = inst.tipo === "abyss";
-    const texto = deAbyss
-      ? "Las cuentas del equipo de Abyss llevan @abyss.dev. Solo los administradores pueden crearlas."
-      : `Todas las cuentas de este instituto llevan @${esc(inst.dominio)}. Cada persona entra con la contraseña temporal que le des y la cambia la primera vez.`;
-    const volver = institutoId ? `<p class="panel-volver"><a href="#institutos">← Todos los institutos</a></p>` : "";
     const cuantos = (rol) => cuentas.filter((c) => c.rol === rol).length;
 
+    const tarjetas = cuentas.map((c) => {
+      const soyYo = c.id === usuario.id;
+      return tarjeta({
+        acento: COLOR_ROL[c.rol],
+        arriba: [nombreRol[c.rol], c.activo ? (c.cambiarContrasena ? "Contraseña temporal" : "Activa") : "Desactivada"],
+        inicial: c.nombre,
+        titulo: `${esc(c.nombre)}${soyYo ? ` <span class="panel-tu">Tú</span>` : ""}`,
+        subtitulo: esc(c.cuenta),
+        texto: `Último acceso: ${fecha(c.ultimoAcceso)}. Creada el ${fecha(c.creado)}.`,
+        clase: c.activo ? "" : "panel-tarjeta--apagada",
+        datos: `data-id="${c.id}" data-rol-tarjeta="${c.rol}" data-busqueda="${esc(`${c.nombre} ${c.cuenta}`.toLowerCase())}"`,
+        acciones: soyYo
+          ? `<a href="#mi-cuenta">Mi cuenta ↗</a>`
+          : `<span class="panel-botones">
+              <button type="button" data-rol>Rol</button>
+              <button type="button" data-restablecer>Contraseña</button>
+            </span>
+            <button type="button" data-activo>${c.activo ? "Desactivar" : "Activar"}</button>`,
+      });
+    }).join("");
+
+    const resumen = deAbyss ? "" : `
+      <div class="panel-resumen">
+        ${[["maestro", "Maestros"], ["alumno", "Alumnos"], ["instituto", "Cuenta principal"]]
+          .map(([r, t]) => `<p style="--acento:${COLOR_ROL[r]}"><strong>${numero(cuantos(r))}</strong><span>${t}</span></p>`).join("")}
+      </div>`;
+
+    const filtros = `
+      <span class="panel-filtros">
+        <input type="search" id="buscar-cuenta" placeholder="Buscar…" aria-label="Buscar por nombre o cuenta">
+        ${[["", "Todas"], ...roles].map(([v, t]) => `<button type="button" data-filtro="${v}" class="${v === filtroRol ? "activo" : ""}">${t}</button>`).join("")}
+      </span>`;
+
     donde.innerHTML = `
-      ${volver}
-      ${cabecera(deAbyss ? "Equipo" : `@${esc(inst.dominio)}`, esc(deAbyss ? "Equipo de Abyss" : inst.nombre), texto)}
-      ${!deAbyss ? `<div class="panel-cifras panel-cifras--tres">
-        ${[["maestro", "Maestros"], ["alumno", "Alumnos"], ["instituto", "Cuentas de instituto"]].map(([r, t]) => `
-          <article class="panel-cifra"><p class="etiqueta">${t}</p><strong>${cuantos(r)}</strong></article>`).join("")}
-      </div>` : ""}
-      <section class="panel-bloque">
-        <form class="panel-formulario" id="form-cuenta">
-          <h2>Nueva cuenta</h2>
-          <div class="panel-fila">
-            <label><span>Nombre de la persona</span><input name="nombre" maxlength="80" required></label>
-            ${campoCuenta(inst.dominio)}
-            <label><span>Rol</span><select name="rol">${roles.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select></label>
-          </div>
-          <div class="panel-fila">
-            <label><span>Contraseña temporal</span><input name="contrasena" required minlength="10" value="${contrasenaTemporal()}"></label>
-          </div>
-          <p class="panel-nota">Dale la cuenta y la contraseña temporal a la persona: después la contraseña ya no se puede ver.</p>
-          <p class="panel-error" role="alert"></p>
-          <div class="panel-botones"><button class="cuenta__boton" type="submit">Crear cuenta</button></div>
-        </form>
-      </section>
-      <section class="panel-bloque">
-        <div class="panel-titulo-fila">
-          <h2>Cuentas <span class="panel-cuenta">${cuentas.length}</span></h2>
-          <div class="panel-filtros">
-            <input type="search" id="buscar-cuenta" placeholder="Buscar por nombre o cuenta">
-            <select id="filtro-rol"><option value="">Todos los roles</option>${roles.map(([v, t]) => `<option value="${v}" ${v === filtroRol ? "selected" : ""}>${t}</option>`).join("")}</select>
-          </div>
-        </div>
-        <table class="panel-tabla">
-          <thead><tr><th>Persona</th><th>Rol</th><th>Estado</th><th>Último acceso</th><th></th></tr></thead>
-          <tbody>
-            ${cuentas.map((c) => `
-              <tr data-id="${c.id}" data-rol-fila="${c.rol}" data-busqueda="${esc(`${c.nombre} ${c.cuenta}`.toLowerCase())}" class="${c.activo ? "" : "inactiva"}">
-                <td><strong>${esc(c.nombre)}</strong>${c.id === usuario.id ? ` <span class="panel-version">tú</span>` : ""}<small>${esc(c.cuenta)}</small></td>
-                <td><select data-rol ${c.id === usuario.id ? "disabled" : ""}>
-                  ${roles.map(([v, t]) => `<option value="${v}" ${v === c.rol ? "selected" : ""}>${t}</option>`).join("")}
-                </select></td>
-                <td>${c.activo ? (c.cambiarContrasena ? "Activa · contraseña temporal" : "Activa") : "Desactivada"}</td>
-                <td>${fecha(c.ultimoAcceso)}</td>
-                <td>${c.id === usuario.id ? "" : `<div class="panel-acciones">
-                  <button type="button" data-activo>${c.activo ? "Desactivar" : "Activar"}</button>
-                  <button type="button" data-restablecer>Nueva contraseña</button>
-                </div>`}</td>
-              </tr>`).join("")}
-          </tbody>
-        </table>
-        <p class="panel-nota" id="sin-resultados" hidden>No hay cuentas con ese filtro.</p>
-      </section>`;
+      ${institutoId ? `<a class="panel-volver" href="#institutos">← Todos los institutos</a>` : ""}
+      ${cabecera(deAbyss ? "Equipo" : `@${esc(inst.dominio)}`, esc(deAbyss ? "Equipo de Abyss" : inst.nombre),
+        deAbyss
+          ? "Las cuentas del equipo de Abyss llevan @abyss.dev. Solo los administradores pueden crearlas."
+          : `Todas las cuentas de este instituto llevan @${esc(inst.dominio)}. Cada persona entra con la contraseña temporal que le des y la cambia la primera vez.`)}
+      ${resumen}
+      ${franja(deAbyss ? "Agrega a alguien al <strong>equipo de Abyss</strong>." : `Crea la cuenta de un <strong>maestro o alumno</strong> con @${esc(inst.dominio)}.`, "Nueva cuenta", "data-nueva", ICONO_MAS)}
+      ${grupo("Cuentas", cuentas.length, `<div class="herramientas">${tarjetas}</div>${vacio("No hay cuentas con ese filtro.").replace("<p ", '<p id="sin-resultados" hidden ')}`, filtros)}`;
 
     // Buscar y filtrar por rol (sin volver a pedir al servidor)
     const filtrar = () => {
       const q = $("#buscar-cuenta", donde).value.trim().toLowerCase();
-      filtroRol = $("#filtro-rol", donde).value;
       let visibles = 0;
-      donde.querySelectorAll("tbody tr").forEach((tr) => {
-        const ver = (!filtroRol || tr.dataset.rolFila === filtroRol) && (!q || tr.dataset.busqueda.includes(q));
-        tr.hidden = !ver;
+      donde.querySelectorAll("[data-rol-tarjeta]").forEach((el) => {
+        const ver = (!filtroRol || el.dataset.rolTarjeta === filtroRol) && (!q || el.dataset.busqueda.includes(q));
+        el.hidden = !ver;
         visibles += ver;
       });
       $("#sin-resultados", donde).hidden = visibles > 0;
+      donde.querySelectorAll("[data-filtro]").forEach((b) => b.classList.toggle("activo", b.dataset.filtro === filtroRol));
     };
     $("#buscar-cuenta", donde).addEventListener("input", filtrar);
-    $("#filtro-rol", donde).addEventListener("change", filtrar);
+    donde.querySelectorAll("[data-filtro]").forEach((b) => b.addEventListener("click", () => {
+      filtroRol = b.dataset.filtro;
+      filtrar();
+    }));
     filtrar();
 
-    $("#form-cuenta", donde).addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const form = e.target;
-      const datos = Object.fromEntries(new FormData(form));
-      const mal = $(".panel-error", form);
-      mal.textContent = "";
-      try {
-        const { cuenta } = await pedir("/cuentas", { cuerpo: { ...datos, instituto: inst.id } });
-        await mostrarClave(`Cuenta creada para ${datos.nombre}`, cuenta.cuenta, datos.contrasena);
-        vistaCuentas(donde, institutoId);
-      } catch (err) {
-        mal.textContent = err.message;
-      }
+    $("[data-nueva]", donde).addEventListener("click", () => {
+      formularioEmergente({
+        etiqueta: deAbyss ? "Equipo de Abyss" : esc(inst.nombre),
+        titulo: "Nueva cuenta",
+        texto: "Dale la cuenta y la contraseña temporal a la persona. Después, la contraseña ya no se puede ver.",
+        ancho: true,
+        campos: `
+          <div class="ventana__fila">
+            ${campo("nombre", "Nombre de la persona", 'maxlength="80"')}
+            <label class="ventana__campo"><span>Rol</span><select name="rol">${roles.map(([v, t]) => `<option value="${v}" ${v === filtroRol ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+          </div>
+          ${campoCuenta(inst.dominio)}
+          ${campo("contrasena", "Contraseña temporal", `minlength="10" value="${contrasenaTemporal()}"`)}`,
+        boton: "Crear cuenta",
+        async alEnviar(datos) {
+          const { cuenta } = await pedir("/cuentas", { cuerpo: { ...datos, instituto: inst.id } });
+          await mostrarClave(`Cuenta de ${esc(datos.nombre)}`, cuenta.cuenta, datos.contrasena);
+          vistaCuentas(donde, institutoId);
+        },
+      });
     });
 
-    const tbody = donde.querySelector("tbody");
-    tbody.addEventListener("change", async (e) => {
-      if (!e.target.matches("[data-rol]")) return;
-      const id = e.target.closest("[data-id]").dataset.id;
+    donde.querySelector(".herramientas").addEventListener("click", async (e) => {
+      const el = e.target.closest("[data-id]");
+      const boton = e.target.closest("button");
+      if (!el || !boton) return;
+      const c = cuentas.find((x) => x.id === Number(el.dataset.id));
       try {
-        await pedir(`/cuentas/${id}`, { metodo: "PATCH", cuerpo: { rol: e.target.value } });
-        avisoBreve(`Ahora es ${nombreRol[e.target.value]}.`);
-      } catch (err) {
-        avisoBreve(err.message, true);
-      }
-      vistaCuentas(donde, institutoId);
-    });
-
-    tbody.addEventListener("click", async (e) => {
-      const fila = e.target.closest("[data-id]");
-      if (!fila) return;
-      const c = cuentas.find((x) => x.id === Number(fila.dataset.id));
-      try {
-        if (e.target.closest("[data-activo]")) {
-          if (c.activo && !(await confirmar(`¿Desactivar a ${c.nombre}?`, "No podrá entrar hasta que la vuelvas a activar. Se cierran sus sesiones abiertas.", "Desactivar"))) return;
+        if ("rol" in boton.dataset) {
+          formularioEmergente({
+            etiqueta: esc(c.cuenta),
+            titulo: `Rol de ${esc(c.nombre)}`,
+            campos: `<label class="ventana__campo"><span>Rol</span><select name="rol">${roles.map(([v, t]) => `<option value="${v}" ${v === c.rol ? "selected" : ""}>${t}</option>`).join("")}</select></label>`,
+            boton: "Guardar",
+            async alEnviar(datos) {
+              await pedir(`/cuentas/${c.id}`, { metodo: "PATCH", cuerpo: { rol: datos.rol } });
+              avisoBreve(`Ahora es ${nombreRol[datos.rol]}.`);
+              vistaCuentas(donde, institutoId);
+            },
+          });
+        } else if ("activo" in boton.dataset) {
+          if (c.activo && !(await confirmar(esc(c.cuenta), `¿Desactivar a ${esc(c.nombre)}?`, "No podrá entrar hasta que la vuelvas a activar. Se cierran sus sesiones abiertas.", "Desactivar"))) return;
           await pedir(`/cuentas/${c.id}`, { metodo: "PATCH", cuerpo: { activo: !c.activo } });
           vistaCuentas(donde, institutoId);
-        } else if (e.target.closest("[data-restablecer]")) {
-          if (!(await confirmar(`¿Nueva contraseña para ${c.nombre}?`, "Su contraseña actual dejará de funcionar y tendrá que entrar con una temporal.", "Cambiar"))) return;
+        } else if ("restablecer" in boton.dataset) {
+          if (!(await confirmar(esc(c.cuenta), `¿Nueva contraseña para ${esc(c.nombre)}?`, "Su contraseña actual dejará de funcionar y tendrá que entrar con una temporal.", "Cambiar"))) return;
           const clave = contrasenaTemporal();
           await pedir(`/cuentas/${c.id}`, { metodo: "PATCH", cuerpo: { contrasena: clave } });
-          await mostrarClave(`Nueva contraseña para ${c.nombre}`, c.cuenta, clave);
+          await mostrarClave(`Nueva contraseña de ${esc(c.nombre)}`, c.cuenta, clave);
           vistaCuentas(donde, institutoId);
         }
       } catch (err) {
@@ -554,70 +583,140 @@
   }
 
 
-  /* 6. MI CUENTA =========================================== */
+  /* 7. MI CUENTA =========================================== */
   function vistaMiCuenta(donde) {
     donde.innerHTML = `
-      ${cabecera(esc(usuario.instituto), esc(usuario.nombre), `${esc(usuario.cuenta)} · ${esc(usuario.nombreRol)}`)}
-      <section class="panel-bloque">
-        <form class="panel-formulario panel-formulario--angosto" id="form-clave">
-          <h2>Cambiar contraseña</h2>
-          <label><span>Contraseña actual</span><input name="actual" type="password" autocomplete="current-password" required></label>
-          <label><span>Contraseña nueva (mínimo 10 caracteres)</span><input name="nueva" type="password" autocomplete="new-password" minlength="10" required></label>
-          <label><span>Repite la contraseña nueva</span><input name="repetir" type="password" autocomplete="new-password" minlength="10" required></label>
-          <p class="panel-error" role="alert"></p>
-          <div class="panel-botones"><button class="cuenta__boton" type="submit">Guardar contraseña</button></div>
-        </form>
-      </section>`;
-    $("#form-clave", donde).addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const form = e.target;
-      const d = Object.fromEntries(new FormData(form));
-      const mal = $(".panel-error", form);
-      mal.textContent = "";
-      if (d.nueva !== d.repetir) return (mal.textContent = "Las contraseñas no son iguales.");
-      try {
-        await pedir("/contrasena", { cuerpo: { actual: d.actual, nueva: d.nueva } });
-        form.reset();
-        avisoBreve("Contraseña cambiada.");
-      } catch (err) {
-        mal.textContent = err.message;
-      }
+      ${cabecera(esc(usuario.instituto), "Mi cuenta", "Tus datos y tu contraseña.")}
+      ${franja("Usa una contraseña de <strong>10 caracteres o más</strong> que no uses en otro lado.", "Cambiar contraseña", "data-clave")}
+      ${grupo("Cuenta", null, `<div class="herramientas">${tarjeta({
+        acento: COLOR_ROL[usuario.rol],
+        arriba: [esc(usuario.nombreRol), "Activa"],
+        inicial: usuario.nombre,
+        titulo: esc(usuario.nombre),
+        subtitulo: esc(usuario.cuenta),
+        texto: `Eres parte de ${esc(usuario.instituto)}.`,
+      })}</div>`)}`;
+
+    $("[data-clave]", donde).addEventListener("click", () => {
+      formularioEmergente({
+        etiqueta: "Mi cuenta",
+        titulo: "Cambiar contraseña",
+        campos: `
+          ${campo("actual", "Contraseña actual", 'autocomplete="current-password"', "password")}
+          ${campo("nueva", "Contraseña nueva (mínimo 10 caracteres)", 'autocomplete="new-password" minlength="10"', "password")}
+          ${campo("repetir", "Repite la contraseña nueva", 'autocomplete="new-password" minlength="10"', "password")}`,
+        boton: "Guardar contraseña",
+        async alEnviar(d) {
+          if (d.nueva !== d.repetir) throw new Error("Las contraseñas no son iguales.");
+          await pedir("/contrasena", { cuerpo: { actual: d.actual, nueva: d.nueva } });
+          avisoBreve("Contraseña cambiada.");
+        },
+      });
     });
   }
 
 
-  /* 7. UTILIDADES ========================================== */
-  const aviso = $("#aviso");
+  /* 8. VENTANAS Y AVISOS =================================== */
+  // Una sola ventana para formularios, confirmaciones y contraseñas (css/cuenta.css)
+  const ventana = document.createElement("div");
+  ventana.className = "ventana";
+  ventana.hidden = true;
+  ventana.innerHTML = `<div class="ventana__caja" role="dialog" aria-modal="true"></div>`;
+  document.body.appendChild(ventana);
+  const caja = ventana.firstElementChild;
+  let alCerrar = null;
 
-  function confirmar(titulo, texto, aceptar = "Aceptar", soloAceptar = false) {
-    $("#aviso-titulo").textContent = titulo;
-    $("#aviso-texto").innerHTML = texto;
-    const [cancelar, si] = aviso.querySelectorAll(".aviso__botones button");
-    si.textContent = aceptar;
-    cancelar.hidden = soloAceptar;
-    aviso.hidden = false;
-    si.focus();
+  const BOTON_CERRAR = `<button class="ventana__cerrar" type="button" data-cerrar aria-label="Cerrar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+
+  const cabezaVentana = (etiqueta, titulo, texto) => `
+    ${BOTON_CERRAR}
+    <p class="ventana__etiqueta">${etiqueta}</p>
+    <h2 class="ventana__titulo">${titulo}</h2>
+    ${texto ? `<p class="ventana__texto">${texto}</p>` : ""}`;
+
+  function abrirVentana(html, ancho) {
+    caja.classList.toggle("ventana__caja--ancha", Boolean(ancho));
+    caja.innerHTML = html;
+    ventana.hidden = false;
+    document.documentElement.classList.add("ventana-abierta");
+  }
+
+  function cerrarVentana(valor = false) {
+    ventana.hidden = true;
+    caja.innerHTML = "";
+    document.documentElement.classList.remove("ventana-abierta");
+    const fn = alCerrar;
+    alCerrar = null;
+    fn?.(valor);
+  }
+
+  ventana.addEventListener("click", (e) => {
+    if (e.target === ventana || e.target.closest("[data-cerrar]")) cerrarVentana(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !ventana.hidden) cerrarVentana(false);
+  });
+
+  // Formulario en una ventana. Si alEnviar falla, el error sale en la misma ventana.
+  function formularioEmergente({ etiqueta, titulo, texto, campos, boton, ancho, alAbrir, alEnviar }) {
+    abrirVentana(`
+      <form>
+        ${cabezaVentana(etiqueta, titulo, texto)}
+        <div class="ventana__campos">${campos}</div>
+        <p class="ventana__error" role="alert"></p>
+        <div class="ventana__botones">
+          <button type="button" data-cerrar>Cancelar</button>
+          <button type="submit" class="ventana__principal">${boton} ${ICONO_FLECHA}</button>
+        </div>
+      </form>`, ancho);
+    const form = $("form", caja);
+    alAbrir?.(form);
+    form.querySelector("input:not([type=hidden]), textarea")?.focus();
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const mal = $(".ventana__error", form);
+      const enviar = form.querySelector("button[type=submit]");
+      mal.textContent = "";
+      enviar.disabled = true;
+      try {
+        const datos = Object.fromEntries(new FormData(form));
+        await alEnviar(datos);
+        if (caja.contains(form)) cerrarVentana(true);
+      } catch (err) {
+        mal.textContent = err.message;
+        enviar.disabled = false;
+      }
+    });
+  }
+
+  // Pregunta antes de hacer algo. Devuelve true si se acepta.
+  function confirmar(etiqueta, titulo, texto, aceptar = "Aceptar", soloAceptar = false, dentro = "") {
+    abrirVentana(`
+      ${cabezaVentana(etiqueta, titulo, texto)}
+      ${dentro}
+      <div class="ventana__botones">
+        ${soloAceptar ? "" : `<button type="button" data-cerrar>Cancelar</button>`}
+        <button type="button" class="ventana__principal" data-aceptar>${aceptar}</button>
+      </div>`);
+    $("[data-aceptar]", caja).focus();
     return new Promise((listo) => {
-      aviso.onclick = (e) => {
-        const a = e.target.closest("[data-accion]")?.dataset.accion;
-        if (e.target !== aviso && !a) return;
-        aviso.hidden = true;
-        aviso.onclick = null;
-        listo(a === "aceptar");
-      };
+      alCerrar = listo;
+      $("[data-aceptar]", caja).addEventListener("click", () => cerrarVentana(true));
     });
   }
 
   // Muestra la contraseña temporal una sola vez, con botón para copiarla
   function mostrarClave(titulo, cuenta, clave) {
-    return confirmar(titulo, `
-      Cuenta: <strong>${esc(cuenta)}</strong><br>
-      Contraseña temporal: <code class="panel-clave">${esc(clave)}</code><br>
-      <button type="button" class="panel-copiar" data-copiar="${esc(clave)}">Copiar contraseña</button><br>
-      Dásela por un medio seguro. Al entrar, tendrá que elegir una propia.`, "Listo", true);
+    return confirmar("Guárdala ahora", titulo, "Dale estos datos a la persona por un medio seguro. Al entrar tendrá que elegir una contraseña propia.", "Listo", true, `
+      <div class="ventana__campos">
+        <div class="ventana__dato"><span>Cuenta</span><strong>${esc(cuenta)}</strong></div>
+        <div class="ventana__dato"><span>Contraseña temporal</span><code>${esc(clave)}</code></div>
+      </div>
+      <div class="ventana__botones"><button type="button" data-copiar="${esc(clave)}">Copiar contraseña</button></div>`);
   }
 
-  aviso.addEventListener("click", async (e) => {
+  ventana.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-copiar]");
     if (!b) return;
     e.stopPropagation();
