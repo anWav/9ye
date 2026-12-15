@@ -391,8 +391,10 @@
         datos: `data-id="${c.id}" data-estado="${c.estado}" data-busqueda="${esc(`${c.numero} ${c.cliente} ${c.tipo} ${c.instituto || ""}`.toLowerCase())}"`,
         acciones: `
           <span class="panel-botones">
-            <button type="button" data-pdf>PDF</button>
-            ${aprobada ? `<button type="button" data-ver-codigos>Códigos</button>` : `<button type="button" data-codigos>Generar códigos</button>`}
+            <button type="button" data-pdf>Cotización</button>
+            ${aprobada
+              ? `<button type="button" data-comprobante>Comprobante</button><button type="button" data-ver-codigos>Códigos</button>`
+              : `<button type="button" data-codigos>Aprobar y generar</button>`}
           </span>
           ${aprobada && c.codigos.asignados ? "" : `<button type="button" data-borrar>Borrar</button>`}`,
       });
@@ -499,20 +501,24 @@
 
     // Lista de códigos de una cotización aprobada
     async function verCodigos(c) {
-      const { codigos } = await pedir(`/cotizaciones/${c.id}`);
+      const r = await pedir(`/cotizaciones/${c.id}`);
+      const codigos = r.codigos;
+      c = r.cotizacion;
       const estado = (k) => (k.activado ? `Activado · vence ${fecha(k.vence)}` : k.cuenta ? "Asignado, sin activar" : "Libre");
       const filas = codigos.map((k, i) => `
         <li><span>${String(i + 1).padStart(3, "0")}</span><code>${esc(k.codigo)}</code>
           <em>${k.cuenta ? `${esc(k.nombre)} · ${esc(k.cuenta)}` : ""}</em><b>${estado(k)}</b></li>`).join("");
-      const espera = confirmar(c.numero, `Códigos de ${esc(c.instituto || c.cliente)}`,
+      const espera = confirmar(`${c.numero} · ${AbyssPDF.numeroComprobante(c)}`, `Códigos de ${esc(c.instituto || c.cliente)}`,
         `${numero(codigos.length)} códigos de ${esc(c.tipo)} · ${periodo(c.meses).toLowerCase()}. El instituto los asigna desde Mi instituto.`,
         "Listo", true, `
         <ul class="panel-codigos">${filas}</ul>
         <div class="ventana__botones">
-          <button type="button" data-codigos-pdf>Descargar PDF</button>
-          <button type="button" data-codigos-csv>Descargar CSV</button>
+          <button type="button" data-comprobante-pdf>Comprobante</button>
+          <button type="button" data-codigos-pdf>Códigos (PDF)</button>
+          <button type="button" data-codigos-csv>Códigos (CSV)</button>
         </div>`);
       caja.classList.add("ventana__caja--ancha");
+      $("[data-comprobante-pdf]", caja).addEventListener("click", () => descargarPdf(AbyssPDF.comprobante, c));
       $("[data-codigos-pdf]", caja).addEventListener("click", () => descargarPdf(AbyssPDF.codigos, c, codigos));
       $("[data-codigos-csv]", caja).addEventListener("click", () => {
         const csv = ["codigo,licencia,meses,estado,cuenta,nombre,activado,vence",
@@ -535,6 +541,8 @@
       try {
         if ("pdf" in boton.dataset) {
           descargarPdf(AbyssPDF.cotizacion, c);
+        } else if ("comprobante" in boton.dataset) {
+          descargarPdf(AbyssPDF.comprobante, c);
         } else if ("verCodigos" in boton.dataset) {
           await verCodigos(c);
         } else if ("codigos" in boton.dataset) {
@@ -543,14 +551,14 @@
           }
           formularioEmergente({
             etiqueta: c.numero,
-            titulo: `Generar ${plural(c.personas, "código", "códigos")}`,
-            texto: `Un código de ${esc(c.tipo)} (${periodo(c.meses).toLowerCase()}) por persona. El instituto los asigna a sus cuentas y cada persona activa el suyo. Después de esto la cotización queda aprobada.`,
+            titulo: "Aprobar y generar",
+            texto: `Se aprueba la cotización por <strong>${dinero(c.total)}</strong>, se hace el <strong>comprobante de venta</strong> y se generan <strong>${plural(c.personas, "código", "códigos")}</strong> de ${esc(c.tipo)} (${periodo(c.meses).toLowerCase()}), uno por persona. El instituto los asigna a sus cuentas y cada persona activa el suyo.`,
             campos: `<label class="ventana__campo"><span>Instituto que los recibe</span><select name="instituto" required>${opcionesInstituto(c.institutoId)}</select></label>`,
-            boton: "Generar códigos",
+            boton: "Aprobar y generar",
             async alEnviar(d) {
               if (!d.instituto) throw new Error("Elige el instituto que recibe los códigos.");
               const { cotizacion } = await pedir(`/cotizaciones/${c.id}`, { cuerpo: { accion: "codigos", instituto: Number(d.instituto) } });
-              avisoBreve(`${plural(cotizacion.codigos.total, "código generado", "códigos generados")}.`);
+              avisoBreve(`Cotización aprobada: ${plural(cotizacion.codigos.total, "código generado", "códigos generados")}.`);
               vistaCotizaciones(donde);
               await verCodigos(cotizacion);
             },
@@ -1037,6 +1045,7 @@
   function abrirVentana(html, ancho) {
     caja.classList.toggle("ventana__caja--ancha", Boolean(ancho));
     caja.innerHTML = html;
+    window.AbyssDesplegable?.mejorar(caja); // listas con el estilo de la página
     ventana.hidden = false;
     document.documentElement.classList.add("ventana-abierta");
   }

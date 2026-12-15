@@ -2,6 +2,7 @@
    ABYSS — PDF de cotizaciones y de códigos (panel)
    ----------------------------------------------------------
    AbyssPDF.cotizacion(c)        → descarga la cotización en PDF
+   AbyssPDF.comprobante(c)       → el comprobante de venta (cotización aprobada)
    AbyssPDF.codigos(c, codigos)  → descarga la lista de códigos en PDF
    Usa jsPDF (js/vendor/jspdf.umd.min.js, licencia MIT) y las fuentes
    de la página; todo se carga solo la primera vez que se pide un PDF.
@@ -135,11 +136,18 @@ window.AbyssPDF = (() => {
     return y + 15 + lineas.length * 13;
   }
 
-  /* 3. La cotización */
-  async function cotizacion(c) {
+  /* 3. La cotización y el comprobante (el mismo documento, con otros datos) */
+  const cotizacion = (c) => documento(c, false);
+  const comprobante = (c) => documento(c, true);
+  const numeroComprobante = (c) => c.numero.replace(/^COT/, "CMP");
+
+  async function documento(c, esComprobante) {
     const { pdf, logo } = await nuevoPdf();
-    pdf.setProperties({ title: `Cotización ${c.numero} — ${c.cliente}` });
-    cabecera(pdf, logo, "Cotización de licencias", c.numero);
+    const numero = esComprobante ? numeroComprobante(c) : c.numero;
+    const cliente = esComprobante && c.instituto ? c.instituto : c.cliente;
+    pdf.setProperties({ title: `${esComprobante ? "Comprobante" : "Cotización"} ${numero} — ${cliente}` });
+    cabecera(pdf, logo, esComprobante ? "Comprobante de venta" : "Cotización de licencias", numero);
+    if (esComprobante) etiqueta(pdf, "Aprobada", ANCHO - M, 96, [180, 224, 42], { align: "right" });
 
     // Para quién y fechas
     let y = 156;
@@ -148,9 +156,9 @@ window.AbyssPDF = (() => {
     pdf.setFont("Amarante", "normal");
     pdf.setFontSize(20);
     pdf.setTextColor(...NEGRO);
-    const cliente = pdf.splitTextToSize(c.cliente, mitad - 20);
-    pdf.text(cliente, M, y + 22);
-    let yIzq = y + 22 + (cliente.length - 1) * 22 + 16;
+    const lineasCliente = pdf.splitTextToSize(cliente, mitad - 20);
+    pdf.text(lineasCliente, M, y + 22);
+    let yIzq = y + 22 + (lineasCliente.length - 1) * 22 + 16;
     pdf.setFont("Inter", "normal");
     pdf.setFontSize(10.5);
     pdf.setTextColor(...GRIS);
@@ -158,10 +166,17 @@ window.AbyssPDF = (() => {
     if (c.contacto) { pdf.text(pdf.splitTextToSize(c.contacto, mitad - 20), M, yIzq); yIzq += 14; }
 
     const xDer = M + mitad + 20;
-    const vence = new Date(new Date(c.creada).getTime() + c.validez * 86400000);
-    let yDer = dato(pdf, "Fecha", fecha(c.creada), xDer, y, mitad - 20) + 8;
-    yDer = dato(pdf, "Válida hasta", fecha(vence), xDer, yDer, mitad - 20) + 8;
-    yDer = dato(pdf, "Atendió", c.creadaPor || "Abyss", xDer, yDer, mitad - 20);
+    let yDer;
+    if (esComprobante) {
+      yDer = dato(pdf, "Fecha", fecha(c.aprobada || Date.now()), xDer, y, mitad - 20) + 8;
+      yDer = dato(pdf, "Cotización", `${c.numero} (${fecha(c.creada)})`, xDer, yDer, mitad - 20) + 8;
+      yDer = dato(pdf, "Aprobó", c.aprobadaPor || "Abyss", xDer, yDer, mitad - 20);
+    } else {
+      const vence = new Date(new Date(c.creada).getTime() + c.validez * 86400000);
+      yDer = dato(pdf, "Fecha", fecha(c.creada), xDer, y, mitad - 20) + 8;
+      yDer = dato(pdf, "Válida hasta", fecha(vence), xDer, yDer, mitad - 20) + 8;
+      yDer = dato(pdf, "Atendió", c.creadaPor || "Abyss", xDer, yDer, mitad - 20);
+    }
     y = Math.max(yIzq, yDer) + 26;
 
     // Tabla del detalle
@@ -208,22 +223,28 @@ window.AbyssPDF = (() => {
     y += 6;
     pdf.setFillColor(...NEGRO);
     pdf.rect(xr - 250, y, 250, 52, "F");
-    etiqueta(pdf, "Total", xr - 236, y + 30, [170, 170, 176]);
+    etiqueta(pdf, esComprobante ? "Total aprobado" : "Total", xr - 236, y + 30, [170, 170, 176]);
     pdf.setFont("Amarante", "normal");
     pdf.setFontSize(24);
     pdf.setTextColor(255, 255, 255);
     pdf.text(dinero(c.total), xr - 14, y + 34, { align: "right" });
     y += 52 + 34;
 
-    // Condiciones
-    const condiciones = [
+    // Condiciones (o, en el comprobante, lo que se entrega)
+    const condiciones = esComprobante ? [
+      `Se generaron ${c.personas} ${c.personas === 1 ? "código" : "códigos"} de licencia (${esc_(c.tipo)}, ${periodo(c.meses).toLowerCase()}) para ${cliente}.`,
+      "El instituto los asigna a las cuentas de sus maestros y alumnos desde el panel de Abyss (Mi instituto).",
+      `La membresía de cada persona empieza a contar cuando activa su código y dura ${c.meses === 1 ? "1 mes" : `${c.meses} meses`}.`,
+      "Incluye Abyss Web (en el navegador) y Abyss Suite (Windows) con los 9 programas de Abyss.",
+      "Montos en quetzales (GTQ). Comprobante interno de Abyss: no sustituye a la factura electrónica (FEL).",
+    ] : [
       `Cada persona recibe un código de licencia personal. Son ${c.personas} ${c.personas === 1 ? "código" : "códigos"} de ${periodo(c.meses).toLowerCase()}.`,
       "El instituto asigna los códigos a las cuentas de sus maestros y alumnos desde el panel de Abyss.",
       `La membresía de cada persona empieza a contar cuando la activa y dura ${c.meses === 1 ? "1 mes" : `${c.meses} meses`}.`,
       "Incluye Abyss Web (en el navegador) y Abyss Suite (Windows) con los 9 programas de Abyss.",
       `Precios en quetzales (GTQ). Esta cotización vale ${c.validez} ${c.validez === 1 ? "día" : "días"} desde su fecha.`,
     ];
-    etiqueta(pdf, "Condiciones", M, y);
+    etiqueta(pdf, esComprobante ? "Qué incluye" : "Condiciones", M, y);
     y += 16;
     pdf.setFont("Inter", "normal");
     pdf.setFontSize(9.5);
@@ -248,8 +269,10 @@ window.AbyssPDF = (() => {
     }
 
     pie(pdf);
-    pdf.save(`Cotizacion ${c.numero} ${c.cliente}.pdf`.replace(/[\\/:*?"<>|]/g, ""));
+    pdf.save(`${esComprobante ? "Comprobante" : "Cotizacion"} ${numero} ${cliente}.pdf`.replace(/[\\/:*?"<>|]/g, ""));
   }
+
+  const esc_ = (t) => String(t ?? "");
 
   /* 4. La lista de códigos (para entregar al instituto) */
   async function codigos(c, lista) {
@@ -286,5 +309,5 @@ window.AbyssPDF = (() => {
     pdf.save(`Codigos ${c.numero} ${c.instituto || c.cliente}.pdf`.replace(/[\\/:*?"<>|]/g, ""));
   }
 
-  return { cotizacion, codigos, dinero, periodo };
+  return { cotizacion, comprobante, codigos, numeroComprobante, dinero, periodo };
 })();
