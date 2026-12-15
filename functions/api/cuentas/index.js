@@ -2,7 +2,7 @@
    GET  → las cuentas de un instituto (sin ?instituto: el propio)
    POST → crear una cuenta { usuario, nombre, rol, contrasena, instituto? }
    Permisos en _permisos.js (rolesQuePuede). */
-import { json, error, leerJson, publico, buscarUsuario } from "../_lib.js";
+import { json, error, leerJson, publico, buscarUsuario, SQL_MEMBRESIA } from "../_lib.js";
 import { exigir, rolesQuePuede, puedeVerCuentas } from "../_permisos.js";
 import { crearCuenta } from "./_crear.js";
 
@@ -17,7 +17,7 @@ export async function onRequestGet({ request, data }) {
   const inst = await institutoPedido(data.db, data, new URL(request.url).searchParams.get("instituto"));
   if (!puedeVerCuentas(data.usuario, inst)) return error("No puedes ver las cuentas de este instituto.", 403);
   const { results } = await data.db.prepare(`
-    SELECT u.*, i.nombre AS instituto_nombre, i.dominio, i.tipo
+    SELECT u.*, i.nombre AS instituto_nombre, i.dominio, i.tipo, ${SQL_MEMBRESIA}
     FROM usuarios u JOIN institutos i ON i.id = u.instituto_id
     WHERE u.instituto_id = ? ORDER BY u.rol, u.nombre`).bind(inst.id).all();
   return json({

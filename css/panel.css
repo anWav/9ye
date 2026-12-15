@@ -309,6 +309,73 @@
 .panel-filtros button.activo { color: var(--fondo); background: var(--tinta); }
 
 
+/* 4b. MEMBRESÍAS Y CÓDIGOS ============================== */
+/* El estado de la membresía arriba de cada tarjeta: un punto de color */
+.panel-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.panel-estado::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--estado, var(--gris));
+}
+
+/* La lista de códigos de una cotización (en la ventana) */
+.panel-codigos {
+  max-height: 340px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  border-top: 1px solid var(--linea);
+}
+
+.panel-codigos li {
+  display: grid;
+  grid-template-columns: 34px auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 22px;
+  font-size: 12px;
+  color: var(--gris);
+}
+
+.panel-codigos li + li { border-top: 1px solid var(--linea); }
+
+.panel-codigos li > span {
+  font-family: var(--fuente-boton);
+  font-size: 9px;
+  letter-spacing: .1em;
+}
+
+.panel-codigos code {
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+  color: var(--tinta);
+  user-select: all;
+}
+
+.panel-codigos em {
+  overflow: hidden;
+  font-style: normal;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.panel-codigos b {
+  font-family: var(--fuente-boton);
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+
 /* 5. AVISOS Y MÓVIL ====================================== */
 .panel-toast {
   position: fixed;

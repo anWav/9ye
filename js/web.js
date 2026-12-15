@@ -164,7 +164,7 @@
 
   let porAbrir = null;      // el programa que se quiso abrir sin sesión
   window.AbyssCuenta?.alCambiar(() => {
-    if (porAbrir && window.AbyssCuenta.conSesion()) {
+    if (porAbrir && window.AbyssCuenta.puedeUsar()) {
       location.hash = porAbrir;
       porAbrir = null;
     }
@@ -175,7 +175,7 @@
 
     // Los programas solo se abren con cuenta: sin sesión se queda en la página del programa
     // y, en cuanto entra (o se termina de revisar la sesión), se abre.
-    if (destino.abierto && window.AbyssCuenta && !window.AbyssCuenta.conSesion()) {
+    if (destino.abierto && window.AbyssCuenta && !window.AbyssCuenta.puedeUsar()) {
       porAbrir = destino.ruta;
       history.replaceState(null, "", `#${destino.p.id}`);
       window.AbyssCuenta.verificar();

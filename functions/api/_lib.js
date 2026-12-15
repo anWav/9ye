@@ -165,7 +165,7 @@ export async function usuarioActual(db, request) {
   const token = leerCookie(request, COOKIE);
   if (!token) return null;
   const fila = await db.prepare(`
-    SELECT u.*, i.nombre AS instituto_nombre, i.dominio, i.tipo, i.activo AS instituto_activo
+    SELECT u.*, i.nombre AS instituto_nombre, i.dominio, i.tipo, i.activo AS instituto_activo, ${SQL_MEMBRESIA}
     FROM sesiones s
     JOIN usuarios u ON u.id = s.usuario_id
     JOIN institutos i ON i.id = u.instituto_id
@@ -179,18 +179,41 @@ export async function cerrarSesion(db, request) {
   if (token) await db.prepare("DELETE FROM sesiones WHERE huella = ?").bind(await huella(token)).run();
 }
 
+/* ---------- Membresías ---------- */
+
+// Columnas que se agregan a cada cuenta (u) para saber su membresía (tabla codigos)
+export const SQL_MEMBRESIA = `
+  (SELECT MAX(vence) FROM codigos c WHERE c.usuario_id = u.id AND c.activado IS NOT NULL) AS m_vence,
+  (SELECT COUNT(*) FROM codigos c WHERE c.usuario_id = u.id AND c.activado IS NULL) AS m_pendientes,
+  (SELECT c.meses FROM codigos c WHERE c.usuario_id = u.id AND c.activado IS NULL ORDER BY c.asignado LIMIT 1) AS m_meses`;
+
+// estado: 'equipo' (Abyss no la necesita), 'activa', 'sin-activar', 'vencida' o 'sin-membresia'
+export function membresia(u) {
+  if (u.tipo === "abyss") return { estado: "equipo" };
+  const ahora = new Date().toISOString();
+  const pendiente = u.m_pendientes > 0 ? { meses: u.m_meses } : null;
+  if (u.m_vence && u.m_vence > ahora) return { estado: "activa", vence: u.m_vence, pendiente };
+  if (pendiente) return { estado: "sin-activar", pendiente, vencio: u.m_vence || null };
+  if (u.m_vence) return { estado: "vencida", vencio: u.m_vence };
+  return { estado: "sin-membresia" };
+}
+
+// ¿Puede usar Abyss Web y los programas? (equipo de Abyss o membresía activa)
+export const conMembresia = (u) => ["equipo", "activa"].includes(membresia(u).estado);
+
 // Lo que se puede mostrar de una cuenta (nunca la contraseña)
 export const publico = (u) => u && ({
   id: u.id, cuenta: u.cuenta, nombre: u.nombre, rol: u.rol, nombreRol: NOMBRE_ROL[u.rol] || u.rol,
   institutoId: u.instituto_id, instituto: u.instituto_nombre, dominio: u.dominio, tipo: u.tipo,
   activo: !!u.activo, cambiarContrasena: !!u.cambiar_contrasena,
   creado: u.creado, ultimoAcceso: u.ultimo_acceso,
+  membresia: membresia(u),
 });
 
 // Una cuenta con los datos de su instituto
 export async function buscarUsuario(db, donde, valor) {
   return db.prepare(`
-    SELECT u.*, i.nombre AS instituto_nombre, i.dominio, i.tipo, i.activo AS instituto_activo
+    SELECT u.*, i.nombre AS instituto_nombre, i.dominio, i.tipo, i.activo AS instituto_activo, ${SQL_MEMBRESIA}
     FROM usuarios u JOIN institutos i ON i.id = u.instituto_id
     WHERE u.${donde === "cuenta" ? "cuenta" : "id"} = ?`).bind(valor).first();
 }

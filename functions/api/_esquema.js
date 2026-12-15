@@ -12,6 +12,9 @@
    novedades  → las tarjetas de la pestaña Novedades
    eventos    → estadísticas: cuántas veces pasó algo cada día
                 (no guarda quién fue)
+   cotizaciones → las cotizaciones de licencias que hace el equipo de Abyss
+   codigos    → los códigos de licencia (uno por persona) de una cotización
+                aprobada: el instituto los asigna y cada persona activa el suyo
 
    Si agregas una columna nueva, usa ALTER TABLE aquí abajo para que
    también se agregue en la base que ya existe.
@@ -73,6 +76,37 @@ export const TABLAS = [
     cuenta INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (dia, evento, programa)
   )`,
+  `CREATE TABLE IF NOT EXISTS cotizaciones (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cliente TEXT NOT NULL,                       -- a quién va (el instituto o un nombre)
+    contacto TEXT NOT NULL DEFAULT '',           -- persona, teléfono o correo de contacto
+    instituto_id INTEGER,                        -- el instituto, si ya existe en Abyss
+    tipo TEXT NOT NULL,                          -- tipo de licencia: Alumnos, Maestros…
+    precio INTEGER NOT NULL,                     -- por persona al mes, en centavos de quetzal
+    personas INTEGER NOT NULL,
+    meses INTEGER NOT NULL,                      -- 1, 5, 10 (año escolar) o personalizado
+    validez INTEGER NOT NULL DEFAULT 15,         -- días que vale la cotización
+    notas TEXT NOT NULL DEFAULT '',
+    estado TEXT NOT NULL DEFAULT 'cotizada',     -- 'cotizada' o 'aprobada' (ya tiene códigos)
+    creada TEXT NOT NULL,
+    creada_por TEXT,
+    aprobada TEXT,
+    aprobada_por TEXT
+  )`,
+  `CREATE TABLE IF NOT EXISTS codigos (
+    codigo TEXT PRIMARY KEY,                     -- ABY-XXXX-XXXX-XXXX
+    cotizacion_id INTEGER NOT NULL,
+    instituto_id INTEGER NOT NULL,
+    tipo TEXT NOT NULL,
+    meses INTEGER NOT NULL,
+    creado TEXT NOT NULL,
+    usuario_id INTEGER,                          -- a quién se lo asignó el instituto
+    asignado TEXT,
+    activado TEXT,                               -- cuando la persona lo activó
+    vence TEXT                                   -- activado + meses
+  )`,
+  `CREATE INDEX IF NOT EXISTS codigos_usuario ON codigos (usuario_id)`,
+  `CREATE INDEX IF NOT EXISTS codigos_instituto ON codigos (instituto_id)`,
 ];
 
 // Las novedades que ya estaban en la página, para que no empiece vacía

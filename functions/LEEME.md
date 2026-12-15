@@ -18,6 +18,9 @@ junto con la página (no se ve desde el navegador). Todo lo que está en `api/` 
 | `api/novedades/` | La pestaña Novedades: leer (todos) y publicar (desarrolladores) |
 | `api/evento.js` | Contar descargas, instalaciones y aperturas |
 | `api/pase.js` | El pase firmado para abrir un programa desde Abyss Suite |
+| `api/cotizaciones/` | Cotizaciones de licencias (equipo de Abyss): historial, generar y ver códigos |
+| `api/licencias.js` | Los códigos de un instituto: asignarlos a sus cuentas o quitarlos |
+| `api/membresia.js` | Activar el código que el instituto le asignó a una cuenta |
 | `api/estadisticas.js` | Ver esos números en el panel |
 
 ## Cuentas e institutos
@@ -45,6 +48,14 @@ No hay registro público. Al crear un instituto se crea también su cuenta princ
 - **Abyss Web y Abyss Suite solo se usan con cuenta.** Antes de instalar o abrir un
   programa se revisa con el servidor que la sesión siga abierta (`AbyssCuenta.verificar()`
   en `js/cuenta.js`). Abyss Suite necesita internet para entrar.
+- **Licencias y membresías.** El equipo de Abyss hace una cotización en el panel
+  (*Cotizaciones*: tipo, precio por persona al mes en quetzales, meses —1, 5, año escolar
+  de 10 o personalizado— y personas) y la descarga en PDF. Si el instituto acepta, se generan
+  los códigos (uno por persona, `ABY-XXXX-XXXX-XXXX`). El instituto (o Administración) los
+  asigna a sus cuentas en *Mi instituto* y cada persona activa el suyo al entrar; dura los
+  meses de la licencia desde que se activa. Estados de cada cuenta: *Sin membresía*,
+  *Sin activar*, *Activa* (hasta una fecha) o *Vencida*. **Sin membresía activa no se abren
+  Abyss Web ni los programas** (el servidor no da el pase); el equipo de Abyss no la necesita.
 - **Los programas instalados tampoco abren sin cuenta.** Al pulsar *Abrir*, Abyss Suite pide
   a `/api/pase` un pase firmado (dura 2 minutos) y abre el programa con él. Cada programa
   revisa la firma al arrancar (`respaldo/abyss_pase.rs` en 9ye-st9); si se abre el `.exe`

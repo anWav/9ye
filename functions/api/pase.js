@@ -9,7 +9,7 @@
    El pase es base64url(texto).base64url(firma Ed25519) y el texto
    "abyss1|programa|cuenta|vence" (vence: segundos desde 1970).
    La llave privada va en Cloudflare como Secret: ABYSS_LLAVE_PASES (PKCS#8 en base64). */
-import { json, error, leerJson, PROGRAMAS } from "./_lib.js";
+import { json, error, leerJson, PROGRAMAS, conMembresia } from "./_lib.js";
 import { exigir } from "./_permisos.js";
 
 const DURA = 120; // segundos: solo sirve para abrir el programa en ese momento
@@ -30,6 +30,7 @@ export async function onRequestPost({ request, env, data }) {
   const no = exigir(data, "sesion");
   if (no) return no;
   if (data.usuario.cambiar_contrasena) return error("Primero elige tu contraseña.", 403);
+  if (!conMembresia(data.usuario)) return error("Tu cuenta no tiene una membresía activa. Pídela a tu instituto.", 403);
   const c = await leerJson(request);
   if (!PROGRAMAS.includes(c?.programa)) return error("Ese programa no existe.");
   if (!env.ABYSS_LLAVE_PASES) return error("Falta la llave de los pases en Cloudflare (ABYSS_LLAVE_PASES).", 503);
