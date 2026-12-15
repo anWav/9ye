@@ -31,7 +31,7 @@ window.AbyssDesplegable = (() => {
   // La lista: una opción por línea; se marca la elegida
   function crearLista(id) {
     const lista = document.createElement("ul");
-    lista.className = "desplegable__lista";
+    lista.className = "opciones__lista";
     lista.id = id;
     lista.setAttribute("role", "listbox");
     lista.hidden = true;
@@ -62,11 +62,11 @@ window.AbyssDesplegable = (() => {
   function mejorarSelect(select) {
     const campo = select.closest(".ventana__campo") || select.parentElement;
     const raiz = document.createElement("div");
-    raiz.className = "desplegable";
-    const id = `desplegable-${++cuenta}`;
+    raiz.className = "opciones";
+    const id = `opciones-${++cuenta}`;
     const boton = document.createElement("button");
     boton.type = "button";
-    boton.className = "desplegable__boton";
+    boton.className = "opciones__boton";
     boton.setAttribute("aria-haspopup", "listbox");
     boton.setAttribute("aria-expanded", "false");
     boton.setAttribute("aria-controls", id);
@@ -74,7 +74,7 @@ window.AbyssDesplegable = (() => {
     const lista = crearLista(id);
     raiz.append(boton, lista);
     select.after(raiz);
-    select.classList.add("desplegable__nativo");
+    select.classList.add("opciones__nativo");
     select.tabIndex = -1;
     select.setAttribute("aria-hidden", "true");
     select.required = false; // la revisión la hace quien usa el formulario
@@ -162,8 +162,8 @@ window.AbyssDesplegable = (() => {
     input.setAttribute("autocomplete", "off");
     const campo = input.closest(".ventana__campo") || input.parentElement;
     const raiz = document.createElement("div");
-    raiz.className = "desplegable desplegable--sugerencias";
-    const id = `desplegable-${++cuenta}`;
+    raiz.className = "opciones opciones--sugerencias";
+    const id = `opciones-${++cuenta}`;
     const lista = crearLista(id);
     raiz.append(lista);
     input.after(raiz);
@@ -216,7 +216,7 @@ window.AbyssDesplegable = (() => {
         e.preventDefault();
         if (lista.hidden) control.abrir();
         mover(lista, e.key === "ArrowDown" ? 1 : -1);
-      } else if (e.key === "Enter" && document.activeElement?.matches(".desplegable__lista li")) {
+      } else if (e.key === "Enter" && document.activeElement?.matches(".opciones__lista li")) {
         e.preventDefault();
         elegir(document.activeElement);
       } else if (e.key === "Escape" && !lista.hidden) {
@@ -233,7 +233,7 @@ window.AbyssDesplegable = (() => {
   }
 
   function mejorar(raiz = document) {
-    raiz.querySelectorAll("select:not([multiple]):not(.desplegable__nativo)").forEach(mejorarSelect);
+    raiz.querySelectorAll("select:not([multiple]):not(.opciones__nativo)").forEach(mejorarSelect);
     raiz.querySelectorAll("input[list]").forEach(mejorarSugerencias);
   }
 

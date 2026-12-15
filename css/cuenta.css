@@ -157,9 +157,9 @@ html.ventana-abierta { overflow: hidden; }
 
 /* Desplegables (js/desplegable.js): en lugar de los del navegador */
 .ventana__campo.con-desplegable { position: relative; }
-.ventana__campo:has(.desplegable__boton) { cursor: pointer; }
+.ventana__campo:has(.opciones__boton) { cursor: pointer; }
 
-.desplegable__nativo {
+.opciones__nativo {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -167,7 +167,7 @@ html.ventana-abierta { overflow: hidden; }
   pointer-events: none;
 }
 
-.desplegable__boton {
+.opciones__boton {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -183,13 +183,13 @@ html.ventana-abierta { overflow: hidden; }
   outline: none;
 }
 
-.desplegable__boton span {
+.opciones__boton span {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.desplegable__boton svg {
+.opciones__boton svg {
   flex-shrink: 0;
   width: 16px;
   height: 16px;
@@ -201,13 +201,13 @@ html.ventana-abierta { overflow: hidden; }
   transition: transform .2s ease, stroke .2s ease;
 }
 
-.ventana__campo.con-desplegable:hover .desplegable__boton svg,
-.desplegable.abierto .desplegable__boton svg { stroke: var(--tinta, #f2f2f2); }
-.desplegable.abierto .desplegable__boton svg { transform: rotate(180deg); }
-.desplegable__boton:focus-visible span { text-decoration: underline; text-underline-offset: 4px; }
+.ventana__campo.con-desplegable:hover .opciones__boton svg,
+.opciones.abierto .opciones__boton svg { stroke: var(--tinta, #f2f2f2); }
+.opciones.abierto .opciones__boton svg { transform: rotate(180deg); }
+.opciones__boton:focus-visible span { text-decoration: underline; text-underline-offset: 4px; }
 
 /* La lista: pegada debajo del campo, del mismo ancho, dividida por líneas */
-.desplegable__lista {
+.opciones__lista {
   position: absolute;
   top: 100%;
   left: -1px;
@@ -224,9 +224,9 @@ html.ventana-abierta { overflow: hidden; }
   cursor: default;
 }
 
-.desplegable__lista[hidden] { display: none; }
+.opciones__lista[hidden] { display: none; }
 
-.desplegable__lista li {
+.opciones__lista li {
   position: relative;
   padding: 12px 22px;
   font-size: 14px;
@@ -237,20 +237,20 @@ html.ventana-abierta { overflow: hidden; }
   transition: background .15s ease, color .15s ease;
 }
 
-.desplegable__lista li + li { border-top: 1px solid var(--linea, rgba(255, 255, 255, .18)); }
+.opciones__lista li + li { border-top: 1px solid var(--linea, rgba(255, 255, 255, .18)); }
 
-.desplegable__lista li:hover,
-.desplegable__lista li:focus {
+.opciones__lista li:hover,
+.opciones__lista li:focus {
   background: var(--tinta, #f2f2f2);
   color: var(--fondo, #000);
 }
 
 /* La elegida: con una raya a la izquierda */
-.desplegable__lista li[aria-selected="true"] { color: var(--tinta, #f2f2f2); }
-.desplegable__lista li[aria-selected="true"]:hover,
-.desplegable__lista li[aria-selected="true"]:focus { color: var(--fondo, #000); }
+.opciones__lista li[aria-selected="true"] { color: var(--tinta, #f2f2f2); }
+.opciones__lista li[aria-selected="true"]:hover,
+.opciones__lista li[aria-selected="true"]:focus { color: var(--fondo, #000); }
 
-.desplegable__lista li[aria-selected="true"]::before {
+.opciones__lista li[aria-selected="true"]::before {
   content: "";
   position: absolute;
   top: 0;
@@ -261,7 +261,7 @@ html.ventana-abierta { overflow: hidden; }
 }
 
 /* Sugerencias de un campo de texto */
-.desplegable--sugerencias input { width: 100%; }
+.opciones--sugerencias input { width: 100%; }
 
 /* Cuenta con el @ fijo a la derecha */
 .ventana__sufijo {
