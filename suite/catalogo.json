@@ -1,8 +1,8 @@
 {
   "suite": {
-    "version": "26.12.3",
+    "version": "26.12.4",
     "url": "https://abyss-cv5.pages.dev/suite/Abyss.exe",
-    "sha256": "7c1204eab6785bcbec84a1876b3d2247e4f66c2b465ae4c853d3e988becec6dc"
+    "sha256": "24a68e303fb563b6a7893a0ba3e6549e132b7aa08732e90eb2478f0bd36e9a34"
   },
   "programas": [
     {
@@ -11,12 +11,12 @@
       "tipo": "Edición de imágenes",
       "color": "#31a8ff",
       "logo": "https://abyss-cv5.pages.dev/img/programas/pholfing/logo.webp",
-      "version": "26.12.1",
-      "url": "https://github.com/anWav/9ye-st9/releases/download/pholfing-v0.1.0/pholfing-0.1.0-windows.zip",
-      "sha256": "a082cee39ee2efb3a9844244e19635fdf4d239f629ac7cc077eb8a434cb31f60",
-      "tamano": 101037389,
+      "version": "26.12.2",
+      "url": "https://github.com/anWav/9ye-st9/releases/download/pholfing-v26.12.2/pholfing-26.12.2-windows.zip",
+      "sha256": "d154f881855c3adfc005e427ce0fe955f157118b3e261dfba64ecd0c928a4eb3",
+      "tamano": 101189259,
       "ejecutable": "Pholfing.exe",
-      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/pholfing-0.1.0-windows.zip",
+      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/pholfing-26.12.2-windows.zip",
       "partes": 5
     },
     {
@@ -25,12 +25,12 @@
       "tipo": "Ilustración vectorial",
       "color": "#ff9a00",
       "logo": "https://abyss-cv5.pages.dev/img/programas/octoking/logo.webp",
-      "version": "26.12.1",
-      "url": "https://github.com/anWav/9ye-st9/releases/download/octoking-v0.1.0/octoking-0.1.0-windows.zip",
-      "sha256": "db32088353e2eb108ee44cff2bf66c377be1e817a285e880f9c2045e524e2cb4",
-      "tamano": 133666650,
+      "version": "26.12.2",
+      "url": "https://github.com/anWav/9ye-st9/releases/download/octoking-v26.12.2/octoking-26.12.2-windows.zip",
+      "sha256": "78c279b51497e5ef10969fc6085b04635968e9c76a0214e8dcc47d0525734d3a",
+      "tamano": 133679537,
       "ejecutable": "Octoking.exe",
-      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/octoking-0.1.0-windows.zip",
+      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/octoking-26.12.2-windows.zip",
       "partes": 7
     },
     {
@@ -39,12 +39,12 @@
       "tipo": "Diseño editorial",
       "color": "#ff3366",
       "logo": "https://abyss-cv5.pages.dev/img/programas/tortuing/logo.webp",
-      "version": "26.12.1",
-      "url": "https://github.com/anWav/9ye-st9/releases/download/tortuing-v26.12.1/tortuing-26.12.1-windows.zip",
-      "sha256": "bcfba3ba6f45176c51f230bb8c6ea9e5a9bdb9ea239cee1cc103b0d6440f2ba6",
-      "tamano": 96882712,
+      "version": "26.12.2",
+      "url": "https://github.com/anWav/9ye-st9/releases/download/tortuing-v26.12.2/tortuing-26.12.2-windows.zip",
+      "sha256": "73ae9da58ea13a330f7592a530deb5ea479146e2eba8257d61c10e2bdc739b7f",
+      "tamano": 96887742,
       "ejecutable": "Tortuing.exe",
-      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/tortuing-26.12.1-windows.zip",
+      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/tortuing-26.12.2-windows.zip",
       "partes": 5
     },
     {
@@ -53,12 +53,12 @@
       "tipo": "Producción de audio",
       "color": "#ea77ff",
       "logo": "https://abyss-cv5.pages.dev/img/programas/whalsing/logo.webp",
-      "version": "26.12.1",
-      "url": "https://github.com/anWav/9ye-st9/releases/download/whalsing-v26.12.1/whalsing-26.12.1-windows.zip",
-      "sha256": "8130e624684e71bf247e9e1984028f667f22ad13474314c9e1409ce346ddec25",
-      "tamano": 26203739,
+      "version": "26.12.2",
+      "url": "https://github.com/anWav/9ye-st9/releases/download/whalsing-v26.12.2/whalsing-26.12.2-windows.zip",
+      "sha256": "0f88105b20e4a5dd4b471acf8d3995b2d6997ff9572a7d5ac50ce5dfc4af3ccf",
+      "tamano": 26242420,
       "ejecutable": "Whalsing.exe",
-      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/whalsing-26.12.1-windows.zip",
+      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/whalsing-26.12.2-windows.zip",
       "partes": 2
     },
     {
@@ -67,12 +67,12 @@
       "tipo": "Edición de video",
       "color": "#02f2c3",
       "logo": "https://abyss-cv5.pages.dev/img/programas/crabting/logo.webp",
-      "version": "26.12.1",
-      "url": "https://github.com/anWav/9ye-st9/releases/download/crabting-v26.12.1/crabting-26.12.1-windows.zip",
-      "sha256": "c9a59a9643af085ebcb6996e724095c091a70cb659537c511d0b524905751ee9",
-      "tamano": 65363632,
+      "version": "26.12.2",
+      "url": "https://github.com/anWav/9ye-st9/releases/download/crabting-v26.12.2/crabting-26.12.2-windows.zip",
+      "sha256": "2fa9488e3a41eea14031ee85563831434e6679e0828dc66531b9273bd7b47a63",
+      "tamano": 65401079,
       "ejecutable": "Crabting.exe",
-      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/crabting-26.12.1-windows.zip",
+      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/crabting-26.12.2-windows.zip",
       "partes": 4
     },
     {
@@ -81,12 +81,12 @@
       "tipo": "Animación y efectos",
       "color": "#f8cc0c",
       "logo": "https://abyss-cv5.pages.dev/img/programas/cloweffect/logo.webp",
-      "version": "26.12.1",
-      "url": "https://github.com/anWav/9ye-st9/releases/download/cloweffect-v26.12.1/cloweffect-26.12.1-windows.zip",
-      "sha256": "ee4ef340651f0f0ae2825d051185647a4e76c7d1b316187f52ae8c8d516dd2d1",
-      "tamano": 59320006,
+      "version": "26.12.2",
+      "url": "https://github.com/anWav/9ye-st9/releases/download/cloweffect-v26.12.2/cloweffect-26.12.2-windows.zip",
+      "sha256": "37b04df850d9a3f9973342cae4576d14e67928b4d0cce196f2e9b3c46b0a3687",
+      "tamano": 59378376,
       "ejecutable": "Cloweffect.exe",
-      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/cloweffect-26.12.1-windows.zip",
+      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/cloweffect-26.12.2-windows.zip",
       "partes": 3
     },
     {
@@ -95,12 +95,12 @@
       "tipo": "Dibujo técnico (CAD)",
       "color": "#e62828",
       "logo": "https://abyss-cv5.pages.dev/img/programas/mantling/logo.webp",
-      "version": "26.12.1",
-      "url": "https://github.com/anWav/9ye-st9/releases/download/mantling-v26.12.1/mantling-26.12.1-windows.zip",
-      "sha256": "a21fce990dabaa49e3bd8e3a22524fc5b3ba2712e11d22f94b30b6df791a8a6a",
-      "tamano": 41270107,
+      "version": "26.12.2",
+      "url": "https://github.com/anWav/9ye-st9/releases/download/mantling-v26.12.2/mantling-26.12.2-windows.zip",
+      "sha256": "f7f82ff5f192235f51c72923a01a0785d2e9f39c3744ff25f2081f209d2aa190",
+      "tamano": 41276788,
       "ejecutable": "Mantling.exe",
-      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/mantling-26.12.1-windows.zip",
+      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/mantling-26.12.2-windows.zip",
       "partes": 2
     },
     {
@@ -109,12 +109,12 @@
       "tipo": "Revelado y biblioteca de fotos",
       "color": "#afd3e9",
       "logo": "https://abyss-cv5.pages.dev/img/programas/sealroom/logo.webp",
-      "version": "26.12.1",
-      "url": "https://github.com/anWav/9ye-st9/releases/download/sealroom-v26.12.1/sealroom-26.12.1-windows.zip",
-      "sha256": "027cee0596f895538b63fbfc81967ca5c910e9aa9668ff5ae084418d1cec7cc0",
-      "tamano": 71476960,
+      "version": "26.12.2",
+      "url": "https://github.com/anWav/9ye-st9/releases/download/sealroom-v26.12.2/sealroom-26.12.2-windows.zip",
+      "sha256": "c7c623e177bccd11b950ca54924b6a4b04fb1c0db3a53c3b0ff3f9a6476b0ad6",
+      "tamano": 71546597,
       "ejecutable": "Sealroom.exe",
-      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/sealroom-26.12.1-windows.zip",
+      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/sealroom-26.12.2-windows.zip",
       "partes": 4
     },
     {
@@ -123,12 +123,12 @@
       "tipo": "Animación 2D",
       "color": "#a1cd42",
       "logo": "https://abyss-cv5.pages.dev/img/programas/jellyon/logo.webp",
-      "version": "26.12.1",
-      "url": "https://github.com/anWav/9ye-st9/releases/download/jellyon-v26.12.1/jellyon-26.12.1-windows.zip",
-      "sha256": "6334cdfb1264abb8bf3e40a70d5d20fabdce01ba06422de4447155a35676e2d2",
-      "tamano": 26255741,
+      "version": "26.12.2",
+      "url": "https://github.com/anWav/9ye-st9/releases/download/jellyon-v26.12.2/jellyon-26.12.2-windows.zip",
+      "sha256": "3c238e770a3b510617fbc41fbbf6b85929ce97afd63c5a39bceb212cd711f970",
+      "tamano": 26309013,
       "ejecutable": "Jellyon.exe",
-      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/jellyon-26.12.1-windows.zip",
+      "espejo": "https://abyss-cv5.pages.dev/suite/descargas/jellyon-26.12.2-windows.zip",
       "partes": 2
     }
   ]

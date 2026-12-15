@@ -17,6 +17,7 @@ junto con la página (no se ve desde el navegador). Todo lo que está en `api/` 
 | `api/cuentas/` | Crear y administrar cuentas de un instituto |
 | `api/novedades/` | La pestaña Novedades: leer (todos) y publicar (desarrolladores) |
 | `api/evento.js` | Contar descargas, instalaciones y aperturas |
+| `api/pase.js` | El pase firmado para abrir un programa desde Abyss Suite |
 | `api/estadisticas.js` | Ver esos números en el panel |
 
 ## Cuentas e institutos
@@ -44,6 +45,10 @@ No hay registro público. Al crear un instituto se crea también su cuenta princ
 - **Abyss Web y Abyss Suite solo se usan con cuenta.** Antes de instalar o abrir un
   programa se revisa con el servidor que la sesión siga abierta (`AbyssCuenta.verificar()`
   en `js/cuenta.js`). Abyss Suite necesita internet para entrar.
+- **Los programas instalados tampoco abren sin cuenta.** Al pulsar *Abrir*, Abyss Suite pide
+  a `/api/pase` un pase firmado (dura 2 minutos) y abre el programa con él. Cada programa
+  revisa la firma al arrancar (`respaldo/abyss_pase.rs` en 9ye-st9); si se abre el `.exe`
+  directo, dice que se abre desde Abyss Suite y se cierra. Sin internet no hay pase.
 
 ## Configuración en Cloudflare (una sola vez)
 
@@ -53,7 +58,10 @@ No hay registro público. Al crear un instituto se crea también su cuenta princ
 3. **Settings → Variables and Secrets → Add → Secret**: `ABYSS_CLAVE_INICIAL` con una
    frase larga que solo sepa el administrador. Sirve para crear la primera cuenta desde el
    botón **Cuenta** de la página; después ya no se usa.
-4. Subir la página (`git push`).
+4. **Settings → Variables and Secrets → Add → Secret**: `ABYSS_LLAVE_PASES` con la llave
+   privada de los pases (el texto del archivo `LLAVE-PASES-PRIVADA.txt`). No se sube a
+   GitHub: si se pierde, hay que hacer una llave nueva y volver a compilar los programas.
+5. Subir la página (`git push`).
 
 No hace falta `wrangler.toml`: la configuración vive en Cloudflare.
 
