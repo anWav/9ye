@@ -19,7 +19,7 @@ junto con la página (no se ve desde el navegador). Todo lo que está en `api/` 
 | `api/evento.js` | Contar descargas, instalaciones y aperturas |
 | `api/pase.js` | El pase firmado para abrir un programa desde Abyss Suite |
 | `api/cotizaciones/` | Cotizaciones de licencias (equipo de Abyss): historial, generar y ver códigos |
-| `api/licencias.js` | Los códigos de un instituto: asignarlos a sus cuentas o quitarlos |
+| `api/licencias.js` | Los códigos de un instituto, su estado y Activar código en una cuenta |
 | `api/membresia.js` | Activar el código que el instituto le asignó a una cuenta |
 | `api/estadisticas.js` | Ver esos números en el panel |
 
@@ -50,12 +50,14 @@ No hay registro público. Al crear un instituto se crea también su cuenta princ
   en `js/cuenta.js`). Abyss Suite necesita internet para entrar.
 - **Licencias y membresías.** El equipo de Abyss hace una cotización en el panel
   (*Cotizaciones*: tipo, precio por persona al mes en quetzales, meses —1, 5, año escolar
-  de 10 o personalizado— y personas) y la descarga en PDF. Si el instituto acepta, se generan
-  los códigos (uno por persona, `ABY-XXXX-XXXX-XXXX`). El instituto (o Administración) los
-  asigna a sus cuentas en *Mi instituto* y cada persona activa el suyo al entrar; dura los
-  meses de la licencia desde que se activa. Estados de cada cuenta: *Sin membresía*,
-  *Sin activar*, *Activa* (hasta una fecha) o *Vencida*. **Sin membresía activa no se abren
-  Abyss Web ni los programas** (el servidor no da el pase); el equipo de Abyss no la necesita.
+  de 10 o personalizado— y personas) y la descarga en PDF. Con **Aprobar y generar** sale el
+  comprobante de venta y los códigos (uno por persona, `ABY-XXXX-XXXX-XXXX`). El instituto ve
+  sus códigos y su estado en *Licencias*, y en *Mi instituto* pulsa **Activar código** en la
+  tarjeta de un maestro o alumno y escribe su código: la membresía empieza ese día (o se suma
+  a la que tiene) y se descarga el comprobante de pago del alumno (con el precio de la
+  licencia). Estados de cada cuenta: *Sin membresía*, *Activa* (hasta una fecha) o *Vencida*.
+  **Sin membresía activa no se abren Abyss Web ni los programas** (el servidor no da el pase);
+  el equipo de Abyss no la necesita.
 - **Los programas instalados tampoco abren sin cuenta.** Al pulsar *Abrir*, Abyss Suite pide
   a `/api/pase` un pase firmado (dura 2 minutos) y abre el programa con él. Cada programa
   revisa la firma al arrancar (`respaldo/abyss_pase.rs` en 9ye-st9); si se abre el `.exe`

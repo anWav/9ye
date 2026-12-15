@@ -3,6 +3,7 @@
    ----------------------------------------------------------
    AbyssPDF.cotizacion(c)        → descarga la cotización en PDF
    AbyssPDF.comprobante(c)       → el comprobante de venta (cotización aprobada)
+   AbyssPDF.recibo(k)            → el comprobante de un alumno (código activado)
    AbyssPDF.codigos(c, codigos)  → descarga la lista de códigos en PDF
    Usa jsPDF (js/vendor/jspdf.umd.min.js, licencia MIT) y las fuentes
    de la página; todo se carga solo la primera vez que se pide un PDF.
@@ -233,14 +234,14 @@ window.AbyssPDF = (() => {
     // Condiciones (o, en el comprobante, lo que se entrega)
     const condiciones = esComprobante ? [
       `Se generaron ${c.personas} ${c.personas === 1 ? "código" : "códigos"} de licencia (${esc_(c.tipo)}, ${periodo(c.meses).toLowerCase()}) para ${cliente}.`,
-      "El instituto los asigna a las cuentas de sus maestros y alumnos desde el panel de Abyss (Mi instituto).",
-      `La membresía de cada persona empieza a contar cuando activa su código y dura ${c.meses === 1 ? "1 mes" : `${c.meses} meses`}.`,
+      "El instituto activa cada código en la cuenta de un maestro o alumno desde el panel de Abyss (Mi instituto → Activar código).",
+      `La membresía de cada persona empieza a contar el día que se activa su código y dura ${c.meses === 1 ? "1 mes" : `${c.meses} meses`}.`,
       "Incluye Abyss Web (en el navegador) y Abyss Suite (Windows) con los 9 programas de Abyss.",
       "Montos en quetzales (GTQ). Comprobante interno de Abyss: no sustituye a la factura electrónica (FEL).",
     ] : [
       `Cada persona recibe un código de licencia personal. Son ${c.personas} ${c.personas === 1 ? "código" : "códigos"} de ${periodo(c.meses).toLowerCase()}.`,
-      "El instituto asigna los códigos a las cuentas de sus maestros y alumnos desde el panel de Abyss.",
-      `La membresía de cada persona empieza a contar cuando la activa y dura ${c.meses === 1 ? "1 mes" : `${c.meses} meses`}.`,
+      "El instituto activa cada código en la cuenta de un maestro o alumno desde el panel de Abyss.",
+      `La membresía de cada persona empieza a contar el día que se activa su código y dura ${c.meses === 1 ? "1 mes" : `${c.meses} meses`}.`,
       "Incluye Abyss Web (en el navegador) y Abyss Suite (Windows) con los 9 programas de Abyss.",
       `Precios en quetzales (GTQ). Esta cotización vale ${c.validez} ${c.validez === 1 ? "día" : "días"} desde su fecha.`,
     ];
@@ -274,7 +275,93 @@ window.AbyssPDF = (() => {
 
   const esc_ = (t) => String(t ?? "");
 
-  /* 4. La lista de códigos (para entregar al instituto) */
+  /* 4. El comprobante de un alumno: su código ya activado y lo que pagó */
+  async function recibo(k) {
+    const { pdf, logo } = await nuevoPdf();
+    const numero = `REC-${k.codigo.replace(/^ABY-/, "")}`;
+    pdf.setProperties({ title: `Comprobante ${numero} — ${k.nombre}` });
+    cabecera(pdf, logo, "Comprobante de pago", numero);
+    etiqueta(pdf, "Membresía activa", ANCHO - M, 96, [180, 224, 42], { align: "right" });
+
+    let y = 156;
+    const mitad = (ANCHO - M * 2) / 2;
+    etiqueta(pdf, "Alumno", M, y);
+    pdf.setFont("Amarante", "normal");
+    pdf.setFontSize(20);
+    pdf.setTextColor(...NEGRO);
+    const nombre = pdf.splitTextToSize(k.nombre || "", mitad - 20);
+    pdf.text(nombre, M, y + 22);
+    let yIzq = y + 22 + (nombre.length - 1) * 22 + 16;
+    pdf.setFont("Inter", "normal");
+    pdf.setFontSize(10.5);
+    pdf.setTextColor(...GRIS);
+    pdf.text(k.cuenta || "", M, yIzq);
+    yIzq += 14;
+    const xDer = M + mitad + 20;
+    let yDer = dato(pdf, "Fecha", fecha(k.activado), xDer, y, mitad - 20) + 8;
+    yDer = dato(pdf, "Instituto", `${k.instituto}${k.dominio ? ` (@${k.dominio})` : ""}`, xDer, yDer, mitad - 20) + 8;
+    yDer = dato(pdf, "Código de activación", k.codigo, xDer, yDer, mitad - 20);
+    y = Math.max(yIzq, yDer) + 26;
+
+    const cols = [
+      { t: "Licencia", x: M, w: 120 },
+      { t: "Periodo", x: M + 120, w: 120 },
+      { t: "Desde", x: M + 240, w: 96 },
+      { t: "Vence", x: M + 336, w: 96 },
+      { t: "Monto", x: M + 432, w: 84, der: true },
+    ];
+    pdf.setFillColor(...NEGRO);
+    pdf.rect(M, y, ANCHO - M * 2, 26, "F");
+    cols.forEach((c) => etiqueta(pdf, c.t, c.der ? c.x + c.w - 8 : c.x + 10, y + 16.5, [255, 255, 255], c.der ? { align: "right" } : {}));
+    y += 26;
+    const corta = (f) => new Date(f).toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" });
+    const valores = [k.tipo, k.meses === 1 ? "1 mes" : `${k.meses} meses`, corta(k.activado), corta(k.vence), dinero(k.monto)];
+    pdf.setFont("Inter", "normal");
+    pdf.setFontSize(10.5);
+    pdf.setTextColor(...NEGRO);
+    valores.forEach((v, i) => {
+      const c = cols[i];
+      pdf.text(pdf.splitTextToSize(v, c.w - 18)[0], c.der ? c.x + c.w - 8 : c.x + 10, y + 21, c.der ? { align: "right" } : {});
+    });
+    y += 34;
+    pdf.setDrawColor(...LINEA);
+    pdf.line(M, y, ANCHO - M, y);
+
+    y += 22;
+    const xr = ANCHO - M;
+    pdf.setFillColor(...NEGRO);
+    pdf.rect(xr - 250, y, 250, 52, "F");
+    etiqueta(pdf, "Total pagado", xr - 236, y + 30, [170, 170, 176]);
+    pdf.setFont("Amarante", "normal");
+    pdf.setFontSize(24);
+    pdf.setTextColor(255, 255, 255);
+    pdf.text(dinero(k.monto), xr - 14, y + 34, { align: "right" });
+    y += 52 + 34;
+
+    const lineas = [
+      `Membresía de Abyss para ${k.cuenta}: Abyss Web (en el navegador) y Abyss Suite (Windows) con los 9 programas.`,
+      `Activa desde el ${fecha(k.activado)} hasta el ${fecha(k.vence)} (${periodo(k.meses).toLowerCase()}).`,
+      `El código ${k.codigo} ya quedó activado en esta cuenta y no se puede volver a usar.`,
+      `Emitido por ${k.instituto} con el panel de Abyss (licencia de la cotización ${k.cotizacion}).`,
+      "Montos en quetzales (GTQ). Comprobante interno: no sustituye a la factura electrónica (FEL).",
+    ];
+    etiqueta(pdf, "Detalle", M, y);
+    y += 16;
+    pdf.setFont("Inter", "normal");
+    pdf.setFontSize(9.5);
+    pdf.setTextColor(60, 60, 66);
+    lineas.forEach((t) => {
+      const l = pdf.splitTextToSize(t, ANCHO - M * 2 - 14);
+      pdf.setFillColor(...NEGRO);
+      pdf.rect(M, y - 6, 4, 4, "F");
+      pdf.text(l, M + 14, y);
+      y += l.length * 12.5 + 5;
+    });
+    pie(pdf);
+    pdf.save(`Comprobante ${numero} ${k.nombre}.pdf`.replace(/[\\/:*?"<>|]/g, ""));
+  }
+
+  /* 5. La lista de códigos (para entregar al instituto) */
   async function codigos(c, lista) {
     const { pdf, logo } = await nuevoPdf();
     pdf.setProperties({ title: `Códigos ${c.numero} — ${c.instituto || c.cliente}` });
@@ -288,7 +375,7 @@ window.AbyssPDF = (() => {
     pdf.setFont("Inter", "normal");
     pdf.setFontSize(9.5);
     pdf.setTextColor(60, 60, 66);
-    pdf.text(pdf.splitTextToSize("El instituto asigna cada código a una cuenta desde el panel de Abyss (Mi instituto). Cada persona activa el suyo al entrar a Abyss Web o Abyss Suite.", ANCHO - M * 2), M, y);
+    pdf.text(pdf.splitTextToSize("El instituto escribe cada código en la cuenta de un maestro o alumno (panel de Abyss → Mi instituto → Activar código). La membresía empieza ese día y cada código se usa una sola vez.", ANCHO - M * 2), M, y);
     y += 36;
 
     const columnas = 3, anchoCol = (ANCHO - M * 2) / columnas, altoFila = 24;
@@ -309,5 +396,5 @@ window.AbyssPDF = (() => {
     pdf.save(`Codigos ${c.numero} ${c.instituto || c.cliente}.pdf`.replace(/[\\/:*?"<>|]/g, ""));
   }
 
-  return { cotizacion, comprobante, codigos, numeroComprobante, dinero, periodo };
+  return { cotizacion, comprobante, recibo, codigos, numeroComprobante, dinero, periodo };
 })();

@@ -198,6 +198,15 @@ export function membresia(u) {
   return { estado: "sin-membresia" };
 }
 
+// La fecha más N meses (31 de enero + 1 mes = 28/29 de febrero)
+export function sumarMeses(fecha, meses) {
+  const d = new Date(fecha);
+  const dia = d.getUTCDate();
+  d.setUTCMonth(d.getUTCMonth() + meses);
+  if (d.getUTCDate() < dia) d.setUTCDate(0);
+  return d.toISOString();
+}
+
 // ¿Puede usar Abyss Web y los programas? (equipo de Abyss o membresía activa)
 export const conMembresia = (u) => ["equipo", "activa"].includes(membresia(u).estado);
 

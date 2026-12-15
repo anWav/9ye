@@ -54,7 +54,7 @@ export async function onRequestDelete({ params, data }) {
   if (no) return no;
   const c = await buscar(data.db, params.id);
   if (!c) return error("Esa cotización no existe.", 404);
-  if (c.c_asignados > 0) return error("No se puede borrar: el instituto ya asignó códigos de esta cotización.", 409);
+  if (c.c_asignados > 0) return error("No se puede borrar: el instituto ya activó códigos de esta cotización.", 409);
   await data.db.batch([
     data.db.prepare("DELETE FROM codigos WHERE cotizacion_id = ?").bind(c.id),
     data.db.prepare("DELETE FROM cotizaciones WHERE id = ?").bind(c.id),

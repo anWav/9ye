@@ -367,6 +367,26 @@
   text-overflow: ellipsis;
 }
 
+/* En Licencias: cada código lleva su botón de comprobante */
+.panel-codigos--instituto li { grid-template-columns: 34px auto 1fr auto 96px; }
+.panel-codigos .panel-codigo--libre { color: #b4e02a; }
+
+.panel-codigos button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gris);
+  font-family: var(--fuente-boton);
+  font-size: 9px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  text-align: right;
+  cursor: pointer;
+  transition: color .2s ease;
+}
+
+.panel-codigos button:hover { color: var(--tinta); }
+
 .panel-codigos b {
   font-family: var(--fuente-boton);
   font-size: 9px;
