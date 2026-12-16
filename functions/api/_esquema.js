@@ -103,10 +103,18 @@ export const TABLAS = [
     usuario_id INTEGER,                          -- a quién se lo asignó el instituto
     asignado TEXT,
     activado TEXT,                               -- cuando la persona lo activó
-    vence TEXT                                   -- activado + meses
+    vence TEXT,                                  -- activado + meses
+    revocado TEXT,                               -- si el equipo de Abyss lo anuló (ya no cuenta)
+    revocado_por TEXT
   )`,
   `CREATE INDEX IF NOT EXISTS codigos_usuario ON codigos (usuario_id)`,
   `CREATE INDEX IF NOT EXISTS codigos_instituto ON codigos (instituto_id)`,
+];
+
+// Columnas que se agregaron después: se agregan solas en la base que ya existe
+export const COLUMNAS_NUEVAS = [
+  ["codigos", "revocado", "TEXT"],
+  ["codigos", "revocado_por", "TEXT"],
 ];
 
 // Las novedades que ya estaban en la página, para que no empiece vacía

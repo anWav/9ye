@@ -10,7 +10,7 @@
    - Contraseñas: PBKDF2-SHA256 con sal propia por cuenta.
    ========================================================== */
 
-import { TABLAS, sembrarNovedades } from "./_esquema.js";
+import { TABLAS, COLUMNAS_NUEVAS, sembrarNovedades } from "./_esquema.js";
 
 const COOKIE = "abyss_sesion";
 const DIAS_SESION = 30;
@@ -57,6 +57,10 @@ export async function prepararBase(env) {
   if (!env.DB) throw new SinBase();
   if (preparada) return env.DB;
   await env.DB.batch(TABLAS.map((sql) => env.DB.prepare(sql)));
+  for (const [tabla, columna, tipo] of COLUMNAS_NUEVAS) {
+    const { results } = await env.DB.prepare(`PRAGMA table_info(${tabla})`).all();
+    if (!results.some((c) => c.name === columna)) await env.DB.prepare(`ALTER TABLE ${tabla} ADD COLUMN ${columna} ${tipo}`).run();
+  }
   await sembrarNovedades(env.DB);
   // Maestros y alumnos ya no usan contraseña temporal (cuentas creadas antes de ese cambio)
   await env.DB.prepare("UPDATE usuarios SET cambiar_contrasena = 0 WHERE cambiar_contrasena = 1 AND rol IN ('maestro', 'alumno')").run();
@@ -183,9 +187,9 @@ export async function cerrarSesion(db, request) {
 
 // Columnas que se agregan a cada cuenta (u) para saber su membresía (tabla codigos)
 export const SQL_MEMBRESIA = `
-  (SELECT MAX(vence) FROM codigos c WHERE c.usuario_id = u.id AND c.activado IS NOT NULL) AS m_vence,
-  (SELECT COUNT(*) FROM codigos c WHERE c.usuario_id = u.id AND c.activado IS NULL) AS m_pendientes,
-  (SELECT c.meses FROM codigos c WHERE c.usuario_id = u.id AND c.activado IS NULL ORDER BY c.asignado LIMIT 1) AS m_meses`;
+  (SELECT MAX(vence) FROM codigos c WHERE c.usuario_id = u.id AND c.activado IS NOT NULL AND c.revocado IS NULL) AS m_vence,
+  (SELECT COUNT(*) FROM codigos c WHERE c.usuario_id = u.id AND c.activado IS NULL AND c.revocado IS NULL) AS m_pendientes,
+  (SELECT c.meses FROM codigos c WHERE c.usuario_id = u.id AND c.activado IS NULL AND c.revocado IS NULL ORDER BY c.asignado LIMIT 1) AS m_meses`;
 
 // estado: 'equipo' (Abyss no la necesita), 'activa', 'sin-activar', 'vencida' o 'sin-membresia'
 export function membresia(u) {

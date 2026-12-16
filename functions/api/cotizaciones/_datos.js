@@ -12,14 +12,15 @@ export const cotizacionPublica = (c) => ({
   porPersona: (c.precio * c.meses) / 100, total: (c.precio * c.meses * c.personas) / 100,
   validez: c.validez, notas: c.notas, estado: c.estado,
   creada: c.creada, creadaPor: c.creada_por, aprobada: c.aprobada, aprobadaPor: c.aprobada_por,
-  codigos: { total: c.c_total || 0, asignados: c.c_asignados || 0, activados: c.c_activados || 0 },
+  codigos: { total: c.c_total || 0, asignados: c.c_asignados || 0, activados: c.c_activados || 0, revocados: c.c_revocados || 0 },
 });
 
 export const SQL_COTIZACION = `
   SELECT q.*, i.nombre AS instituto_nombre, i.dominio,
     (SELECT COUNT(*) FROM codigos k WHERE k.cotizacion_id = q.id) AS c_total,
-    (SELECT COUNT(*) FROM codigos k WHERE k.cotizacion_id = q.id AND k.usuario_id IS NOT NULL) AS c_asignados,
-    (SELECT COUNT(*) FROM codigos k WHERE k.cotizacion_id = q.id AND k.activado IS NOT NULL) AS c_activados
+    (SELECT COUNT(*) FROM codigos k WHERE k.cotizacion_id = q.id AND k.usuario_id IS NOT NULL AND k.revocado IS NULL) AS c_asignados,
+    (SELECT COUNT(*) FROM codigos k WHERE k.cotizacion_id = q.id AND k.activado IS NOT NULL AND k.revocado IS NULL) AS c_activados,
+    (SELECT COUNT(*) FROM codigos k WHERE k.cotizacion_id = q.id AND k.revocado IS NOT NULL) AS c_revocados
   FROM cotizaciones q LEFT JOIN institutos i ON i.id = q.instituto_id`;
 
 const entero = (v, min, max) => {

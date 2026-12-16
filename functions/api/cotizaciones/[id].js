@@ -2,8 +2,11 @@
    GET    → la cotización y sus códigos (a quién se asignó cada uno)
    POST   → { accion: "codigos", instituto } genera un código por persona para ese
             instituto y la cotización queda aprobada
+            { accion: "revocar", codigos: [...] } o { accion: "revocar", todos: true }
+            anula códigos (por si hubo un error): ya no se pueden activar y, si ya
+            estaban activados, esa membresía deja de contar
    DELETE → borrar la cotización (y sus códigos, si ninguno se asignó todavía) */
-import { json, error, leerJson } from "../_lib.js";
+import { json, error, leerJson, sumarMeses } from "../_lib.js";
 import { exigir } from "../_permisos.js";
 import { SQL_COTIZACION, cotizacionPublica, nuevoCodigo } from "./_datos.js";
 
@@ -17,7 +20,7 @@ export async function onRequestGet({ params, data }) {
   const c = await buscar(data.db, params.id);
   if (!c) return error("Esa cotización no existe.", 404);
   const { results } = await data.db.prepare(`
-    SELECT k.codigo, k.asignado, k.activado, k.vence, u.cuenta, u.nombre
+    SELECT k.codigo, k.asignado, k.activado, k.vence, k.revocado, k.revocado_por, u.cuenta, u.nombre
     FROM codigos k LEFT JOIN usuarios u ON u.id = k.usuario_id
     WHERE k.cotizacion_id = ? ORDER BY k.rowid`).bind(c.id).all();
   return json({ cotizacion: cotizacionPublica(c), codigos: results });
@@ -30,6 +33,7 @@ export async function onRequestPost({ request, params, data }) {
   const c = await buscar(db, params.id);
   if (!c) return error("Esa cotización no existe.", 404);
   const pedido = (await leerJson(request)) || {};
+  if (pedido.accion === "revocar") return revocar(db, c, pedido, data.usuario);
   if (pedido.accion !== "codigos") return error("No se entendió qué hacer.");
   if (c.estado === "aprobada") return error("Esta cotización ya tiene sus códigos.", 409);
   const inst = await db.prepare("SELECT * FROM institutos WHERE id = ? AND tipo = 'instituto'").bind(Number(pedido.instituto)).first();
@@ -47,6 +51,43 @@ export async function onRequestPost({ request, params, data }) {
   await db.prepare("UPDATE cotizaciones SET estado = 'aprobada', instituto_id = ?, aprobada = ?, aprobada_por = ? WHERE id = ?")
     .bind(inst.id, ahora, data.usuario.nombre, c.id).run();
   return json({ cotizacion: cotizacionPublica(await buscar(db, c.id)) });
+}
+
+// Anula códigos de la cotización: todos, o los que vengan en la lista
+async function revocar(db, c, pedido, quien) {
+  if (c.estado !== "aprobada") return error("Esta cotización todavía no tiene códigos.");
+  const lista = Array.isArray(pedido.codigos) ? pedido.codigos.map(String).slice(0, 5000) : [];
+  if (!pedido.todos && !lista.length) return error("Elige qué códigos revocar.");
+  const ahora = new Date().toISOString();
+  // Las cuentas que tenían alguno de esos códigos activado: después se les recalcula la fecha
+  const { results: afectadas } = await db.prepare(`
+    SELECT DISTINCT usuario_id AS id FROM codigos
+    WHERE cotizacion_id = ? AND revocado IS NULL AND activado IS NOT NULL
+      AND (? OR codigo IN (SELECT value FROM json_each(?)))`).bind(c.id, pedido.todos ? 1 : 0, JSON.stringify(lista)).all();
+  const r = pedido.todos
+    ? await db.prepare("UPDATE codigos SET revocado = ?, revocado_por = ? WHERE cotizacion_id = ? AND revocado IS NULL")
+      .bind(ahora, quien.nombre, c.id).run()
+    : await db.prepare(`UPDATE codigos SET revocado = ?, revocado_por = ?
+        WHERE cotizacion_id = ? AND revocado IS NULL AND codigo IN (SELECT value FROM json_each(?))`)
+      .bind(ahora, quien.nombre, c.id, JSON.stringify(lista)).run();
+  if (!r.meta.changes) return error("Esos códigos ya estaban revocados.");
+  for (const u of afectadas) await recalcular(db, u.id);
+  return json({ revocados: r.meta.changes, cotizacion: cotizacionPublica(await buscar(db, c.id)) });
+}
+
+// Vuelve a sacar hasta cuándo vale cada código que le queda a la cuenta, en el orden en que
+// se activaron: si uno se renovó encima de un código revocado, ya no se suma a ese.
+async function recalcular(db, usuarioId) {
+  const { results } = await db.prepare(`
+    SELECT codigo, meses, activado FROM codigos
+    WHERE usuario_id = ? AND activado IS NOT NULL AND revocado IS NULL ORDER BY activado`).bind(usuarioId).all();
+  let hasta = null;
+  const cambios = results.map((k) => {
+    const desde = hasta && hasta > k.activado ? hasta : k.activado;
+    hasta = sumarMeses(desde, k.meses);
+    return db.prepare("UPDATE codigos SET vence = ? WHERE codigo = ?").bind(hasta, k.codigo);
+  });
+  if (cambios.length) await db.batch(cambios);
 }
 
 export async function onRequestDelete({ params, data }) {

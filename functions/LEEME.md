@@ -58,6 +58,12 @@ No hay registro público. Al crear un instituto se crea también su cuenta princ
   licencia). Estados de cada cuenta: *Sin membresía*, *Activa* (hasta una fecha) o *Vencida*.
   **Sin membresía activa no se abren Abyss Web ni los programas** (el servidor no da el pase);
   el equipo de Abyss no la necesita.
+- **Revocar.** Si hubo un error, el equipo de Abyss revoca un código o toda una licencia
+  (*Cotizaciones → Códigos*, o *Licencias* de un instituto). Un código revocado ya no se puede
+  activar y, si ya estaba activado, esa membresía deja de contar: a esa cuenta se le recalcula
+  hasta cuándo vale con los códigos que le quedan. No se puede deshacer.
+- **Renovar.** Si la membresía sigue activa, los meses del código nuevo se suman al final; si ya
+  venció, empiezan a contar desde el día en que se activa.
 - **Los programas instalados tampoco abren sin cuenta.** Al pulsar *Abrir*, Abyss Suite pide
   a `/api/pase` un pase firmado (dura 2 minutos) y abre el programa con él. Cada programa
   revisa la firma al arrancar (`respaldo/abyss_pase.rs` en 9ye-st9); si se abre el `.exe`

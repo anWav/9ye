@@ -11,7 +11,8 @@ export const SQL_CODIGO = `
 
 export const codigoPublico = (k) => ({
   codigo: k.codigo, tipo: k.tipo, meses: k.meses, usuario: k.usuario_id || null,
-  estado: k.activado ? "activado" : k.usuario_id ? "sin-activar" : "disponible",
+  estado: k.revocado ? "revocado" : k.activado ? "activado" : k.usuario_id ? "sin-activar" : "disponible",
+  revocado: k.revocado || null,
   nombre: k.nombre || null, cuenta: k.cuenta || null,
   activado: k.activado, vence: k.vence,
   monto: (k.precio * k.meses) / 100,

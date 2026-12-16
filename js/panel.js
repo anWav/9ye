@@ -366,6 +366,33 @@
     }
   }
 
+  // Una línea de la lista de códigos: número, código, quién lo tiene, estado y botones
+  const estadoCodigo = (k) => (k.revocado ? `Revocado · ${fecha(k.revocado)}`
+    : k.activado ? `Activado · vence ${fecha(k.vence)}` : k.cuenta ? "Sin activar" : "Disponible");
+  const filaCodigo = (k, i, { recibo = false } = {}) => `
+    <li class="${k.revocado ? "panel-codigo--anulado" : ""}"><span>${String(i + 1).padStart(3, "0")}</span><code>${esc(k.codigo)}</code>
+      <em>${k.cuenta ? `${esc(k.nombre)} · ${esc(k.cuenta)}` : ""}</em>
+      <b class="${!k.revocado && !k.activado && !k.cuenta ? "panel-codigo--libre" : k.revocado ? "panel-codigo--revocado" : ""}">${estadoCodigo(k)}</b>
+      <span class="panel-codigo__botones">
+        ${recibo && k.activado && !k.revocado ? `<button type="button" data-recibo="${esc(k.codigo)}">Comprobante</button>` : ""}
+        ${esEquipo(usuario) && !k.revocado ? `<button type="button" data-revocar="${esc(k.codigo)}">Revocar</button>` : ""}
+      </span></li>`;
+
+  // El equipo de Abyss anula códigos por si hubo un error (uno, o todos los de una cotización)
+  async function revocarCodigos(cotizacion, { codigo, todos, cuantos }, alTerminar) {
+    const que = todos ? `los ${plural(cuantos, "código", "códigos")} de ${esc(cotizacion)}` : `el código ${esc(codigo)}`;
+    if (!(await confirmar(cotizacion, `¿Revocar ${todos ? "toda la licencia" : "este código"}?`,
+      `Se anula ${que}: ya no se ${todos ? "podrán" : "podrá"} activar y, si ya estaba activado, esa membresía deja de contar desde ahora. No se puede deshacer.`, "Revocar"))) return;
+    try {
+      const id = Number(String(cotizacion).split("-").pop());
+      const r = await pedir(`/cotizaciones/${id}`, { cuerpo: { accion: "revocar", ...(todos ? { todos: true } : { codigos: [codigo] }) } });
+      avisoBreve(`${plural(r.revocados, "código revocado", "códigos revocados")}.`);
+    } catch (err) {
+      avisoBreve(err.message, true);
+    }
+    alTerminar?.();
+  }
+
   async function vistaCotizaciones(donde) {
     cargando(donde);
     let cotizaciones, institutos;
@@ -391,7 +418,7 @@
             <span>Total <b>${dinero(c.total)}</b></span>
           </span>
           ${aprobada
-            ? `Códigos para ${esc(c.instituto || c.cliente)}: ${numero(c.codigos.activados)} de ${numero(c.codigos.total)} activados.`
+            ? `Códigos para ${esc(c.instituto || c.cliente)}: ${numero(c.codigos.activados)} de ${numero(c.codigos.total)} activados${c.codigos.revocados ? `, ${numero(c.codigos.revocados)} revocados` : ""}.`
             : `Creada el ${fecha(c.creada)}${c.creadaPor ? ` por ${esc(c.creadaPor)}` : ""}. Vale ${plural(c.validez, "día", "días")}.`}`,
         datos: `data-id="${c.id}" data-estado="${c.estado}" data-busqueda="${esc(`${c.numero} ${c.cliente} ${c.tipo} ${c.instituto || ""}`.toLowerCase())}"`,
         acciones: `
@@ -509,20 +536,25 @@
       const r = await pedir(`/cotizaciones/${c.id}`);
       const codigos = r.codigos;
       c = r.cotizacion;
-      const estado = (k) => (k.activado ? `Activado · vence ${fecha(k.vence)}` : k.cuenta ? "Sin activar" : "Disponible");
-      const filas = codigos.map((k, i) => `
-        <li><span>${String(i + 1).padStart(3, "0")}</span><code>${esc(k.codigo)}</code>
-          <em>${k.cuenta ? `${esc(k.nombre)} · ${esc(k.cuenta)}` : ""}</em><b>${estado(k)}</b></li>`).join("");
+      const filas = codigos.map((k, i) => filaCodigo(k, i)).join("");
+      const vivos = codigos.filter((k) => !k.revocado).length;
       const espera = confirmar(`${c.numero} · ${AbyssPDF.numeroComprobante(c)}`, `Códigos de ${esc(c.instituto || c.cliente)}`,
-        `${numero(codigos.length)} códigos de ${esc(c.tipo)} · ${periodo(c.meses).toLowerCase()}. El instituto los activa en las cuentas desde su panel.`,
+        `${numero(codigos.length)} códigos de ${esc(c.tipo)} · ${periodo(c.meses).toLowerCase()}${c.codigos.revocados ? `, ${plural(c.codigos.revocados, "revocado", "revocados")}` : ""}. El instituto los activa en las cuentas desde su panel.`,
         "Listo", true, `
-        <ul class="panel-codigos">${filas}</ul>
+        <ul class="panel-codigos panel-codigos--instituto">${filas}</ul>
         <div class="ventana__botones">
           <button type="button" data-comprobante-pdf>Comprobante</button>
           <button type="button" data-codigos-pdf>Códigos (PDF)</button>
           <button type="button" data-codigos-csv>Códigos (CSV)</button>
+          ${vivos ? `<button type="button" data-revocar-todos>Revocar todos</button>` : ""}
         </div>`);
       caja.classList.add("ventana__caja--ancha");
+      const otraVez = () => { vistaCotizaciones(donde); verCodigos(c); };
+      caja.querySelector(".panel-codigos").addEventListener("click", (ev) => {
+        const b = ev.target.closest("[data-revocar]");
+        if (b) revocarCodigos(c.numero, { codigo: b.dataset.revocar }, otraVez);
+      });
+      $("[data-revocar-todos]", caja)?.addEventListener("click", () => revocarCodigos(c.numero, { todos: true, cuantos: vivos }, otraVez));
       $("[data-comprobante-pdf]", caja).addEventListener("click", () => descargarPdf(AbyssPDF.comprobante, c));
       $("[data-codigos-pdf]", caja).addEventListener("click", () => descargarPdf(AbyssPDF.codigos, c, codigos));
       $("[data-codigos-csv]", caja).addEventListener("click", () => descargarCsv(`Codigos ${c.numero}`, codigos, c));
@@ -967,19 +999,26 @@
     const ultimo = new Map();
     comprobantes.forEach((k) => { if (!ultimo.has(k.usuario)) ultimo.set(k.usuario, k); });
     const suma = (k) => lotes.reduce((s, l) => s + l[k], 0);
-    const tarjetas = lotes.map((l) => tarjeta({
-      acento: l.disponibles ? "#6f6bff" : "#8a8a8a",
-      arriba: [l.cotizacion, periodo(l.meses)],
-      inicial: l.tipo,
-      titulo: esc(l.tipo),
-      subtitulo: `${plural(l.total, "código", "códigos")} · ${dinero(l.monto)} c/u`,
-      texto: `<span class="panel-numeros">
-          <span><b>${numero(l.disponibles)}</b> ${l.disponibles === 1 ? "disponible" : "disponibles"}</span>
-          <span><b>${numero(l.activados)}</b> ${l.activados === 1 ? "activado" : "activados"}</span>
-        </span>Desde el ${fecha(l.creado)}.`,
-      datos: `data-lote="${l.lote}"`,
-      acciones: `<button type="button" data-ver>Ver códigos ↗</button>`,
-    })).join("");
+    // Cada licencia: datos a la izquierda; periodo y "Ver códigos" a la derecha
+    const tarjetas = lotes.map((l) => `
+      <article class="herramienta panel-lote" style="--acento:${l.disponibles ? "#6f6bff" : "#8a8a8a"}" data-lote="${l.lote}">
+        <div class="panel-lote__datos">
+          <span class="panel-lote__etiqueta">${l.cotizacion}</span>
+          <div class="herramienta__titulo">
+            <span class="panel-inicial" aria-hidden="true">${esc(l.tipo.slice(0, 1).toUpperCase())}</span>
+            <div><h3>${esc(l.tipo)}</h3><p>${plural(l.total, "código", "códigos")} · ${dinero(l.monto)} c/u</p></div>
+          </div>
+          <p class="herramienta__descripcion"><span class="panel-numeros">
+            <span><b>${numero(l.disponibles)}</b> ${l.disponibles === 1 ? "disponible" : "disponibles"}</span>
+            <span><b>${numero(l.activados)}</b> ${l.activados === 1 ? "activado" : "activados"}</span>
+            ${l.revocados ? `<span><b>${numero(l.revocados)}</b> ${l.revocados === 1 ? "revocado" : "revocados"}</span>` : ""}
+          </span>Desde el ${fecha(l.creado)}.</p>
+        </div>
+        <div class="panel-lote__lado">
+          <span class="panel-lote__etiqueta">${periodo(l.meses)}</span>
+          <button class="boton-abrir" type="button" data-ver>Ver códigos ${ICONO_FLECHA}</button>
+        </div>
+      </article>`).join("");
 
     donde.innerHTML = `
       ${institutoId ? `<a class="panel-volver" href="#institutos/${inst.id}">← ${esc(inst.nombre)}</a>` : ""}
@@ -1035,11 +1074,7 @@
       const l = lotes.find((x) => x.lote === Number(e.target.closest("[data-lote]").dataset.lote));
       try {
         const { codigos } = await pedir(`/licencias?instituto=${inst.id}&lote=${l.lote}`);
-        const filas = codigos.map((k, i) => `
-          <li><span>${String(i + 1).padStart(3, "0")}</span><code>${esc(k.codigo)}</code>
-            <em>${k.cuenta ? `${esc(k.nombre)} · ${esc(k.cuenta)}` : ""}</em>
-            <b class="${k.estado === "disponible" ? "panel-codigo--libre" : ""}">${k.estado === "activado" ? `Activado · vence ${fecha(k.vence)}` : k.estado === "disponible" ? "Disponible" : "Sin activar"}</b>
-            ${k.estado === "activado" ? `<button type="button" data-recibo="${esc(k.codigo)}">Comprobante</button>` : "<i></i>"}</li>`).join("");
+        const filas = codigos.map((k, i) => filaCodigo(k, i, { recibo: true })).join("");
         const espera = confirmar(l.cotizacion, `${esc(l.tipo)} · ${periodo(l.meses)}`,
           `${plural(l.disponibles, "código disponible", "códigos disponibles")} y ${plural(l.activados, "activado", "activados")}. Cada código se usa una sola vez.`,
           "Listo", true, `
@@ -1052,6 +1087,8 @@
         caja.querySelector(".panel-codigos").addEventListener("click", (ev) => {
           const b = ev.target.closest("[data-recibo]");
           if (b) descargarPdf(AbyssPDF.recibo, codigos.find((k) => k.codigo === b.dataset.recibo));
+          const rev = ev.target.closest("[data-revocar]");
+          if (rev) revocarCodigos(l.cotizacion, { codigo: rev.dataset.revocar }, () => vistaLicencias(donde, institutoId));
         });
         const datosPdf = { numero: l.cotizacion, instituto: inst.nombre, dominio: inst.dominio, tipo: l.tipo, meses: l.meses };
         $("[data-codigos-pdf]", caja).addEventListener("click", () => descargarPdf(AbyssPDF.codigos, datosPdf, codigos));

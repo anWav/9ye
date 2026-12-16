@@ -55,6 +55,51 @@
 
 .panel-franja strong { color: var(--tinta); font-weight: 600; }
 
+/* Una licencia (Licencias): datos a la izquierda; periodo y "Ver códigos" a la derecha,
+   con un degradado del color de la licencia */
+.panel-lote {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--acento) 24%, transparent) 0%, color-mix(in srgb, var(--acento) 6%, transparent) 55%, transparent 100%);
+}
+
+.panel-lote:hover { background: linear-gradient(110deg, color-mix(in srgb, var(--acento) 32%, transparent) 0%, color-mix(in srgb, var(--acento) 10%, transparent) 55%, transparent 100%); }
+
+.panel-lote__datos { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.panel-lote__datos .herramienta__descripcion { margin: 0; }
+
+.panel-lote__lado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 18px;
+}
+
+.panel-lote__etiqueta {
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+
+.panel-lote .boton-abrir { cursor: pointer; }
+
+/* Tres o más licencias (tarjetas angostas): periodo y botón en una fila, arriba */
+.herramientas:not(.panel-llenar) .panel-lote { grid-template-columns: 1fr; gap: 18px; }
+.herramientas:not(.panel-llenar) .panel-lote__lado {
+  order: -1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@media (max-width: 760px) {
+  .panel-lote { grid-template-columns: 1fr; }
+  .panel-lote__lado { align-items: flex-start; }
+}
+
 /* Pocas tarjetas: ocupan todo el ancho en lugar de dejar el espacio vacío */
 .herramientas.panel-llenar { grid-template-columns: repeat(var(--columnas, 1), 1fr); }
 .herramientas.panel-llenar > .herramienta:last-child { border-right: 0; }
@@ -384,8 +429,13 @@
 }
 
 /* En Licencias: cada código lleva su botón de comprobante */
-.panel-codigos--instituto li { grid-template-columns: 34px auto 1fr auto 96px; }
+.panel-codigos--instituto li { grid-template-columns: 34px auto 1fr auto auto; }
 .panel-codigos .panel-codigo--libre { color: #b4e02a; }
+.panel-codigos .panel-codigo--revocado { color: #ff8a8a; }
+.panel-codigo--anulado code,
+.panel-codigo--anulado em { opacity: .45; text-decoration: line-through; }
+.panel-codigo__botones { display: inline-flex; justify-content: flex-end; gap: 14px; }
+.panel-codigos button[data-revocar]:hover { color: #ff8a8a; }
 
 .panel-codigos button {
   padding: 0;

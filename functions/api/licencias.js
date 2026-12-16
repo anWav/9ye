@@ -32,8 +32,9 @@ export async function onRequestGet({ request, data }) {
   if (!inst || !rolesQuePuede(data.usuario, inst).length) return error("No puedes ver las licencias de este instituto.", 403);
   const { results } = await data.db.prepare(`
     SELECT k.cotizacion_id AS lote, k.tipo, k.meses, COUNT(*) AS total,
-      SUM(k.usuario_id IS NULL) AS disponibles,
-      SUM(k.activado IS NOT NULL) AS activados,
+      SUM(k.usuario_id IS NULL AND k.revocado IS NULL) AS disponibles,
+      SUM(k.activado IS NOT NULL AND k.revocado IS NULL) AS activados,
+      SUM(k.revocado IS NOT NULL) AS revocados,
       MIN(k.creado) AS creado, q.precio, q.creada AS q_creada
     FROM codigos k JOIN cotizaciones q ON q.id = k.cotizacion_id
     WHERE k.instituto_id = ?
@@ -42,20 +43,20 @@ export async function onRequestGet({ request, data }) {
     instituto: { id: inst.id, nombre: inst.nombre, dominio: inst.dominio },
     lotes: results.map((l) => ({
       lote: l.lote, cotizacion: numeroCotizacion({ id: l.lote, creada: l.q_creada }), tipo: l.tipo, meses: l.meses,
-      total: l.total, disponibles: l.disponibles, activados: l.activados, creado: l.creado,
+      total: l.total, disponibles: l.disponibles, activados: l.activados, revocados: l.revocados, creado: l.creado,
       monto: (l.precio * l.meses) / 100,
     })),
   };
   // Los comprobantes (códigos activados) de cada cuenta, para descargarlos desde su tarjeta
   if (url.searchParams.get("comprobantes")) {
     const { results: activados } = await data.db.prepare(`${SQL_CODIGO}
-      WHERE k.instituto_id = ? AND k.activado IS NOT NULL ORDER BY k.activado DESC`).bind(inst.id).all();
+      WHERE k.instituto_id = ? AND k.activado IS NOT NULL AND k.revocado IS NULL ORDER BY k.activado DESC`).bind(inst.id).all();
     respuesta.comprobantes = activados.map(codigoPublico);
   }
   const lote = url.searchParams.get("lote");
   if (lote) {
     const { results: codigos } = await data.db.prepare(`${SQL_CODIGO}
-      WHERE k.instituto_id = ? AND k.cotizacion_id = ? ORDER BY k.activado IS NULL DESC, k.rowid`)
+      WHERE k.instituto_id = ? AND k.cotizacion_id = ? ORDER BY k.revocado IS NOT NULL, k.activado IS NULL DESC, k.rowid`)
       .bind(inst.id, Number(lote)).all();
     respuesta.codigos = codigos.map(codigoPublico);
   }
@@ -73,7 +74,7 @@ export async function onRequestPost({ request, data }) {
   if (!puede.length) return error("No puedes manejar las licencias de este instituto.", 403);
 
   const u = await db.prepare(`
-    SELECT id, rol, activo, (SELECT MAX(vence) FROM codigos k WHERE k.usuario_id = usuarios.id AND k.activado IS NOT NULL) AS vence
+    SELECT id, rol, activo, (SELECT MAX(vence) FROM codigos k WHERE k.usuario_id = usuarios.id AND k.activado IS NOT NULL AND k.revocado IS NULL) AS vence
     FROM usuarios WHERE id = ? AND instituto_id = ?`).bind(Number(c.usuario), inst.id).first();
   if (!u || !puede.includes(u.rol)) return error("No puedes cambiar esa cuenta.", 403);
   if (!u.activo) return error("Esa cuenta está desactivada.");
@@ -82,13 +83,14 @@ export async function onRequestPost({ request, data }) {
   if (!codigo) return error("Escribe el código completo: ABY-XXXX-XXXX-XXXX.");
   const k = await db.prepare("SELECT * FROM codigos WHERE codigo = ?").bind(codigo).first();
   if (!k || k.instituto_id !== inst.id) return error("Ese código no existe o no es de este instituto.", 404);
+  if (k.revocado) return error("Ese código fue revocado por Abyss y ya no se puede usar.", 409);
   if (k.usuario_id) return error(k.activado ? "Ese código ya se activó en otra cuenta." : "Ese código ya está asignado a otra cuenta.", 409);
 
   const ahora = new Date().toISOString();
   const desde = u.vence && u.vence > ahora ? u.vence : ahora; // si ya tiene, se suma
   const vence = sumarMeses(desde, k.meses);
   const r = await db.prepare(`
-    UPDATE codigos SET usuario_id = ?, asignado = ?, activado = ?, vence = ? WHERE codigo = ? AND usuario_id IS NULL`)
+    UPDATE codigos SET usuario_id = ?, asignado = ?, activado = ?, vence = ? WHERE codigo = ? AND usuario_id IS NULL AND revocado IS NULL`)
     .bind(u.id, ahora, ahora, vence, codigo).run();
   if (!r.meta.changes) return error("Ese código ya se usó.", 409);
   const fila = await db.prepare(`${SQL_CODIGO} WHERE k.codigo = ?`).bind(codigo).first();
