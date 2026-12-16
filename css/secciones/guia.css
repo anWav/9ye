@@ -140,7 +140,6 @@
   border-bottom: 1px solid var(--linea);
 }
 
-.guia-fila:last-child { border-bottom: 0; }
 .guia-fila h4 { padding: 24px var(--margen); border-right: 1px solid var(--linea); }
 
 .guia-fila > div {
@@ -178,6 +177,54 @@
 
 .guia-herramientas dd { margin: 3px 0 0 15px; font-size: 14px; line-height: 1.55; }
 
+/* Grupos de herramientas y de funciones: título con su número y la lista debajo */
+.guia-grupo + .guia-grupo { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--linea); }
+
+.guia-grupo h5,
+.guia-cuenta {
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.guia-grupo h5 { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; color: var(--tinta); }
+
+.guia-grupo h5 span,
+.guia-cuenta {
+  padding: 3px 6px 2px;
+  border: 1px solid var(--linea);
+  color: var(--gris);
+  letter-spacing: .1em;
+}
+
+.guia-cuenta { display: inline-block; margin-left: 8px; }
+
+/* Archivos que abre y exporta */
+.guia-ficha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; margin: 0; }
+.guia-ficha dt { margin-bottom: 4px; font-family: var(--fuente-boton); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--gris); }
+.guia-ficha dd { margin: 0; color: var(--tinta); }
+
+/* Las etiquetas del programa (sigla, categoría y versión) bajo su nombre */
+.guia-programa__cabeza .programa-etiquetas li { background: rgba(0, 0, 0, .25); }
+
+/* Volver al índice, al final de cada programa */
+.guia-subir {
+  display: block;
+  padding: 14px var(--margen);
+  border-top: 1px solid var(--linea);
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gris);
+  text-decoration: none;
+  transition: color .2s ease, background .2s ease;
+}
+
+.guia-subir:hover { color: var(--tinta); background: color-mix(in srgb, var(--acento) 8%, transparent); }
+
 /* Tableta y celular */
 @media (max-width: 1000px) {
   .guia-inicio__datos { grid-template-columns: repeat(2, 1fr); }
@@ -202,4 +249,5 @@
   .guia-fila { grid-template-columns: 1fr; }
   .guia-fila h4 { border-right: 0; padding-bottom: 0; }
   .guia-herramientas { grid-template-columns: 1fr; }
+  .guia-ficha { grid-template-columns: 1fr; }
 }
