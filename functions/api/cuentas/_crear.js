@@ -15,8 +15,9 @@ export async function crearCuenta(db, inst, datos) {
   if (ya) return { error: `Ya existe la cuenta ${cuenta}.`, estado: 409 };
 
   const k = await guardarContrasena(datos.contrasena);
-  const r = await db.prepare(`INSERT INTO usuarios (cuenta, instituto_id, nombre, rol, hash, sal, iteraciones, cambiar_contrasena, creado)
-                              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-    .bind(cuenta, inst.id, nombre, datos.rol, k.hash, k.sal, k.iteraciones, conContrasenaTemporal(datos.rol) ? 1 : 0, new Date().toISOString()).run();
+  const r = await db.prepare(`INSERT INTO usuarios (cuenta, instituto_id, nombre, rol, hash, sal, iteraciones, cambiar_contrasena, creado, grupo_id)
+                              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .bind(cuenta, inst.id, nombre, datos.rol, k.hash, k.sal, k.iteraciones, conContrasenaTemporal(datos.rol) ? 1 : 0, new Date().toISOString(),
+      datos.rol === "alumno" && datos.grupoId ? datos.grupoId : null).run();
   return { id: r.meta.last_row_id };
 }

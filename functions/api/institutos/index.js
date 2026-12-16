@@ -3,7 +3,7 @@
    POST → crear un instituto y su cuenta principal
           { nombre, dominio, usuario, nombrePersona?, contrasena }
           La cuenta principal queda como <usuario>@<dominio>, con rol "instituto". */
-import { json, error, leerJson, limpiarTexto, dominioValido, DOMINIO_ABYSS } from "../_lib.js";
+import { json, error, leerJson, limpiarTexto, dominioValido, DOMINIO_ABYSS, anotarYa } from "../_lib.js";
 import { exigir } from "../_permisos.js";
 import { crearCuenta } from "../cuentas/_crear.js";
 
@@ -50,5 +50,6 @@ export async function onRequestPost({ request, data }) {
     await db.prepare("DELETE FROM institutos WHERE id = ?").bind(inst.id).run();
     return error(cuenta.error, cuenta.estado || 400);
   }
+  await anotarYa(db, data.usuario, inst.id, "instituto.crear", `${nombre} (@${dominio})`);
   return json({ instituto: { id: inst.id, nombre, dominio }, cuenta: `${limpiarTexto(c.usuario, 40).toLowerCase()}@${dominio}` }, 201);
 }

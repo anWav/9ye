@@ -6,9 +6,9 @@
             anula códigos (por si hubo un error): ya no se pueden activar y, si ya
             estaban activados, esa membresía deja de contar
    DELETE → borrar la cotización (y sus códigos, si ninguno se asignó todavía) */
-import { json, error, leerJson, sumarMeses } from "../_lib.js";
+import { json, error, leerJson, sumarMeses, anotarYa } from "../_lib.js";
 import { exigir } from "../_permisos.js";
-import { SQL_COTIZACION, cotizacionPublica, nuevoCodigo } from "./_datos.js";
+import { SQL_COTIZACION, cotizacionPublica, nuevoCodigo, numero } from "./_datos.js";
 
 async function buscar(db, id) {
   return db.prepare(`${SQL_COTIZACION} WHERE q.id = ?`).bind(Number(id)).first();
@@ -50,6 +50,7 @@ export async function onRequestPost({ request, params, data }) {
   for (let i = 0; i < insertar.length; i += 500) await db.batch(insertar.slice(i, i + 500));
   await db.prepare("UPDATE cotizaciones SET estado = 'aprobada', instituto_id = ?, aprobada = ?, aprobada_por = ? WHERE id = ?")
     .bind(inst.id, ahora, data.usuario.nombre, c.id).run();
+  await anotarYa(db, data.usuario, inst.id, "cotizacion.aprobar", `${numero(c)}: ${c.personas} códigos de ${c.tipo} para ${inst.nombre}`);
   return json({ cotizacion: cotizacionPublica(await buscar(db, c.id)) });
 }
 
@@ -72,6 +73,8 @@ async function revocar(db, c, pedido, quien) {
       .bind(ahora, quien.nombre, c.id, JSON.stringify(lista)).run();
   if (!r.meta.changes) return error("Esos códigos ya estaban revocados.");
   for (const u of afectadas) await recalcular(db, u.id);
+  await anotarYa(db, quien, c.instituto_id, "codigo.revocar",
+    `${numero(c)}: ${pedido.todos ? `todos (${r.meta.changes})` : lista.join(", ")}${pedido.motivo ? `. Motivo: ${String(pedido.motivo).slice(0, 200)}` : ""}`);
   return json({ revocados: r.meta.changes, cotizacion: cotizacionPublica(await buscar(db, c.id)) });
 }
 
@@ -100,5 +103,6 @@ export async function onRequestDelete({ params, data }) {
     data.db.prepare("DELETE FROM codigos WHERE cotizacion_id = ?").bind(c.id),
     data.db.prepare("DELETE FROM cotizaciones WHERE id = ?").bind(c.id),
   ]);
+  await anotarYa(data.db, data.usuario, c.instituto_id || null, "cotizacion.borrar", `${numero(c)} de ${c.cliente}`);
   return json({ ok: true });
 }

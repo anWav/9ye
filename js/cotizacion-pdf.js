@@ -5,6 +5,8 @@
    AbyssPDF.comprobante(c)       → el comprobante de venta (cotización aprobada)
    AbyssPDF.recibo(k)            → el comprobante de un alumno (código activado)
    AbyssPDF.codigos(c, codigos)  → descarga la lista de códigos en PDF
+   AbyssPDF.constancia(d)        → constancia de una cuenta con su historial (antes de borrarla)
+   AbyssPDF.credenciales(d)      → hoja con las cuentas y contraseñas nuevas, para recortar
    Usa jsPDF (js/vendor/jspdf.umd.min.js, licencia MIT) y las fuentes
    de la página; todo se carga solo la primera vez que se pide un PDF.
    ========================================================== */
@@ -281,7 +283,7 @@ window.AbyssPDF = (() => {
     const numero = `REC-${k.codigo.replace(/^ABY-/, "")}`;
     pdf.setProperties({ title: `Comprobante ${numero} — ${k.nombre}` });
     cabecera(pdf, logo, "Comprobante de pago", numero);
-    etiqueta(pdf, "Membresía activa", ANCHO - M, 96, [180, 224, 42], { align: "right" });
+    etiqueta(pdf, "Licencia activa", ANCHO - M, 96, [180, 224, 42], { align: "right" });
 
     let y = 156;
     const mitad = (ANCHO - M * 2) / 2;
@@ -339,7 +341,7 @@ window.AbyssPDF = (() => {
     y += 52 + 34;
 
     const lineas = [
-      `Membresía de Abyss para ${k.cuenta}: Abyss Web (en el navegador) y Abyss Suite (Windows) con los 9 programas.`,
+      `Licencia de Abyss para ${k.cuenta}: Abyss Web (en el navegador) y Abyss Suite (Windows) con los 9 programas.`,
       `Activa desde el ${fecha(k.activado)} hasta el ${fecha(k.vence)} (${periodo(k.meses).toLowerCase()}).`,
       `El código ${k.codigo} ya quedó activado en esta cuenta y no se puede volver a usar.`,
       `Emitido por ${k.instituto} con el panel de Abyss (licencia de la cotización ${k.cotizacion}).`,
@@ -375,7 +377,7 @@ window.AbyssPDF = (() => {
     pdf.setFont("Inter", "normal");
     pdf.setFontSize(9.5);
     pdf.setTextColor(60, 60, 66);
-    pdf.text(pdf.splitTextToSize("El instituto escribe cada código en la cuenta de un maestro o alumno (panel de Abyss → Mi instituto → Activar código). La membresía empieza ese día y cada código se usa una sola vez.", ANCHO - M * 2), M, y);
+    pdf.text(pdf.splitTextToSize("El instituto escribe cada código en la cuenta de un maestro o alumno (panel de Abyss → Licencias → Activar código). La licencia empieza ese día y cada código se usa una sola vez.", ANCHO - M * 2), M, y);
     y += 36;
 
     const columnas = 3, anchoCol = (ANCHO - M * 2) / columnas, altoFila = 24;
@@ -396,5 +398,146 @@ window.AbyssPDF = (() => {
     pdf.save(`Codigos ${c.numero} ${c.instituto || c.cliente}.pdf`.replace(/[\\/:*?"<>|]/g, ""));
   }
 
-  return { cotizacion, comprobante, recibo, codigos, numeroComprobante, dinero, periodo };
+  /* 6. Constancia de una cuenta: sus datos y todas sus licencias (se descarga antes de borrarla) */
+  async function constancia({ cuenta: u, instituto, grupo, comprobantes = [], emitidaPor, motivo }) {
+    const { pdf, logo } = await nuevoPdf();
+    const numero = `CTA-${String(u.id).padStart(5, "0")}`;
+    pdf.setProperties({ title: `Constancia ${numero} — ${u.nombre}` });
+    cabecera(pdf, logo, "Constancia de cuenta", numero);
+    if (motivo) etiqueta(pdf, motivo, ANCHO - M, 96, [255, 90, 90], { align: "right" });
+
+    let y = 156;
+    etiqueta(pdf, u.rol === "maestro" ? "Maestro" : u.rol === "alumno" ? "Alumno" : "Cuenta", M, y);
+    pdf.setFont("Amarante", "normal");
+    pdf.setFontSize(22);
+    pdf.setTextColor(...NEGRO);
+    const nombre = pdf.splitTextToSize(u.nombre || "", ANCHO - M * 2);
+    pdf.text(nombre, M, y + 24);
+    y += 24 + (nombre.length - 1) * 24 + 16;
+    pdf.setFont("Inter", "normal");
+    pdf.setFontSize(10.5);
+    pdf.setTextColor(...GRIS);
+    pdf.text(u.cuenta || "", M, y);
+    y += 30;
+
+    // Datos de la cuenta en tres columnas
+    const col = (ANCHO - M * 2) / 3;
+    const estado = u.egresado ? `Egresado (${fecha(u.egresado)})` : u.activo ? "Activa" : "Desactivada";
+    const datos = [
+      ["Instituto", `${instituto.nombre} (@${instituto.dominio})`], ["Grupo", grupo || "Sin grupo"], ["Estado", estado],
+      ["Creada", fecha(u.creado)], ["Último acceso", u.ultimoAcceso ? fecha(u.ultimoAcceso) : "Nunca entró"],
+      ["Emitida", `${fecha(Date.now())}${emitidaPor ? ` por ${emitidaPor}` : ""}`],
+    ];
+    let fila = y;
+    datos.forEach(([t, v], i) => {
+      const x = M + (i % 3) * col;
+      if (i % 3 === 0 && i) y = fila + 8;
+      const fin = dato(pdf, t, v, x, y, col - 14);
+      fila = Math.max(fila, fin);
+    });
+    y = fila + 28;
+
+    // Historial de licencias
+    etiqueta(pdf, `Historial de licencias (${comprobantes.length})`, M, y);
+    y += 12;
+    const cols = [
+      { t: "Comprobante", x: M, w: 150 },
+      { t: "Licencia", x: M + 150, w: 120 },
+      { t: "Desde", x: M + 270, w: 84 },
+      { t: "Vence", x: M + 354, w: 84 },
+      { t: "Monto", x: M + 438, w: 78, der: true },
+    ];
+    const encabezado = () => {
+      pdf.setFillColor(...NEGRO);
+      pdf.rect(M, y, ANCHO - M * 2, 24, "F");
+      cols.forEach((c) => etiqueta(pdf, c.t, c.der ? c.x + c.w - 8 : c.x + 10, y + 15.5, [255, 255, 255], c.der ? { align: "right" } : {}));
+      y += 24;
+    };
+    encabezado();
+    const corta = (f) => new Date(f).toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" });
+    if (!comprobantes.length) {
+      pdf.setFont("Inter", "normal");
+      pdf.setFontSize(10);
+      pdf.setTextColor(...GRIS);
+      pdf.text("Esta cuenta nunca tuvo una licencia activada.", M + 10, y + 20);
+      y += 32;
+    }
+    comprobantes.forEach((k) => {
+      if (y > ALTO - 110) { pdf.addPage(); y = M; encabezado(); }
+      const valores = [`REC-${k.codigo.replace(/^ABY-/, "")}`, `${k.tipo} · ${k.meses === 1 ? "1 mes" : `${k.meses} meses`}`, corta(k.activado), corta(k.vence), dinero(k.monto)];
+      pdf.setFont("Inter", "normal");
+      pdf.setFontSize(9.5);
+      pdf.setTextColor(...NEGRO);
+      valores.forEach((v, i) => {
+        const c = cols[i];
+        pdf.text(pdf.splitTextToSize(v, c.w - 16)[0], c.der ? c.x + c.w - 8 : c.x + 10, y + 18, c.der ? { align: "right" } : {});
+      });
+      y += 28;
+      pdf.setDrawColor(...LINEA);
+      pdf.line(M, y, ANCHO - M, y);
+    });
+    if (comprobantes.length) {
+      y += 18;
+      const total = comprobantes.reduce((t, k) => t + k.monto, 0);
+      pdf.setFillColor(...NEGRO);
+      pdf.rect(ANCHO - M - 220, y, 220, 44, "F");
+      etiqueta(pdf, "Total pagado", ANCHO - M - 206, y + 26, [170, 170, 176]);
+      pdf.setFont("Amarante", "normal");
+      pdf.setFontSize(20);
+      pdf.setTextColor(255, 255, 255);
+      pdf.text(dinero(total), ANCHO - M - 12, y + 29, { align: "right" });
+      y += 44;
+    }
+    y += 30;
+    if (y > ALTO - 120) { pdf.addPage(); y = M; }
+    pdf.setFont("Inter", "normal");
+    pdf.setFontSize(9.5);
+    pdf.setTextColor(60, 60, 66);
+    const nota = motivo
+      ? `Esta constancia se emitió antes de borrar la cuenta ${u.cuenta}. La cuenta deja de existir y ya no se puede entrar con ella; sus comprobantes de pago se conservan en el Historial de ${instituto.nombre}. Montos en quetzales (GTQ). Comprobante interno: no sustituye a la factura electrónica (FEL).`
+      : `Constancia de la cuenta ${u.cuenta} en ${instituto.nombre}. Montos en quetzales (GTQ). Comprobante interno: no sustituye a la factura electrónica (FEL).`;
+    pdf.text(pdf.splitTextToSize(nota, ANCHO - M * 2), M, y);
+    pie(pdf);
+    pdf.save(`Constancia ${numero} ${u.nombre}.pdf`.replace(/[\\/:*?"<>|]/g, ""));
+  }
+
+  /* 7. Cuentas nuevas: una tarjeta por persona con su cuenta y contraseña, para recortar */
+  async function credenciales({ instituto, grupo, rol, lista }) {
+    const { pdf, logo } = await nuevoPdf();
+    pdf.setProperties({ title: `Cuentas nuevas — ${instituto.nombre}` });
+    cabecera(pdf, logo, "Cuentas nuevas", `${lista.length} ${rol === "maestro" ? (lista.length === 1 ? "maestro" : "maestros") : (lista.length === 1 ? "alumno" : "alumnos")}`);
+    let y = 150;
+    pdf.setFont("Inter", "normal");
+    pdf.setFontSize(9.5);
+    pdf.setTextColor(60, 60, 66);
+    pdf.text(pdf.splitTextToSize(`${instituto.nombre}${grupo ? ` · ${grupo}` : ""} · ${fecha(Date.now())}. Recorta cada tarjeta y entrégala a su dueño. Las contraseñas no se pueden volver a ver: guarda esta hoja en un lugar seguro o destrúyela después de repartirla.`, ANCHO - M * 2), M, y);
+    y += 40;
+    const ancho = (ANCHO - M * 2 - 12) / 2, alto = 92;
+    lista.forEach((p, i) => {
+      const col = i % 2;
+      if (col === 0 && i > 0) y += alto + 12;
+      if (y + alto > ALTO - 60) { pdf.addPage(); y = M; }
+      const x = M + col * (ancho + 12);
+      pdf.setDrawColor(170, 170, 176);
+      pdf.setLineDashPattern([3, 3], 0);
+      pdf.rect(x, y, ancho, alto);
+      pdf.setLineDashPattern([], 0);
+      pdf.setFont("Amarante", "normal");
+      pdf.setFontSize(14);
+      pdf.setTextColor(...NEGRO);
+      pdf.text(pdf.splitTextToSize(p.nombre, ancho - 24)[0], x + 12, y + 22);
+      etiqueta(pdf, "Cuenta", x + 12, y + 42);
+      etiqueta(pdf, "Contraseña", x + 12, y + 62);
+      pdf.setFont("Mono", "normal");
+      pdf.setFontSize(9.5);
+      pdf.setTextColor(...NEGRO);
+      pdf.text(p.cuenta, x + 82, y + 42);
+      pdf.text(p.contrasena, x + 82, y + 62);
+      etiqueta(pdf, `Entra en ${SITIO}`, x + 12, y + 80, GRIS);
+    });
+    pie(pdf);
+    pdf.save(`Cuentas nuevas ${instituto.nombre}${grupo ? ` ${grupo}` : ""}.pdf`.replace(/[\\/:*?"<>|“”]/g, ""));
+  }
+
+  return { cotizacion, comprobante, recibo, codigos, constancia, credenciales, numeroComprobante, dinero, periodo };
 })();

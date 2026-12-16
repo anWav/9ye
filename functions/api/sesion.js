@@ -30,6 +30,7 @@ export async function onRequestPost({ request, data }) {
     return error("La cuenta o la contraseña no son correctas.", 401);
   }
   if (!u.instituto_activo) return error("Las cuentas de este instituto están desactivadas. Habla con Abyss.", 403);
+  if (u.egresado) return error("Esta cuenta es de un alumno egresado. Si la necesitas, pide a tu instituto que la reactive.", 403);
   if (!u.activo) return error("Esta cuenta está desactivada. Habla con quien la creó.", 403);
 
   await limpiarFallos(db, cuenta);

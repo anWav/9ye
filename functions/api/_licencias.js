@@ -3,7 +3,9 @@
 import { numero } from "./cotizaciones/_datos.js";
 
 export const SQL_CODIGO = `
-  SELECT k.*, q.precio, q.creada AS q_creada, u.nombre, u.cuenta, i.nombre AS instituto, i.dominio
+  SELECT k.*, q.precio, q.creada AS q_creada,
+    COALESCE(u.nombre, k.titular_nombre) AS nombre, COALESCE(u.cuenta, k.titular_cuenta) AS cuenta,
+    i.nombre AS instituto, i.dominio
   FROM codigos k
   JOIN cotizaciones q ON q.id = k.cotizacion_id
   JOIN institutos i ON i.id = k.instituto_id

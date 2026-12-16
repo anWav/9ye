@@ -2,7 +2,7 @@
    GET  → las cuentas de un instituto (sin ?instituto: el propio)
    POST → crear una cuenta { usuario, nombre, rol, contrasena, instituto? }
    Permisos en _permisos.js (rolesQuePuede). */
-import { json, error, leerJson, publico, buscarUsuario, SQL_MEMBRESIA } from "../_lib.js";
+import { json, error, leerJson, publico, buscarUsuario, SQL_MEMBRESIA, anotarYa, NOMBRE_ROL } from "../_lib.js";
 import { exigir, rolesQuePuede, puedeVerCuentas } from "../_permisos.js";
 import { crearCuenta } from "./_crear.js";
 
@@ -32,7 +32,14 @@ export async function onRequestPost({ request, data }) {
   const c = (await leerJson(request)) || {};
   const inst = await institutoPedido(data.db, data, c.instituto);
   if (!rolesQuePuede(data.usuario, inst).includes(c.rol)) return error("No puedes crear esa cuenta en este instituto.", 403);
+  if (c.grupo) {
+    const g = await data.db.prepare("SELECT id FROM grupos WHERE id = ? AND instituto_id = ?").bind(Number(c.grupo), inst.id).first();
+    if (!g) return error("Ese grupo no es de este instituto.");
+    c.grupoId = g.id;
+  }
   const r = await crearCuenta(data.db, inst, c);
   if (r.error) return error(r.error, r.estado || 400);
-  return json({ cuenta: publico(await buscarUsuario(data.db, "id", r.id)) }, 201);
+  const cuenta = publico(await buscarUsuario(data.db, "id", r.id));
+  await anotarYa(data.db, data.usuario, inst.id, "cuenta.crear", `${cuenta.nombre} (${cuenta.cuenta}), ${NOMBRE_ROL[cuenta.rol]}`);
+  return json({ cuenta }, 201);
 }

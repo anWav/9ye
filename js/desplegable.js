@@ -118,7 +118,9 @@ window.AbyssDesplegable = (() => {
 
     // Todo el campo abre la lista (como un select), no solo el botón
     campo.addEventListener("click", (e) => {
-      if (lista.contains(e.target)) return;
+      // composedPath: la opción elegida ya se redibujó (no está en la lista), pero el clic vino de ahí.
+      // El clic que un <label> le pasa al select escondido tampoco cuenta (ya se contó el de verdad).
+      if (e.composedPath().includes(lista) || e.target === select) return;
       e.preventDefault();
       if (lista.hidden) control.abrir();
       else control.cerrar(true);

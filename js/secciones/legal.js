@@ -117,7 +117,7 @@ registrarLegal("terminos", {
 <p>El instituto es quien contrata Abyss y quien decide quién de su gente lo usa. Por eso, además de cumplir estos términos, el instituto se compromete a:</p>
 <ul>
 <li>Crear cuentas solo para personas que forman parte de él: su personal, sus maestros y sus alumnos.</li>
-<li>Usar nombres reales y mantener al día las cuentas: desactivar las de quienes ya no estudian o trabajan ahí.</li>
+<li>Usar nombres reales y mantener al día las cuentas: marcar como egresados a quienes terminan, y desactivar o borrar las de quienes ya no estudian o trabajan ahí.</li>
 <li>Contar con la autorización de la madre, padre o tutor antes de crear la cuenta de un alumno menor de edad, conforme a sus propias normas y a la ley.</li>
 <li>Entregar las contraseñas a cada persona por un medio seguro.</li>
 <li>Informar a su comunidad que usa Abyss y dónde puede leer estos términos y el aviso de privacidad.</li>
@@ -218,11 +218,12 @@ registrarLegal("privacidad", {
 <table class="legal-tabla">
 <thead><tr><th>Qué</th><th>Detalle</th></tr></thead>
 <tbody>
-<tr><td>Tu cuenta</td><td>Nombre, cuenta (por ejemplo <code>ana@colegio.edu</code>), rol, instituto, si está activa, fecha en que se creó y fecha de tu último inicio de sesión.</td></tr>
+<tr><td>Tu cuenta</td><td>Nombre, cuenta (por ejemplo <code>ana@colegio.edu</code>), rol, instituto, grupo (por ejemplo 4to Diseño gráfico “A” 2027), si está activa o egresada, fecha en que se creó y fecha de tu último inicio de sesión.</td></tr>
 <tr><td>Tu contraseña</td><td>No guardamos la contraseña. Guardamos un resumen cifrado del que no se puede sacar la contraseña original.</td></tr>
 <tr><td>Tu licencia</td><td>El código de licencia activado en tu cuenta, el tipo, los meses, la fecha de activación, la de vencimiento y su valor. Con eso se genera tu comprobante de pago.</td></tr>
 <tr><td>Datos del instituto</td><td>Nombre, dominio y las cotizaciones y compras de paquetes de licencias: cantidades, precios, fechas y quién las aprobó.</td></tr>
 <tr><td>Sesiones</td><td>Un identificador de cada sesión abierta, guardado como resumen cifrado, con su fecha de inicio y de vencimiento.</td></tr>
+<tr><td>Registro de acciones</td><td>Lo que hacen las cuentas de administración: crear o borrar cuentas, poner contraseñas nuevas, cambiar grupos, activar licencias. Se anota quién lo hizo, cuándo y sobre qué cuenta. No se anota lo que haces dentro de los programas.</td></tr>
 <tr><td>Intentos fallidos</td><td>Cuando alguien escribe mal una contraseña o un código: la cuenta, la hora y una huella de la conexión. No guardamos la dirección IP, solo un resumen que no permite recuperarla.</td></tr>
 <tr><td>Estadísticas de uso</td><td>Cuántas veces al día se descarga la suite, se instala o se abre cada programa. Son conteos generales: no dicen quién lo hizo.</td></tr>
 <tr><td>Tus mensajes</td><td>Si nos escribes por correo, guardamos el mensaje y tu dirección para poder responderte.</td></tr>
@@ -250,7 +251,7 @@ registrarLegal("privacidad", {
     { id: "quien", titulo: "Quién puede verlos", html: `
 <ul>
 <li><strong>Tú</strong> ves tus datos, tu licencia y tus comprobantes en <strong>Mi cuenta</strong> y en <strong>Historial</strong>.</li>
-<li><strong>Tu instituto</strong>, en sus cuentas de instituto y de administración, ve los nombres, las cuentas, el rol, el estado de la licencia y los comprobantes de pago de su gente. No ve las contraseñas.</li>
+<li><strong>Tu instituto</strong>, en sus cuentas de instituto y de administración, ve los nombres, las cuentas, el rol, el grupo, el estado de la licencia, los comprobantes de pago de su gente y el registro de lo que se hizo en el instituto. No ve las contraseñas.</li>
 <li><strong>El equipo de Abyss</strong> puede ver los datos de todos los institutos para dar soporte, aprobar compras y corregir errores. Solo las personas del equipo tienen ese acceso.</li>
 <li><strong>Las autoridades</strong>, únicamente si una orden judicial o una ley nos obliga a entregar información. En ese caso entregaremos solo lo que se pida.</li>
 </ul>
@@ -271,7 +272,8 @@ registrarLegal("privacidad", {
 <table class="legal-tabla">
 <thead><tr><th>Dato</th><th>Se conserva</th></tr></thead>
 <tbody>
-<tr><td>Cuenta</td><td>Mientras exista. Una cuenta desactivada se conserva hasta que el instituto o la persona pida borrarla.</td></tr>
+<tr><td>Cuenta</td><td>Mientras exista. Una cuenta desactivada o egresada se conserva hasta que el instituto la borre o la persona pida borrarla. Antes de borrarla, el instituto descarga una constancia con su historial.</td></tr>
+<tr><td>Registro de acciones</td><td>Mientras el instituto use Abyss, para poder aclarar quién hizo un cambio.</td></tr>
 <tr><td>Sesiones</td><td>Hasta 30 días, o hasta que cierres sesión o cambies tu contraseña.</td></tr>
 <tr><td>Intentos fallidos</td><td>24 horas.</td></tr>
 <tr><td>Licencias, cotizaciones y comprobantes</td><td>El tiempo que exigen las leyes fiscales y mercantiles para respaldar las ventas, aunque la cuenta se borre. Pasado ese plazo se eliminan o se separan de los nombres.</td></tr>

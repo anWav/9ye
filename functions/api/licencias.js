@@ -9,7 +9,7 @@
         momento (o se suma a la que ya tiene) y devuelve los datos del comprobante.
    Lo usan el equipo de Abyss y las cuentas del instituto que crean cuentas
    (instituto y administración), cada una solo para los roles que maneja. */
-import { json, error, leerJson, sumarMeses, bloqueado, anotarFallo, huellaConexion, textoEspera } from "./_lib.js";
+import { json, error, leerJson, sumarMeses, bloqueado, anotarFallo, huellaConexion, textoEspera, anotarYa } from "./_lib.js";
 import { exigir, rolesQuePuede } from "./_permisos.js";
 import { SQL_CODIGO, codigoPublico } from "./_licencias.js";
 import { numero as numeroCotizacion, SQL_COTIZACION, cotizacionPublica } from "./cotizaciones/_datos.js";
@@ -110,5 +110,6 @@ export async function onRequestPost({ request, data }) {
     .bind(u.id, ahora, ahora, vence, codigo).run();
   if (!r.meta.changes) return error("Ese código ya se usó.", 409);
   const fila = await db.prepare(`${SQL_CODIGO} WHERE k.codigo = ?`).bind(codigo).first();
+  await anotarYa(db, data.usuario, inst.id, "licencia.activar", `${codigo} en ${fila.nombre} (${fila.cuenta}), hasta ${vence.slice(0, 10)}`);
   return json({ comprobante: codigoPublico(fila) });
 }

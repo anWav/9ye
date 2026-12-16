@@ -73,6 +73,21 @@ No hay registro público. Al crear un instituto se crea también su cuenta princ
   revisa la firma al arrancar (`respaldo/abyss_pase.rs` en 9ye-st9); si se abre el `.exe`
   directo, dice que se abre desde Abyss Suite y se cierra. Sin internet no hay pase.
 
+## Grupos, egresados y registro
+
+- **Grupos** (`/api/grupos`): grado, carrera, sección y ciclo (año) → "4to Diseño gráfico “A” 2027".
+  Solo los alumnos van en un grupo. Borrar un grupo deja a sus alumnos sin grupo.
+  *Egresar grupo* marca a todos sus alumnos como egresados.
+- **Egresado** (`usuarios.egresado`): no puede entrar, pero su cuenta, licencias y comprobantes
+  se conservan. Se reactiva desde *Opciones*.
+- **Borrar cuenta** (`DELETE /api/cuentas/:id`): la página descarga antes la constancia (PDF).
+  Los códigos guardan el nombre y la cuenta (`titular_nombre`, `titular_cuenta`), así sus
+  comprobantes siguen en el Historial.
+- **Crear en lote** (`POST /api/cuentas/lote`): 10 personas por petición; usuario automático
+  (Ana María López → ana.lopez) y contraseña al azar. La página manda la lista en partes.
+- **Registro** (`/api/registro`, tabla `registro`): quién hizo qué. El instituto y administración
+  ven el de su instituto; el equipo de Abyss ve el de todos. Se anota con `anotar()` de `_lib.js`.
+
 ## Seguridad
 
 - **Límite de intentos** (tabla `fallos`, se borra a las 24 h):

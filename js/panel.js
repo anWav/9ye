@@ -10,11 +10,13 @@
    4. Novedades               (equipo de Abyss)
    5. Cotizaciones            (equipo de Abyss: licencias, PDF y códigos)
    6. Institutos              (equipo de Abyss)
-   7. Cuentas de un instituto (admin: equipo de Abyss; instituto y administración: el suyo)
-      con el estado de cada membresía y Activar código (el instituto escribe el código)
+   7. Cuentas de un instituto (admin: equipo de Abyss; instituto y administración: el suyo),
+      ordenadas por grupos; Opciones de cada cuenta (grupo, egresado, constancia, borrar)
+      y Crear en lote
    7b. Licencias              (instituto y administración: sus códigos y su estado)
    7c. Historial              (instituto: licencias terminadas, compras y pagos;
                                maestro o alumno: sus comprobantes)
+   7d. Registro               (quién hizo qué: el instituto el suyo, el equipo todos)
    8. Mi cuenta               (todos)
    9. Ventanas (formulario, confirmar, contraseña) y avisos
    Los datos vienen de /api (functions/api) con la sesión de js/cuenta.js.
@@ -41,6 +43,7 @@
     licencias: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l2 2M14 9l2 2"/></svg>`,
     institutos: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>`,
     cuentas: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c1.8.8 3 2.6 3.5 5.4"/></svg>`,
+    registro: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h11v16H8M5 4h1M5 8h1M5 12h1M5 16h1M5 20h1M11 8h5M11 12h5M11 16h3"/></svg>`,
     "mi-cuenta": `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>`,
   };
 
@@ -56,12 +59,14 @@
     licencias: { titulo: "Licencias", dibujar: (d) => vistaLicencias(d), quien: "instituto" },
     "mi-cuenta": { titulo: "Mi cuenta", dibujar: vistaMiCuenta, quien: "todos" },
     historial: { titulo: "Historial", dibujar: (d) => vistaHistorial(d), quien: "miembro" },
+    registro: { titulo: "Registro", dibujar: (d) => vistaRegistro(d), quien: "gestion" },
   };
   const esEquipo = (u) => u.rol === "admin" || u.rol === "desarrollador";
   const esDelInstituto = (u) => u.rol === "instituto" || u.rol === "administracion";
   const puedeVer = (v) => v.quien === "todos" || (v.quien === "equipo" && esEquipo(usuario))
     || (v.quien === "admin" && usuario.rol === "admin") || (v.quien === "instituto" && esDelInstituto(usuario))
-    || (v.quien === "miembro" && !esEquipo(usuario));
+    || (v.quien === "miembro" && !esEquipo(usuario))
+    || (v.quien === "gestion" && (esEquipo(usuario) || esDelInstituto(usuario)));
   const vistaInicial = () => (esEquipo(usuario) ? "estadisticas" : esDelInstituto(usuario) ? "mi-instituto" : "mi-cuenta");
 
   let usuario = null;
@@ -105,7 +110,7 @@
     // #institutos/5 → las cuentas de ese instituto; #licencias/5 → sus licencias (equipo de Abyss)
     const [ruta, extra] = location.hash.replace(/^#/, "").split("/");
     let id = ruta || vistaInicial();
-    const delEquipo = esEquipo(usuario) && extra && (id === "licencias" || id === "historial");
+    const delEquipo = esEquipo(usuario) && extra && ["licencias", "historial", "registro"].includes(id);
     if (!VISTAS[id] || (!puedeVer(VISTAS[id]) && !delEquipo)) id = vistaInicial();
     document.querySelectorAll("[data-ruta]").forEach((a) => a.classList.toggle("activo", a.dataset.ruta === id));
     $("#barra-ruta").innerHTML = `Panel <span>/</span> ${VISTAS[id].titulo}`;
@@ -113,7 +118,7 @@
     $("#contenido").scrollTop = 0;
     $("#app").classList.remove("menu-abierto");
     if (id === "institutos" && extra) vistaCuentas($("#contenido"), Number(extra));
-    else if (delEquipo) (id === "licencias" ? vistaLicencias : vistaHistorial)($("#contenido"), Number(extra));
+    else if (delEquipo) ({ licencias: vistaLicencias, historial: vistaHistorial, registro: vistaRegistro })[id]($("#contenido"), Number(extra));
     else VISTAS[id].dibujar($("#contenido"));
   }
 
@@ -755,9 +760,10 @@
   // Sin institutoId: el instituto propio (el equipo de Abyss o el instituto que entró)
   async function vistaCuentas(donde, institutoId) {
     cargando(donde);
-    let inst, cuentas;
+    let inst, cuentas, grupos = [];
     try {
       ({ instituto: inst, cuentas } = await pedir(`/cuentas${institutoId ? `?instituto=${institutoId}` : ""}`));
+      if (inst.tipo !== "abyss") ({ grupos } = await pedir(`/grupos?instituto=${inst.id}`));
     } catch (e) {
       return fallo(donde, "Cuentas", e);
     }
@@ -767,78 +773,105 @@
     const opciones = roles.filter(([v]) => puede.includes(v));
     if (!nombreRol[filtroRol]) filtroRol = "";
     const deAbyss = inst.tipo === "abyss";
-    const cuantos = (rol) => cuentas.filter((c) => c.rol === rol).length;
+    const cuantos = (rol) => cuentas.filter((c) => c.rol === rol && !c.egresado).length;
+    const nombreGrupo = (id) => grupos.find((g) => g.id === id)?.nombre || "";
+    const recargar = () => vistaCuentas(donde, institutoId);
 
-    const tarjetas = cuentas.map((c) => {
+    const dibujarTarjeta = (c) => {
       const soyYo = c.id === usuario.id;
       const m = c.membresia || {};
       const [textoEstado, colorEstado] = MEMBRESIA[m.estado] || ["", ""];
-      const estadoCuenta = c.activo ? (c.cambiarContrasena ? "Contraseña temporal" : "Cuenta activa") : "Cuenta desactivada";
+      const estadoCuenta = c.egresado ? `Egresado el ${fecha(c.egresado)}` : c.activo ? (c.cambiarContrasena ? "Contraseña temporal" : "Cuenta activa") : "Cuenta desactivada";
       return tarjeta({
         acento: COLOR_ROL[c.rol],
-        arriba: [nombreRol[c.rol], deAbyss ? estadoCuenta : `<span class="panel-estado" style="--estado:${colorEstado}">${textoEstado}</span>`],
+        arriba: [nombreRol[c.rol], deAbyss ? estadoCuenta : c.egresado ? `<span class="panel-estado" style="--estado:#8a8a8a">Egresado</span>` : `<span class="panel-estado" style="--estado:${colorEstado}">${textoEstado}</span>`],
         inicial: c.nombre,
         titulo: `${esc(c.nombre)}${soyYo ? ` <span class="panel-tu">Tú</span>` : ""}`,
         subtitulo: esc(c.cuenta),
         texto: deAbyss ? `${estadoCuenta}. Último acceso: ${fecha(c.ultimoAcceso)}.`
-          : `${textoMembresia(m)} ${estadoCuenta}. Último acceso: ${fecha(c.ultimoAcceso)}.`,
+          : `${c.egresado ? "" : `${textoMembresia(m)} `}${estadoCuenta}. Último acceso: ${fecha(c.ultimoAcceso)}.`,
         clase: c.activo ? "" : "panel-tarjeta--apagada",
         datos: `data-id="${c.id}" data-rol-tarjeta="${c.rol}" data-busqueda="${esc(`${c.nombre} ${c.cuenta}`.toLowerCase())}"`,
         acciones: soyYo
           ? `<a href="#mi-cuenta">Mi cuenta ↗</a>`
-          : puede.includes(c.rol)
-            ? `<span class="panel-botones">
-                <button type="button" data-rol>Rol</button>
-                <button type="button" data-restablecer>Contraseña</button>
-              </span>
-              <button type="button" data-activo>${c.activo ? "Desactivar" : "Activar"}</button>`
-            : `<span>${c.rol === "instituto" ? "La cambia Abyss" : "La cambia el instituto"}</span>`,
+          : !puede.includes(c.rol)
+            ? `<span>${c.rol === "instituto" ? "La cambia Abyss" : "La cambia el instituto"}</span>`
+            : deAbyss
+              ? `<span class="panel-botones">
+                  <button type="button" data-rol>Rol</button>
+                  <button type="button" data-restablecer>Contraseña</button>
+                </span>
+                <button type="button" data-activo>${c.activo ? "Desactivar" : "Activar"}</button>`
+              : `<span class="panel-botones">
+                  ${c.egresado ? "" : `<button type="button" data-restablecer>Contraseña</button>`}
+                </span>
+                <button type="button" data-opciones>Opciones</button>`,
       });
-    }).join("");
+    };
 
     const resumen = deAbyss ? "" : `
       <div class="panel-resumen">
         ${[["maestro", "Maestros"], ["alumno", "Alumnos"], ["administracion", "Administración"]]
           .map(([r, t]) => `<p style="--acento:${COLOR_ROL[r]}"><strong>${numero(cuantos(r))}</strong><span>${t}</span></p>`).join("")}
-        <p style="--acento:#b4e02a"><strong>${numero(cuentas.filter((c) => c.membresia?.estado === "activa").length)}</strong><span>Con licencia</span></p>
+        <p style="--acento:#ff9a00"><strong>${numero(grupos.length)}</strong><span>${grupos.length === 1 ? "Grupo" : "Grupos"}</span></p>
       </div>`;
 
+    const filtroGrupoValido = ["", "sin-grupo", "egresados", ...grupos.map((g) => `g${g.id}`)];
+    if (!filtroGrupoValido.includes(filtroGrupo)) filtroGrupo = "";
     const filtros = `
       <span class="panel-filtros">
         <input type="search" id="buscar-cuenta" placeholder="Buscar…" aria-label="Buscar por nombre o cuenta">
-        ${[["", "Todas"], ...roles].map(([v, t]) => `<button type="button" data-filtro="${v}" class="${v === filtroRol ? "activo" : ""}">${t}</button>`).join("")}
+        ${deAbyss ? "" : `<span class="panel-filtros__lista"><select id="filtro-grupo" aria-label="Grupo">
+          <option value="">Todos los grupos</option>
+          ${grupos.map((g) => `<option value="g${g.id}" ${filtroGrupo === `g${g.id}` ? "selected" : ""}>${esc(g.nombre)}</option>`).join("")}
+          <option value="sin-grupo" ${filtroGrupo === "sin-grupo" ? "selected" : ""}>Alumnos sin grupo</option>
+          <option value="egresados" ${filtroGrupo === "egresados" ? "selected" : ""}>Egresados</option>
+        </select></span>`}
+        ${[["", "Todas"], ...roles.filter(([v]) => deAbyss || v !== "instituto")].map(([v, t]) => `<button type="button" data-filtro="${v}" class="${v === filtroRol ? "activo" : ""}">${t}</button>`).join("")}
       </span>`;
 
     const textoFranja = deAbyss ? "Agrega a alguien al <strong>equipo de Abyss</strong>."
-      : puede.includes("administracion") ? "Crea cuentas de <strong>administración, maestros y alumnos</strong>."
-      : "Crea cuentas de <strong>maestros y alumnos</strong>.";
+      : puede.includes("administracion") ? "Crea cuentas de <strong>administración, maestros y alumnos</strong>, una por una o en lote, y ordénalas por grupos."
+      : "Crea cuentas de <strong>maestros y alumnos</strong>, una por una o en lote, y ordénalas por grupos.";
+    const botonesFranja = !opciones.length ? "" : deAbyss
+      ? `<button class="boton-abrir" type="button" data-nueva>Nueva cuenta ${ICONO_MAS}</button>`
+      : `<span class="panel-franja__botones">
+          <button class="boton-abrir boton-abrir--borde" type="button" data-nuevo-grupo>Nuevo grupo ${ICONO_MAS}</button>
+          <button class="boton-abrir boton-abrir--borde" type="button" data-lote>Crear en lote ${ICONO_MAS}</button>
+          <button class="boton-abrir" type="button" data-nueva>Nueva cuenta ${ICONO_MAS}</button>
+        </span>`;
+
+    const listas = deAbyss
+      ? `<section class="panel-grupo panel-grupo--cuentas" data-seccion="todas"><div class="herramientas">${cuentas.map(dibujarTarjeta).join("")}</div></section>`
+      : seccionesDeCuentas(cuentas, grupos, dibujarTarjeta, { conGrupoVacio: puede.includes("alumno"), accionesGrupo: puede.includes("alumno") });
 
     donde.innerHTML = `
       ${institutoId ? `<a class="panel-volver" href="#institutos">← Todos los institutos</a>` : ""}
       ${cabecera(deAbyss ? "Equipo" : `@${esc(inst.dominio)}`, esc(deAbyss ? "Equipo de Abyss" : inst.nombre),
         deAbyss
           ? "Las cuentas del equipo de Abyss llevan @abyss.dev. Solo los administradores pueden crearlas."
-          : `Todas las cuentas de este instituto llevan @${esc(inst.dominio)}. Los maestros y alumnos entran con la contraseña que les pongas.`)}
+          : `Todas las cuentas de este instituto llevan @${esc(inst.dominio)}. Los maestros y alumnos entran con la contraseña que les pongas; si la olvidan, pulsa <strong>Contraseña</strong> en su tarjeta y dales una nueva.`)}
       ${resumen}
-      ${opciones.length ? franja(textoFranja, "Nueva cuenta", "data-nueva", ICONO_MAS, "panel-franja--degradado") : ""}
-      ${institutoId && !deAbyss ? `<div class="panel-franja"><p>Sus paquetes de licencias y la licencia de cada cuenta.</p><a class="boton-abrir" href="#licencias/${inst.id}">Ver licencias ${ICONO_FLECHA}</a></div>` : ""}
-      ${grupo("Cuentas", cuentas.length, `<div class="herramientas" id="cuentas-lista">${tarjetas}</div>${vacio("No hay cuentas con ese filtro.").replace("<p ", '<p id="sin-resultados" hidden ')}`, filtros)}`;
+      ${opciones.length ? `<div class="panel-franja panel-franja--degradado"><p>${textoFranja}</p>${botonesFranja}</div>` : ""}
+      ${institutoId && !deAbyss ? `<div class="panel-franja"><p>Sus paquetes de licencias, la licencia de cada cuenta y el registro de lo que se ha hecho.</p>
+        <span class="panel-franja__botones"><a class="boton-abrir boton-abrir--borde" href="#registro/${inst.id}">Ver registro ${ICONO_FLECHA}</a><a class="boton-abrir" href="#licencias/${inst.id}">Ver licencias ${ICONO_FLECHA}</a></span></div>` : ""}
+      ${grupo("Cuentas", cuentas.length, "", filtros)}
+      <div id="cuentas-lista">${listas}</div>
+      ${vacio("No hay cuentas con ese filtro.").replace("<p ", '<p id="sin-resultados" hidden ')}`;
+    window.AbyssDesplegable?.mejorar(donde);
 
-    // Buscar y filtrar por rol (sin volver a pedir al servidor)
-    const filtrar = () => {
-      const q = $("#buscar-cuenta", donde).value.trim().toLowerCase();
-      let visibles = 0;
-      donde.querySelectorAll("[data-rol-tarjeta]").forEach((el) => {
-        const ver = (!filtroRol || el.dataset.rolTarjeta === filtroRol) && (!q || el.dataset.busqueda.includes(q));
-        el.hidden = !ver;
-        visibles += ver;
-      });
-      $("#sin-resultados", donde).hidden = visibles > 0;
-      donde.querySelectorAll("[data-filtro]").forEach((b) => b.classList.toggle("activo", b.dataset.filtro === filtroRol));
-    };
+    // Buscar y filtrar por rol y por grupo (sin volver a pedir al servidor)
+    const filtrar = () => filtrarSecciones(donde, {
+      q: $("#buscar-cuenta", donde).value,
+      grupo: filtroGrupo,
+      ver: (el) => !filtroRol || el.dataset.rolTarjeta === filtroRol,
+      dejarVacios: !filtroRol && !$("#buscar-cuenta", donde).value.trim(),
+    });
     $("#buscar-cuenta", donde).addEventListener("input", filtrar);
+    $("#filtro-grupo", donde)?.addEventListener("change", (e) => { filtroGrupo = e.target.value; filtrar(); });
     donde.querySelectorAll("[data-filtro]").forEach((b) => b.addEventListener("click", () => {
       filtroRol = b.dataset.filtro;
+      donde.querySelectorAll("[data-filtro]").forEach((x) => x.classList.toggle("activo", x.dataset.filtro === filtroRol));
       filtrar();
     }));
     filtrar();
@@ -846,10 +879,16 @@
     // El campo de contraseña cambia según el rol: maestros y alumnos usan la que se escribe
     const campoClave = (rol) => conTemporal(rol)
       ? campo("contrasena", "Contraseña temporal (la cambiará al entrar)", `minlength="10" value="${contrasenaTemporal()}"`)
-      : campo("contrasena", "Contraseña", 'minlength="10" autocomplete="new-password" placeholder="Mínimo 10 caracteres"');
+      : campo("contrasena", "Contraseña", `minlength="10" autocomplete="new-password" value="${contrasenaTemporal().slice(0, 12)}"`);
+    const campoGrupo = (elegido) => `
+      <label class="ventana__campo" data-campo-grupo><span>Grupo</span><select name="grupo">
+        <option value="">Sin grupo</option>
+        ${grupos.map((g) => `<option value="${g.id}" ${g.id === elegido ? "selected" : ""}>${esc(g.nombre)}</option>`).join("")}
+      </select></label>`;
+    const grupoDelFiltro = () => (filtroGrupo.startsWith("g") ? Number(filtroGrupo.slice(1)) : null);
 
     $("[data-nueva]", donde)?.addEventListener("click", () => {
-      const inicial = opciones.some(([v]) => v === filtroRol) ? filtroRol : opciones[0][0];
+      const inicial = opciones.some(([v]) => v === filtroRol) ? filtroRol : grupoDelFiltro() && puede.includes("alumno") ? "alumno" : opciones[0][0];
       formularioEmergente({
         etiqueta: deAbyss ? "Equipo de Abyss" : esc(inst.nombre),
         titulo: "Nueva cuenta",
@@ -861,70 +900,410 @@
             <label class="ventana__campo"><span>Rol</span><select name="rol">${opciones.map(([v, t]) => `<option value="${v}" ${v === inicial ? "selected" : ""}>${t}</option>`).join("")}</select></label>
           </div>
           ${campoCuenta(inst.dominio)}
+          ${grupos.length ? campoGrupo(grupoDelFiltro()) : ""}
           <div data-clave>${campoClave(inicial)}</div>`,
         boton: "Crear cuenta",
         alAbrir(form) {
+          const ponerGrupo = () => { const g = $("[data-campo-grupo]", form); if (g) g.hidden = form.rol.value !== "alumno"; };
+          ponerGrupo();
           form.rol.addEventListener("change", () => {
             $("[data-clave]", form).innerHTML = campoClave(form.rol.value);
+            ponerGrupo();
           });
+          // El usuario se propone solo con el nombre (se puede cambiar)
+          let tocado = false;
+          form.usuario.addEventListener("input", () => { tocado = true; });
+          form.nombre.addEventListener("input", () => { if (!tocado) form.usuario.value = usuarioDesdeNombre(form.nombre.value); });
         },
         async alEnviar(datos) {
-          const { cuenta } = await pedir("/cuentas", { cuerpo: { ...datos, instituto: inst.id } });
+          const cuerpo = { ...datos, instituto: inst.id, grupo: datos.rol === "alumno" && datos.grupo ? Number(datos.grupo) : undefined };
+          const { cuenta } = await pedir("/cuentas", { cuerpo });
           await mostrarClave(`Cuenta de ${esc(datos.nombre)}`, cuenta.cuenta, datos.contrasena, conTemporal(datos.rol));
-          vistaCuentas(donde, institutoId);
+          recargar();
         },
       });
     });
 
+    $("[data-nuevo-grupo]", donde)?.addEventListener("click", () => formularioGrupo(inst, null, recargar));
+    $("[data-lote]", donde)?.addEventListener("click", () => crearEnLote(inst, grupos, opciones, grupoDelFiltro(), recargar));
+
     donde.querySelector("#cuentas-lista").addEventListener("click", async (e) => {
-      const el = e.target.closest("[data-id]");
       const boton = e.target.closest("button");
-      if (!el || !boton) return;
+      if (!boton) return;
+      // Botones del título de un grupo
+      const seccion = boton.closest("[data-grupo-id]");
+      if (seccion && boton.closest(".panel-grupo__titulo")) {
+        const g = grupos.find((x) => x.id === Number(seccion.dataset.grupoId));
+        try {
+          await accionGrupo(boton.dataset.accionGrupo, g, inst, recargar);
+        } catch (err) {
+          avisoBreve(err.message, true);
+        }
+        return;
+      }
+      const el = e.target.closest("[data-id]");
+      if (!el) return;
       const c = cuentas.find((x) => x.id === Number(el.dataset.id));
       try {
-        if ("rol" in boton.dataset) {
-          formularioEmergente({
-            etiqueta: esc(c.cuenta),
-            titulo: `Rol de ${esc(c.nombre)}`,
-            campos: `<label class="ventana__campo"><span>Rol</span><select name="rol">${opciones.map(([v, t]) => `<option value="${v}" ${v === c.rol ? "selected" : ""}>${t}</option>`).join("")}</select></label>`,
-            boton: "Guardar",
-            async alEnviar(datos) {
-              await pedir(`/cuentas/${c.id}`, { metodo: "PATCH", cuerpo: { rol: datos.rol } });
-              avisoBreve(`Ahora es ${nombreRol[datos.rol]}.`);
-              vistaCuentas(donde, institutoId);
-            },
-          });
-        } else if ("activo" in boton.dataset) {
-          if (c.activo && !(await confirmar(esc(c.cuenta), `¿Desactivar a ${esc(c.nombre)}?`, "No podrá entrar hasta que la vuelvas a activar. Se cierran sus sesiones abiertas.", "Desactivar"))) return;
-          await pedir(`/cuentas/${c.id}`, { metodo: "PATCH", cuerpo: { activo: !c.activo } });
-          vistaCuentas(donde, institutoId);
-        } else if ("restablecer" in boton.dataset && !conTemporal(c.rol)) {
-          // Maestros y alumnos: se escribe la contraseña nueva
-          formularioEmergente({
-            etiqueta: esc(c.cuenta),
-            titulo: `Contraseña de ${esc(c.nombre)}`,
-            texto: "Su contraseña de antes dejará de funcionar y se cerrarán sus sesiones abiertas.",
-            campos: `
-              ${campo("contrasena", "Contraseña nueva", 'minlength="10" autocomplete="new-password" placeholder="Mínimo 10 caracteres"')}
-              ${campo("repetir", "Repítela", 'minlength="10" autocomplete="new-password"')}`,
-            boton: "Guardar contraseña",
-            async alEnviar(datos) {
-              if (datos.contrasena !== datos.repetir) throw new Error("Las contraseñas no son iguales.");
-              await pedir(`/cuentas/${c.id}`, { metodo: "PATCH", cuerpo: { contrasena: datos.contrasena } });
-              avisoBreve("Contraseña cambiada.");
-            },
-          });
-        } else if ("restablecer" in boton.dataset) {
-          if (!(await confirmar(esc(c.cuenta), `¿Nueva contraseña para ${esc(c.nombre)}?`, "Su contraseña actual dejará de funcionar y tendrá que entrar con una temporal.", "Cambiar"))) return;
-          const clave = contrasenaTemporal();
-          await pedir(`/cuentas/${c.id}`, { metodo: "PATCH", cuerpo: { contrasena: clave } });
-          await mostrarClave(`Nueva contraseña de ${esc(c.nombre)}`, c.cuenta, clave, true);
-          vistaCuentas(donde, institutoId);
-        }
+        if ("opciones" in boton.dataset) {
+          const accion = await elegir(esc(c.cuenta), esc(c.nombre), [
+            c.rol === "alumno" && !c.egresado && grupos.length && ["grupo", `Cambiar de grupo${c.grupoId ? ` (ahora: ${esc(nombreGrupo(c.grupoId))})` : ""}`],
+            !c.egresado && ["rol", "Cambiar el rol"],
+            c.rol === "alumno" && (c.egresado ? ["reactivar", "Reactivar (ya no es egresado)"] : ["egresar", "Marcar como egresado"]),
+            !c.egresado && ["activo", c.activo ? "Desactivar la cuenta" : "Activar la cuenta"],
+            ["constancia", "Descargar constancia (PDF)"],
+            ["borrar", "Borrar la cuenta", true],
+          ]);
+          if (accion) await accionCuenta(accion, c);
+        } else if ("rol" in boton.dataset) await accionCuenta("rol", c);
+        else if ("activo" in boton.dataset) await accionCuenta("activo", c);
+        else if ("restablecer" in boton.dataset) await accionCuenta("contrasena", c);
       } catch (err) {
         avisoBreve(err.message, true);
       }
     });
+
+    async function accionCuenta(accion, c) {
+      const cambiar = (cuerpo) => pedir(`/cuentas/${c.id}`, { metodo: "PATCH", cuerpo });
+      if (accion === "rol") {
+        formularioEmergente({
+          etiqueta: esc(c.cuenta),
+          titulo: `Rol de ${esc(c.nombre)}`,
+          campos: `<label class="ventana__campo"><span>Rol</span><select name="rol">${opciones.map(([v, t]) => `<option value="${v}" ${v === c.rol ? "selected" : ""}>${t}</option>`).join("")}</select></label>`,
+          boton: "Guardar",
+          async alEnviar(datos) {
+            await cambiar({ rol: datos.rol });
+            avisoBreve(`Ahora es ${nombreRol[datos.rol]}.`);
+            recargar();
+          },
+        });
+      } else if (accion === "grupo") {
+        formularioEmergente({
+          etiqueta: esc(c.cuenta),
+          titulo: `Grupo de ${esc(c.nombre)}`,
+          campos: campoGrupo(c.grupoId),
+          boton: "Guardar",
+          async alEnviar(datos) {
+            await cambiar({ grupo: datos.grupo ? Number(datos.grupo) : null });
+            avisoBreve(datos.grupo ? `Ahora está en ${nombreGrupo(Number(datos.grupo))}.` : "Quedó sin grupo.");
+            recargar();
+          },
+        });
+      } else if (accion === "egresar") {
+        if (!(await confirmar(esc(c.cuenta), `¿Marcar a ${esc(c.nombre)} como egresado?`,
+          "Ya no podrá entrar, pero su cuenta, su licencia y sus comprobantes se conservan. Puedes reactivarla cuando quieras.", "Marcar como egresado"))) return;
+        await cambiar({ egresado: true });
+        avisoBreve(`${c.nombre} quedó como egresado.`);
+        recargar();
+      } else if (accion === "reactivar") {
+        await cambiar({ egresado: false });
+        avisoBreve(`${c.nombre} puede volver a entrar.`);
+        recargar();
+      } else if (accion === "activo") {
+        if (c.activo && !(await confirmar(esc(c.cuenta), `¿Desactivar a ${esc(c.nombre)}?`, "No podrá entrar hasta que la vuelvas a activar. Se cierran sus sesiones abiertas.", "Desactivar"))) return;
+        await cambiar({ activo: !c.activo });
+        recargar();
+      } else if (accion === "constancia") {
+        await descargarConstancia(c, inst, nombreGrupo(c.grupoId));
+      } else if (accion === "borrar") {
+        const m = c.membresia || {};
+        const aviso = m.estado === "activa" ? ` <strong>Tiene una licencia activa hasta el ${fecha(m.vence)}: se pierde.</strong>` : "";
+        if (!(await confirmar(esc(c.cuenta), `¿Borrar la cuenta de ${esc(c.nombre)}?`,
+          `Primero se descarga su constancia (PDF) con sus datos y su historial de licencias. Después la cuenta deja de existir; sus comprobantes de pago se quedan en el Historial del instituto. No se puede deshacer.${aviso}`,
+          "Descargar constancia y borrar"))) return;
+        await descargarConstancia(c, inst, nombreGrupo(c.grupoId), "Cuenta borrada");
+        await pedir(`/cuentas/${c.id}`, { metodo: "DELETE" });
+        avisoBreve(`Se borró la cuenta de ${c.nombre}.`);
+        recargar();
+      } else if (accion === "contrasena" && !conTemporal(c.rol)) {
+        // Maestros y alumnos: contraseña nueva ya escrita (se puede cambiar) para cuando la olvidan
+        formularioEmergente({
+          etiqueta: esc(c.cuenta),
+          titulo: `Contraseña nueva para ${esc(c.nombre)}`,
+          texto: "Para cuando la olvida. Su contraseña de antes deja de funcionar y se cierran sus sesiones abiertas.",
+          campos: `
+            <label class="ventana__campo"><span>Contraseña nueva</span>
+              <span class="ventana__sufijo"><input name="contrasena" required minlength="10" autocomplete="new-password" value="${contrasenaTemporal().slice(0, 12)}" spellcheck="false">
+              <button class="ventana__mini" type="button" data-otra>Otra</button></span>
+            </label>`,
+          boton: "Guardar contraseña",
+          alAbrir(form) {
+            $("[data-otra]", form).addEventListener("click", () => { form.contrasena.value = contrasenaTemporal().slice(0, 12); });
+          },
+          async alEnviar(datos) {
+            await cambiar({ contrasena: datos.contrasena });
+            await mostrarClave(`Contraseña nueva de ${esc(c.nombre)}`, c.cuenta, datos.contrasena, false);
+          },
+        });
+      } else if (accion === "contrasena") {
+        if (!(await confirmar(esc(c.cuenta), `¿Nueva contraseña para ${esc(c.nombre)}?`, "Su contraseña actual dejará de funcionar y tendrá que entrar con una temporal.", "Cambiar"))) return;
+        const clave = contrasenaTemporal();
+        await cambiar({ contrasena: clave });
+        await mostrarClave(`Nueva contraseña de ${esc(c.nombre)}`, c.cuenta, clave, true);
+        recargar();
+      }
+    }
+  }
+
+  let filtroGrupo = "";
+
+  // Usuario propuesto a partir del nombre: "Ana María López García" → ana.lopez (igual que el servidor)
+  function usuarioDesdeNombre(nombre) {
+    const p = nombre.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+      .replace(/ñ/g, "n").replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean);
+    if (!p.length) return "";
+    const apellido = p.length >= 4 ? p[2] : p[1];
+    return (apellido ? `${p[0]}.${apellido}` : p[0]).slice(0, 40);
+  }
+
+  // Las cuentas en secciones: administración, maestros, un grupo por grado y sección,
+  // alumnos sin grupo y egresados. dibujar(c) hace la tarjeta de cada cuenta.
+  function seccionesDeCuentas(cuentas, grupos, dibujar, { conGrupoVacio = false, accionesGrupo = false } = {}) {
+    const alumnos = cuentas.filter((c) => c.rol === "alumno" && !c.egresado);
+    const secciones = [
+      { clave: "administracion", titulo: "Administración", lista: cuentas.filter((c) => c.rol === "instituto" || c.rol === "administracion") },
+      { clave: "maestro", titulo: "Maestros", lista: cuentas.filter((c) => c.rol === "maestro") },
+      ...grupos.map((g, i) => ({ clave: `g${g.id}`, titulo: esc(g.nombre), lista: alumnos.filter((c) => c.grupoId === g.id), g, color: COLORES[i % COLORES.length] })),
+      { clave: "sin-grupo", titulo: grupos.length ? "Alumnos sin grupo" : "Alumnos", lista: alumnos.filter((c) => !c.grupoId || !grupos.some((g) => g.id === c.grupoId)) },
+      { clave: "egresados", titulo: "Egresados", lista: cuentas.filter((c) => c.rol === "alumno" && c.egresado) },
+    ];
+    return secciones.filter((s) => s.lista.length || (s.g && conGrupoVacio)).map((s) => `
+      <section class="panel-grupo panel-grupo--cuentas" data-seccion="${s.clave}" ${s.g ? `data-grupo-id="${s.g.id}" style="--acento:${s.color}"` : ""}>
+        <h2 class="panel-grupo__titulo">
+          ${s.g ? `<span class="panel-grupo__punto" aria-hidden="true"></span>` : ""}<span>${s.titulo}</span><span class="panel-grupo__numero">${numero(s.lista.length)}</span>
+          ${s.g && accionesGrupo ? `<span class="panel-grupo__acciones">
+            <button type="button" data-accion-grupo="editar">Editar</button>
+            ${s.lista.length ? `<button type="button" data-accion-grupo="egresar">Egresar grupo</button>` : ""}
+            <button type="button" data-accion-grupo="borrar">Borrar</button>
+          </span>` : ""}
+        </h2>
+        ${s.lista.length ? `<div class="herramientas">${s.lista.map(dibujar).join("")}</div>` : vacio("Todavía no hay alumnos en este grupo. Créalos con Nueva cuenta o Crear en lote, o cámbialos de grupo desde Opciones.")}
+      </section>`).join("");
+  }
+
+  // Muestra solo lo que coincide con la búsqueda, el grupo elegido y ver(tarjeta); esconde las
+  // secciones que se quedan sin tarjetas (salvo los grupos vacíos cuando no hay filtro)
+  function filtrarSecciones(donde, { q = "", grupo: g = "", ver = () => true, dejarVacios = false }) {
+    q = q.trim().toLowerCase();
+    let visibles = 0;
+    donde.querySelectorAll("#cuentas-lista [data-seccion], #membresias-lista [data-seccion]").forEach((s) => {
+      let aqui = 0;
+      s.querySelectorAll("[data-id]").forEach((el) => {
+        const si = (!g || s.dataset.seccion === g) && (!q || el.dataset.busqueda.includes(q)) && ver(el);
+        el.hidden = !si;
+        aqui += si;
+      });
+      const vacioDeGrupo = !s.querySelector("[data-id]") && (!g || s.dataset.seccion === g);
+      s.hidden = !(aqui || (dejarVacios && vacioDeGrupo));
+      visibles += aqui;
+    });
+    const sin = $("#sin-resultados", donde);
+    if (sin) sin.hidden = visibles > 0 || [...donde.querySelectorAll("[data-seccion]")].some((s) => !s.hidden);
+  }
+
+  // Menú de opciones en una ventana. opciones: [valor, texto, peligro?] (las falsas no salen)
+  function elegir(etiqueta, titulo, opciones) {
+    abrirVentana(`
+      ${cabezaVentana(etiqueta, titulo, "")}
+      <div class="ventana__menu">
+        ${opciones.filter(Boolean).map(([v, t, peligro]) => `<button type="button" data-valor="${v}" class="${peligro ? "ventana__menu-peligro" : ""}">${t} ${ICONO_FLECHA}</button>`).join("")}
+      </div>`);
+    return new Promise((listo) => {
+      alCerrar = listo;
+      caja.querySelectorAll("[data-valor]").forEach((b) => b.addEventListener("click", () => cerrarVentana(b.dataset.valor)));
+    });
+  }
+
+  // Crear o editar un grupo: grado, carrera, sección y ciclo
+  function formularioGrupo(inst, g, alTerminar) {
+    const anio = new Date().getFullYear();
+    formularioEmergente({
+      etiqueta: esc(inst.nombre),
+      titulo: g ? `Editar ${esc(g.nombre)}` : "Nuevo grupo",
+      texto: "Por ejemplo: 4to · Diseño gráfico · A · 2027. La carrera y la sección son opcionales.",
+      ancho: true,
+      campos: `
+        <div class="ventana__fila">
+          ${campo("grado", "Grado", `maxlength="30" placeholder="4to" value="${esc(g?.grado || "")}"`)}
+          <label class="ventana__campo"><span>Carrera (opcional)</span><input name="carrera" maxlength="60" placeholder="Diseño gráfico" value="${esc(g?.carrera || "")}"></label>
+        </div>
+        <div class="ventana__fila">
+          <label class="ventana__campo"><span>Sección (opcional)</span><input name="seccion" maxlength="10" placeholder="A" value="${esc(g?.seccion || "")}"></label>
+          ${campo("ciclo", "Ciclo (año)", `inputmode="numeric" min="2000" max="2100" value="${g?.ciclo || anio}"`, "number")}
+        </div>
+        <p class="ventana__nota" data-vista-grupo></p>`,
+      boton: g ? "Guardar" : "Crear grupo",
+      alAbrir(form) {
+        const vista = () => {
+          const n = [form.grado.value.trim(), form.carrera.value.trim(), form.seccion.value.trim() ? `“${form.seccion.value.trim().replace(/["“”]/g, "")}”` : "", form.ciclo.value].filter(Boolean).join(" ");
+          $("[data-vista-grupo]", form).innerHTML = n ? `Se verá así: <strong>${esc(n)}</strong>` : "";
+        };
+        form.addEventListener("input", vista);
+        vista();
+      },
+      async alEnviar(d) {
+        const cuerpo = { grado: d.grado, carrera: d.carrera, seccion: d.seccion, ciclo: Number(d.ciclo), instituto: inst.id };
+        const { grupo: nuevo } = g
+          ? await pedir(`/grupos/${g.id}`, { metodo: "PATCH", cuerpo })
+          : await pedir("/grupos", { cuerpo });
+        avisoBreve(g ? "Grupo guardado." : `Grupo ${nuevo.nombre} creado.`);
+        alTerminar();
+      },
+    });
+  }
+
+  async function accionGrupo(accion, g, inst, alTerminar) {
+    if (accion === "editar") return formularioGrupo(inst, g, alTerminar);
+    if (accion === "egresar") {
+      if (!(await confirmar(esc(g.nombre), `¿Egresar a todo ${esc(g.nombre)}?`,
+        `Los ${plural(g.alumnos, "alumno", "alumnos")} del grupo quedan como egresados: ya no podrán entrar, pero se conservan sus cuentas, licencias y comprobantes. Puedes reactivar a cualquiera desde Opciones.`, "Egresar grupo"))) return;
+      const { egresados } = await pedir(`/grupos/${g.id}`, { cuerpo: { accion: "egresar" } });
+      avisoBreve(`${plural(egresados, "alumno egresado", "alumnos egresados")}.`);
+      return alTerminar();
+    }
+    if (accion === "borrar") {
+      if (!(await confirmar(esc(g.nombre), `¿Borrar el grupo ${esc(g.nombre)}?`,
+        g.alumnos ? `Sus ${plural(g.alumnos, "alumno queda", "alumnos quedan")} sin grupo. Las cuentas no se borran.` : "El grupo está vacío.", "Borrar grupo"))) return;
+      await pedir(`/grupos/${g.id}`, { metodo: "DELETE" });
+      avisoBreve("Grupo borrado.");
+      alTerminar();
+    }
+  }
+
+  // Constancia de una cuenta con su historial de licencias (PDF)
+  async function descargarConstancia(c, inst, grupoNombre, motivo) {
+    const { comprobantes } = await pedir(`/licencias?instituto=${inst.id}&comprobantes=1`);
+    await AbyssPDF.constancia({
+      cuenta: c, instituto: inst, grupo: grupoNombre,
+      comprobantes: comprobantes.filter((k) => k.usuario === c.id).reverse(),
+      emitidaPor: `${usuario.nombre} (${usuario.cuenta})`, motivo,
+    });
+  }
+
+  // Lee la lista que pegan (desde Excel, la plantilla o a mano): una persona por renglón,
+  // "Nombre" o "Nombre, usuario". Se salta la línea "sep=," de la plantilla y los títulos.
+  function leerLista(texto) {
+    return texto.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !/^"?sep=/i.test(l))
+      .map((l) => l.split(/\t|;|,/).map((x) => x.trim().replace(/^"|"$/g, "")))
+      .filter((p, i) => !(i === 0 && /^nombres?\b/i.test(p[0])))
+      .map(([nombre, usuario]) => ({ nombre, usuario: (usuario || "").toLowerCase() || undefined }))
+      .filter((p) => p.nombre);
+  }
+
+  // La plantilla para Excel: dos columnas y nada más. "sep=," hace que Excel la abra en
+  // columnas aunque la computadora use punto y coma; los títulos no llevan tildes a propósito
+  // (así Excel no los cambia al guardar).
+  function descargarPlantilla() {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["sep=,\r\nNombre completo,Usuario (opcional)\r\n"], { type: "text/csv" }));
+    a.download = "Plantilla cuentas en lote.csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  // Un archivo de Excel guardado como CSV puede venir en UTF-8 o en el formato viejo de
+  // Windows: si no es UTF-8, se lee como Windows-1252 para no perder las tildes ni la ñ
+  async function leerArchivo(f) {
+    const datos = await f.arrayBuffer();
+    try {
+      return new TextDecoder("utf-8", { fatal: true }).decode(datos).replace(/^\uFEFF/, "");
+    } catch {
+      return new TextDecoder("windows-1252").decode(datos);
+    }
+  }
+
+  // Crear muchas cuentas de una vez, de 10 en 10 (el servidor cifra cada contraseña)
+  function crearEnLote(inst, grupos, opciones, grupoInicial, alTerminar) {
+    const roles = opciones.filter(([v]) => v === "alumno" || v === "maestro");
+    formularioEmergente({
+      etiqueta: esc(inst.nombre),
+      titulo: "Crear cuentas en lote",
+      texto: "Llena la plantilla en Excel y súbela, o pega la lista aquí. Va <strong>una persona por renglón</strong>; el usuario es opcional: si lo dejas vacío se arma con el nombre. Cada cuenta recibe una contraseña al azar.",
+      ancho: true,
+      campos: `
+        <div class="ventana__fila">
+          <label class="ventana__campo"><span>Rol</span><select name="rol">${roles.map(([v, t]) => `<option value="${v}" ${v === "alumno" ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+          ${grupos.length ? `<label class="ventana__campo" data-campo-grupo><span>Grupo</span><select name="grupo"><option value="">Sin grupo</option>${grupos.map((g) => `<option value="${g.id}" ${g.id === grupoInicial ? "selected" : ""}>${esc(g.nombre)}</option>`).join("")}</select></label>` : ""}
+        </div>
+        <div class="ventana__ejemplo">
+          <div class="ventana__ejemplo-cabeza">
+            <span>Así tiene que quedar</span>
+            <button class="ventana__mini" type="button" data-plantilla>Descargar plantilla</button>
+          </div>
+          <table>
+            <thead><tr><th></th><th>A</th><th>B</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td><strong>Nombre completo</strong></td><td><strong>Usuario (opcional)</strong></td></tr>
+              <tr><td>2</td><td>Ana María López García</td><td><em>vacío → ana.lopez</em></td></tr>
+              <tr><td>3</td><td>Luis Pérez</td><td>luis.perez</td></tr>
+              <tr><td>4</td><td>Sofía Ramírez Castillo</td><td><em>vacío → sofia.ramirez</em></td></tr>
+            </tbody>
+          </table>
+          <p>En Excel: <strong>Archivo → Guardar como → CSV</strong> y súbelo aquí abajo. También puedes copiar las celdas y pegarlas en la lista.</p>
+        </div>
+        <label class="ventana__campo"><span>Archivo CSV (la plantilla llena)</span><input name="archivo" type="file" accept=".csv,.txt,text/csv,text/plain"></label>
+        <label class="ventana__campo"><span>Lista</span><textarea name="lista" rows="6" required placeholder="Ana María López García\nLuis Pérez, luis.perez\nSofía Ramírez Castillo"></textarea></label>
+        <p class="ventana__nota" data-cuenta-lista>Escribe o pega la lista.</p>`,
+      boton: "Crear cuentas",
+      alAbrir(form) {
+        const ponerGrupo = () => { const g = $("[data-campo-grupo]", form); if (g) g.hidden = form.rol.value !== "alumno"; };
+        form.rol.addEventListener("change", ponerGrupo);
+        ponerGrupo();
+        form.lista.required = true;
+        const contar = () => {
+          const n = leerLista(form.lista.value).length;
+          $("[data-cuenta-lista]", form).textContent = n ? `${plural(n, "persona", "personas")} en la lista.` : "Escribe o pega la lista.";
+        };
+        form.lista.addEventListener("input", contar);
+        form.archivo.addEventListener("change", async () => {
+          const f = form.archivo.files[0];
+          if (f) { form.lista.value = await leerArchivo(f); contar(); }
+        });
+        $("[data-plantilla]", form).addEventListener("click", descargarPlantilla);
+      },
+      async alEnviar(d) {
+        const personas = leerLista(d.lista);
+        if (!personas.length) throw new Error("La lista está vacía.");
+        if (personas.length > 500) throw new Error("Son demasiadas a la vez: crea como máximo 500 por lote.");
+        const boton = caja.querySelector("button[type=submit]");
+        const creadas = [], errores = [];
+        for (let i = 0; i < personas.length; i += 10) {
+          boton.textContent = `Creando ${Math.min(i + 10, personas.length)} de ${personas.length}…`;
+          const r = await pedir("/cuentas/lote", { cuerpo: {
+            instituto: inst.id, rol: d.rol, grupo: d.rol === "alumno" && d.grupo ? Number(d.grupo) : undefined,
+            personas: personas.slice(i, i + 10),
+          } });
+          creadas.push(...r.creadas);
+          errores.push(...r.errores);
+        }
+        const grupoNombre = d.rol === "alumno" && d.grupo ? grupos.find((g) => g.id === Number(d.grupo))?.nombre : "";
+        const fallos = errores.length ? `<ul class="ventana__lista">${errores.map((x) => `<li><strong>${esc(x.nombre || "Sin nombre")}</strong>: ${esc(x.error)}</li>`).join("")}</ul>` : "";
+        const espera = confirmar("Guarda esta hoja ahora", `${plural(creadas.length, "cuenta creada", "cuentas creadas")}`,
+          `${creadas.length ? "Descarga la hoja con las cuentas y contraseñas para repartirlas: después las contraseñas ya no se pueden ver." : ""}${errores.length ? ` ${plural(errores.length, "renglón no se pudo crear", "renglones no se pudieron crear")}:` : ""}`,
+          "Listo", true, `${fallos}
+          ${creadas.length ? `<div class="ventana__botones"><button type="button" data-hoja-pdf>Hoja para recortar (PDF)</button><button type="button" data-hoja-csv>Lista (CSV)</button></div>` : ""}`);
+        $("[data-hoja-pdf]", caja)?.addEventListener("click", () => descargarPdf(AbyssPDF.credenciales, { instituto: inst, grupo: grupoNombre, rol: d.rol, lista: creadas }));
+        $("[data-hoja-csv]", caja)?.addEventListener("click", () => guardarCsv(`Cuentas nuevas ${inst.nombre}`, ["nombre", "cuenta", "contrasena"], creadas.map((x) => [x.nombre, x.cuenta, x.contrasena])));
+        await espera;
+        alTerminar();
+      },
+    });
+  }
+
+  // Una hoja de cálculo cualquiera (CSV que abre Excel)
+  function guardarCsv(nombre, titulos, filas) {
+    const csv = [titulos.join(","), ...filas.map((f) => f.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","))].join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+    a.download = `${nombre}.csv`.replace(/[\\/:*?"<>|]/g, "");
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  // Los códigos en una hoja de cálculo (CSV que abre Excel)
+  function descargarCsv(nombre, codigos, l) {
+    const estado = (k) => (k.activado ? "Activado" : k.cuenta ? "Sin activar" : "Disponible");
+    guardarCsv(nombre, ["codigo", "licencia", "meses", "estado", "cuenta", "nombre", "activado", "vence"],
+      codigos.map((k) => [k.codigo, l.tipo, l.meses, estado(k), k.cuenta || "", k.nombre || "", k.activado || "", k.vence || ""]));
   }
 
 
@@ -966,20 +1345,28 @@
   }
 
   // Una cuenta en Licencias: su membresía y el botón para activar (o renovar) un código
+  // Días que le quedan a una licencia activa (null si no tiene)
+  const diasQuedan = (m = {}) => (m.estado === "activa" ? Math.ceil((new Date(m.vence) - Date.now()) / 86400000) : null);
+  const DIAS_AVISO = 30; // se avisa cuando faltan estos días o menos
+  const porVencer = (m) => { const d = diasQuedan(m); return d !== null && d <= DIAS_AVISO; };
+
   function tarjetaMembresia(c, nombreRol, conComprobante) {
     const m = c.membresia || {};
-    const [textoEstado, colorEstado] = MEMBRESIA[m.estado] || ["", ""];
+    let [textoEstado, colorEstado] = MEMBRESIA[m.estado] || ["", ""];
+    const pronto = porVencer(m);
+    if (pronto) [textoEstado, colorEstado] = [`Vence en ${plural(diasQuedan(m), "día", "días")}`, "#ff9a00"];
+    if (c.egresado) [textoEstado, colorEstado] = ["Egresado", "#8a8a8a"];
     return tarjeta({
       acento: COLOR_ROL[c.rol],
       arriba: [nombreRol[c.rol], `<span class="panel-estado" style="--estado:${colorEstado}">${textoEstado}</span>`],
       inicial: c.nombre,
       titulo: esc(c.nombre),
       subtitulo: esc(c.cuenta),
-      texto: c.activo ? textoMembresia(m) : `${textoMembresia(m)} La cuenta está desactivada.`,
+      texto: c.egresado ? `${textoMembresia(m)} Egresó el ${fecha(c.egresado)}.` : c.activo ? textoMembresia(m) : `${textoMembresia(m)} La cuenta está desactivada.`,
       clase: c.activo ? "" : "panel-tarjeta--apagada",
-      datos: `data-id="${c.id}" data-membresia="${m.estado || ""}" data-busqueda="${esc(`${c.nombre} ${c.cuenta}`.toLowerCase())}"`,
+      datos: `data-id="${c.id}" data-membresia="${pronto ? "por-vencer " : ""}${m.estado || ""}" data-busqueda="${esc(`${c.nombre} ${c.cuenta}`.toLowerCase())}"`,
       acciones: `<span class="panel-botones">
-          ${c.activo ? `<button type="button" data-activar-codigo>${m.estado === "activa" ? "Renovar" : "Activar código"}</button>` : "<span>Desactivada</span>"}
+          ${c.activo ? `<button type="button" data-activar-codigo>${m.estado === "activa" ? "Renovar" : "Activar código"}</button>` : `<span>${c.egresado ? "Egresado" : "Desactivada"}</span>`}
           ${conComprobante ? `<button type="button" data-comprobante>Comprobante</button>` : ""}
         </span>`,
     });
@@ -989,11 +1376,12 @@
 
   async function vistaLicencias(donde, institutoId) {
     cargando(donde);
-    let inst, lotes, cuentas, instCuentas, comprobantes = [];
+    let inst, lotes, cuentas, instCuentas, comprobantes = [], grupos = [];
     try {
-      [{ instituto: inst, lotes }, { cuentas, instituto: instCuentas }] = await Promise.all([
+      [{ instituto: inst, lotes }, { cuentas, instituto: instCuentas }, { grupos }] = await Promise.all([
         pedir(`/licencias?instituto=${institutoId || usuario.institutoId}`),
         pedir(`/cuentas?instituto=${institutoId || usuario.institutoId}`),
+        pedir(`/grupos?instituto=${institutoId || usuario.institutoId}`),
       ]);
       ({ comprobantes } = await pedir(`/licencias?instituto=${inst.id}&comprobantes=1`));
     } catch (e) {
@@ -1008,40 +1396,55 @@
     comprobantes.forEach((k) => { if (!ultimo.has(k.usuario)) ultimo.set(k.usuario, k); });
     // Los paquetes que ya se terminaron (pasado el aviso) se ven en Historial
     const activas = lotes.filter((l) => !enHistorial(l));
+    const vencen = personas.filter((c) => !c.egresado && porVencer(c.membresia));
+    const disponibles = activas.reduce((t, l) => t + l.disponibles, 0);
+    if (!["", "sin", "activa", "vencida", "por-vencer"].includes(filtroMembresia)) filtroMembresia = "";
+    if (![ "", "sin-grupo", "egresados", ...grupos.map((g) => `g${g.id}`)].includes(filtroGrupo)) filtroGrupo = "";
     donde.innerHTML = `
       ${institutoId ? `<a class="panel-volver" href="#institutos/${inst.id}">← ${esc(inst.nombre)}</a>` : ""}
       ${cabecera(`@${esc(inst.dominio)}`, "Licencias", `Los paquetes de licencias de ${esc(inst.nombre)} y la licencia de cada cuenta. Para usar una, pulsa <strong>Activar código</strong> en la tarjeta de la persona: la licencia empieza ese día y se descarga su comprobante de pago. Los paquetes terminados y los comprobantes están en <a class="panel-enlace" href="#historial${institutoId ? `/${inst.id}` : ""}">Historial</a>.`)}
       ${grupo("Paquetes de licencias", activas.length, activas.length ? gridLotes(activas, "licencias-lista")
         : vacio(lotes.length ? "No hay paquetes con licencias disponibles. Los que ya se terminaron están en Historial." : "Todavía no hay paquetes de licencias. Abyss los genera cuando se aprueba una cotización."))}
-      ${grupo("Cuentas", personas.length, personas.length
-        ? `<div class="herramientas" id="membresias-lista">${personas.map((c) => tarjetaMembresia(c, nombreRol, ultimo.has(c.id))).join("")}</div>${vacio("No hay cuentas con ese filtro.").replace("<p ", '<p id="sin-resultados" hidden ')}`
-        : vacio("Todavía no hay cuentas de maestros o alumnos. Créalas en Mi instituto."), personas.length ? `
+      ${vencen.length ? `<div class="panel-franja panel-franja--aviso"><p><strong>${plural(vencen.length, "licencia vence", "licencias vencen")}</strong> en los próximos ${DIAS_AVISO} días.${disponibles ? ` Quedan ${plural(disponibles, "licencia disponible", "licencias disponibles")} para renovar.` : " Ya no quedan licencias disponibles: pide una cotización a Abyss para renovar."}</p>
+        <button class="boton-abrir" type="button" data-ver-vencen>Ver cuáles ${ICONO_FLECHA}</button></div>` : ""}
+      ${grupo("Cuentas", personas.length, personas.length ? "" : vacio("Todavía no hay cuentas de maestros o alumnos. Créalas en Mi instituto."), personas.length ? `
         <span class="panel-filtros">
           <input type="search" id="buscar-membresia" placeholder="Buscar…" aria-label="Buscar por nombre o cuenta">
-          ${[["", "Todas"], ["sin", "Sin licencia"], ["activa", "Activa"], ["vencida", "Vencida"]]
+          ${grupos.length ? `<span class="panel-filtros__lista"><select id="filtro-grupo" aria-label="Grupo">
+            <option value="">Todos los grupos</option>
+            ${grupos.map((g) => `<option value="g${g.id}" ${filtroGrupo === `g${g.id}` ? "selected" : ""}>${esc(g.nombre)}</option>`).join("")}
+            <option value="sin-grupo" ${filtroGrupo === "sin-grupo" ? "selected" : ""}>Alumnos sin grupo</option>
+            <option value="egresados" ${filtroGrupo === "egresados" ? "selected" : ""}>Egresados</option>
+          </select></span>` : ""}
+          ${[["", "Todas"], ["sin", "Sin licencia"], ["activa", "Activa"], ["por-vencer", "Por vencer"], ["vencida", "Vencida"]]
             .map(([v, t]) => `<button type="button" data-filtro="${v}" class="${v === filtroMembresia ? "activo" : ""}">${t}</button>`).join("")}
-        </span>` : "")}`;
+        </span>` : "")}
+      ${personas.length ? `<div id="membresias-lista">${seccionesDeCuentas(personas, grupos, (c) => tarjetaMembresia(c, nombreRol, ultimo.has(c.id)))}</div>${vacio("No hay cuentas con ese filtro.").replace("<p ", '<p id="sin-resultados" hidden ')}` : ""}`;
+    window.AbyssDesplegable?.mejorar(donde);
 
-    // Buscar y filtrar las cuentas por su membresía
+    // Buscar y filtrar las cuentas por su licencia y por grupo
     const filtrar = () => {
-      const q = $("#buscar-membresia", donde)?.value.trim().toLowerCase() || "";
-      let visibles = 0;
-      donde.querySelectorAll("#membresias-lista [data-id]").forEach((el) => {
-        const e = el.dataset.membresia;
-        const estadoOk = !filtroMembresia || (filtroMembresia === "sin" ? e === "sin-membresia" || e === "sin-activar" : e === filtroMembresia);
-        const ver = estadoOk && (!q || el.dataset.busqueda.includes(q));
-        el.hidden = !ver;
-        visibles += ver;
+      filtrarSecciones(donde, {
+        q: $("#buscar-membresia", donde)?.value || "",
+        grupo: filtroGrupo,
+        ver: (el) => {
+          const e = el.dataset.membresia.split(" ");
+          return !filtroMembresia || (filtroMembresia === "sin" ? e.includes("sin-membresia") || e.includes("sin-activar") : e.includes(filtroMembresia));
+        },
       });
-      const sin = $("#sin-resultados", donde);
-      if (sin) sin.hidden = visibles > 0;
       donde.querySelectorAll("[data-filtro]").forEach((b) => b.classList.toggle("activo", b.dataset.filtro === filtroMembresia));
     };
     $("#buscar-membresia", donde)?.addEventListener("input", filtrar);
+    $("#filtro-grupo", donde)?.addEventListener("change", (e) => { filtroGrupo = e.target.value; filtrar(); });
     donde.querySelectorAll("[data-filtro]").forEach((b) => b.addEventListener("click", () => {
       filtroMembresia = b.dataset.filtro;
       filtrar();
     }));
+    $("[data-ver-vencen]", donde)?.addEventListener("click", () => {
+      filtroMembresia = "por-vencer";
+      filtrar();
+      $("#membresias-lista", donde).scrollIntoView({ behavior: "smooth", block: "start" });
+    });
     filtrar();
 
     donde.querySelector("#membresias-lista")?.addEventListener("click", (e) => {
@@ -1229,17 +1632,89 @@
   }
 
 
-  // Los códigos en una hoja de cálculo (CSV que abre Excel)
-  function descargarCsv(nombre, codigos, l) {
-    const estado = (k) => (k.activado ? "Activado" : k.cuenta ? "Sin activar" : "Disponible");
-    const csv = ["codigo,licencia,meses,estado,cuenta,nombre,activado,vence",
-      ...codigos.map((k) => [k.codigo, l.tipo, l.meses, estado(k), k.cuenta || "", k.nombre || "", k.activado || "", k.vence || ""]
-        .map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))].join("\r\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
-    a.download = `${nombre}.csv`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+
+
+
+
+  /* 7d. REGISTRO ========================================== */
+  // Quién hizo qué y cuándo. El instituto ve el suyo; el equipo de Abyss, el de todos.
+  const ACCIONES = {
+    "cuenta.crear": ["Creó una cuenta", "#b4e02a"], "cuenta.lote": ["Creó cuentas en lote", "#b4e02a"],
+    "cuenta.nombre": ["Cambió un nombre", "#6f6bff"], "cuenta.rol": ["Cambió un rol", "#6f6bff"],
+    "cuenta.grupo": ["Cambió de grupo", "#6f6bff"], "cuenta.contrasena": ["Puso una contraseña nueva", "#ff9a00"],
+    "cuenta.activar": ["Activó una cuenta", "#b4e02a"], "cuenta.desactivar": ["Desactivó una cuenta", "#ff5a5a"],
+    "cuenta.egresar": ["Marcó un egresado", "#8a8a8a"], "cuenta.reactivar": ["Reactivó un egresado", "#b4e02a"],
+    "cuenta.borrar": ["Borró una cuenta", "#ff5a5a"],
+    "grupo.crear": ["Creó un grupo", "#b4e02a"], "grupo.editar": ["Editó un grupo", "#6f6bff"],
+    "grupo.egresar": ["Egresó un grupo", "#8a8a8a"], "grupo.borrar": ["Borró un grupo", "#ff5a5a"],
+    "licencia.activar": ["Activó una licencia", "#b4e02a"], "codigo.revocar": ["Revocó licencias", "#ff5a5a"],
+    "cotizacion.crear": ["Hizo una cotización", "#d1a6ff"], "cotizacion.aprobar": ["Aprobó una venta", "#b4e02a"],
+    "cotizacion.borrar": ["Borró una cotización", "#ff5a5a"],
+    "instituto.crear": ["Creó el instituto", "#b4e02a"], "instituto.nombre": ["Cambió el nombre del instituto", "#6f6bff"],
+    "instituto.activar": ["Activó el instituto", "#b4e02a"], "instituto.desactivar": ["Desactivó el instituto", "#ff5a5a"],
+  };
+
+  async function vistaRegistro(donde, institutoId) {
+    cargando(donde);
+    const equipo = esEquipo(usuario);
+    let institutos = [];
+    if (equipo) {
+      try { ({ institutos } = await pedir("/institutos")); } catch { /* sin la lista, igual se ve el registro */ }
+    }
+    let elegido = institutoId ? String(institutoId) : "";
+    const nombreInst = institutos.find((i) => String(i.id) === elegido)?.nombre;
+    donde.innerHTML = `
+      ${institutoId ? `<a class="panel-volver" href="#institutos/${institutoId}">← ${esc(nombreInst || "Instituto")}</a>` : ""}
+      ${cabecera(equipo ? "Equipo de Abyss" : esc(usuario.instituto), "Registro",
+        equipo ? "Lo que se hizo en cada instituto y en Abyss: quién, qué y cuándo. Elige un instituto para ver solo el suyo."
+          : "Lo que se hizo en tu instituto: cuentas, grupos y licencias. Quién lo hizo y cuándo.")}
+      ${grupo("Movimientos", null, `<ul class="panel-filas panel-filas--registro" id="registro-lista"></ul>
+        <p class="panel-vacio" id="registro-vacio" hidden>No hay movimientos con ese filtro.</p>
+        <div class="panel-mas" hidden><button class="boton-abrir boton-abrir--borde" type="button" data-mas>Ver más ${ICONO_FLECHA}</button></div>`, `
+        <span class="panel-filtros">
+          <input type="search" id="buscar-registro" placeholder="Buscar…" aria-label="Buscar en el registro">
+          ${equipo ? `<span class="panel-filtros__lista"><select id="filtro-instituto" aria-label="Instituto">
+            <option value="">Todos</option>
+            <option value="abyss" ${elegido === "abyss" ? "selected" : ""}>Abyss</option>
+            ${institutos.map((i) => `<option value="${i.id}" ${String(i.id) === elegido ? "selected" : ""}>${esc(i.nombre)}</option>`).join("")}
+          </select></span>` : ""}
+        </span>`)}`;
+    window.AbyssDesplegable?.mejorar(donde);
+    const lista = $("#registro-lista", donde);
+    let ultimo = null, pidiendo = 0;
+    const hora = (f) => new Date(f).toLocaleString("es", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
+    async function cargar(desdeCero) {
+      const turno = ++pidiendo;
+      if (desdeCero) { ultimo = null; lista.innerHTML = ""; }
+      const q = $("#buscar-registro", donde).value.trim();
+      const params = new URLSearchParams();
+      if (elegido) params.set("instituto", elegido);
+      if (q) params.set("q", q);
+      if (ultimo) params.set("antes", ultimo);
+      try {
+        const { registro, hayMas } = await pedir(`/registro?${params}`);
+        if (turno !== pidiendo) return; // llegó tarde: ya se pidió otra cosa
+        lista.insertAdjacentHTML("beforeend", registro.map((r) => {
+          const [texto, color] = ACCIONES[r.accion] || [r.accion, "#8a8a8a"];
+          return `<li style="--acento:${color}">
+            <span class="panel-fila__fecha">${hora(r.momento)}</span>
+            <span class="panel-fila__principal"><strong><span class="panel-grupo__punto" aria-hidden="true"></span>${texto}</strong><small>${esc(r.detalle)}</small></span>
+            <span class="panel-fila__quien">${esc(r.quien)}${equipo && !elegido ? `<small>${esc(r.instituto)}</small>` : ""}</span>
+          </li>`;
+        }).join(""));
+        ultimo = registro.length ? registro[registro.length - 1].id : ultimo;
+        $(".panel-mas", donde).hidden = !hayMas;
+        $("#registro-vacio", donde).hidden = lista.children.length > 0;
+      } catch (e) {
+        avisoBreve(e.message, true);
+      }
+    }
+    let espera = 0;
+    $("#buscar-registro", donde).addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(() => cargar(true), 300); });
+    $("#filtro-instituto", donde)?.addEventListener("change", (e) => { elegido = e.target.value; cargar(true); });
+    $("[data-mas]", donde).addEventListener("click", () => cargar(false));
+    cargar(true);
   }
 
 
@@ -1250,7 +1725,8 @@
     donde.innerHTML = `
       ${cabecera(esc(usuario.instituto), "Mi cuenta", "Tus datos, tu licencia y tu contraseña.")}
       ${m.pendiente ? franja(`Tu instituto te dio un código de <strong>${plural(m.pendiente.meses, "mes", "meses")}</strong>. ${m.estado === "activa" ? "Se suma a tu licencia actual." : "Empieza a contar desde que lo actives."}`, "Activar licencia", "data-activar-membresia") : ""}
-      ${franja("Usa una contraseña de <strong>10 caracteres o más</strong> que no uses en otro lado.", "Cambiar contraseña", "data-clave")}
+      ${porVencer(m) ? `<div class="panel-franja panel-franja--aviso"><p><strong>Tu licencia vence ${diasQuedan(m) <= 1 ? "mañana" : `en ${plural(diasQuedan(m), "día", "días")}`}</strong> (el ${fecha(m.vence)}). Para seguir usando Abyss Web y Abyss Suite, comunícate con administración de tu instituto.</p></div>` : ""}
+      ${franja("Usa una contraseña de <strong>10 caracteres o más</strong> que no uses en otro lado. Si la olvidas, la administración de tu instituto te puede poner una nueva.", "Cambiar contraseña", "data-clave")}
       ${grupo("Cuenta", null, `<div class="herramientas panel-llenar" style="--columnas:1">${tarjeta({
         acento: COLOR_ROL[usuario.rol],
         arriba: [esc(usuario.nombreRol), `<span class="panel-estado" style="--estado:${colorEstado}">${textoEstado}</span>`],

@@ -16,6 +16,8 @@
    cotizaciones → las cotizaciones de licencias que hace el equipo de Abyss
    codigos    → los códigos de licencia (uno por persona) de una cotización
                 aprobada: el instituto los asigna y cada persona activa el suyo
+   grupos     → grados y secciones de cada instituto, ej. 4to Diseño gráfico “A” 2027
+   registro   → quién hizo qué y cuándo (cuentas, licencias, cotizaciones…)
 
    Si agregas una columna nueva, usa ALTER TABLE aquí abajo para que
    también se agregue en la base que ya existe.
@@ -110,10 +112,32 @@ export const TABLAS = [
   )`,
   `CREATE INDEX IF NOT EXISTS codigos_usuario ON codigos (usuario_id)`,
   `CREATE INDEX IF NOT EXISTS codigos_instituto ON codigos (instituto_id)`,
+  `CREATE TABLE IF NOT EXISTS grupos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    instituto_id INTEGER NOT NULL,
+    grado TEXT NOT NULL,                         -- ej. 4to
+    carrera TEXT NOT NULL DEFAULT '',            -- ej. Diseño gráfico (puede ir vacío)
+    seccion TEXT NOT NULL DEFAULT '',            -- ej. A
+    ciclo INTEGER NOT NULL,                      -- el año, ej. 2027
+    creado TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS grupos_instituto ON grupos (instituto_id)`,
+  `CREATE TABLE IF NOT EXISTS registro (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    momento TEXT NOT NULL,
+    instituto_id INTEGER,                        -- de qué instituto es (NULL = de Abyss)
+    usuario_id INTEGER,                          -- quién lo hizo
+    quien TEXT NOT NULL,                         -- su nombre y cuenta en ese momento
+    accion TEXT NOT NULL,                        -- ej. cuenta.crear, licencia.activar
+    detalle TEXT NOT NULL DEFAULT ''             -- en palabras, ej. "Ana López (ana@colegio.edu)"
+  )`,
+  `CREATE INDEX IF NOT EXISTS registro_instituto ON registro (instituto_id, momento)`,
 ];
 
 // Columnas que se agregaron después: se agregan solas en la base que ya existe
 export const COLUMNAS_NUEVAS = [["fallos","ip","TEXT"],
+  ["usuarios","grupo_id","INTEGER"], ["usuarios","egresado","TEXT"],
+  ["codigos","titular_nombre","TEXT"], ["codigos","titular_cuenta","TEXT"],
   ["codigos", "revocado", "TEXT"],
   ["codigos", "revocado_por", "TEXT"],
 ];

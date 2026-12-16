@@ -30,7 +30,7 @@ export const ROLES = {
 // Maestros y alumnos entran con la contraseña que les pone su instituto (no es temporal).
 // Las demás cuentas reciben una temporal y la cambian la primera vez que entran.
 export const conContrasenaTemporal = (rol) => rol !== "maestro" && rol !== "alumno";
-const NOMBRE_ROL = {
+export const NOMBRE_ROL = {
   admin: "Administrador", desarrollador: "Desarrollador",
   instituto: "Instituto", administracion: "Administración", maestro: "Maestro", alumno: "Alumno",
 };
@@ -250,6 +250,7 @@ export const publico = (u) => u && ({
   institutoId: u.instituto_id, instituto: u.instituto_nombre, dominio: u.dominio, tipo: u.tipo,
   activo: !!u.activo, cambiarContrasena: !!u.cambiar_contrasena,
   creado: u.creado, ultimoAcceso: u.ultimo_acceso,
+  grupoId: u.grupo_id || null, egresado: u.egresado || null,
   membresia: membresia(u),
 });
 
@@ -259,6 +260,20 @@ export async function buscarUsuario(db, donde, valor) {
     SELECT u.*, i.nombre AS instituto_nombre, i.dominio, i.tipo, i.activo AS instituto_activo, ${SQL_MEMBRESIA}
     FROM usuarios u JOIN institutos i ON i.id = u.instituto_id
     WHERE u.${donde === "cuenta" ? "cuenta" : "id"} = ?`).bind(valor).first();
+}
+
+/* ---------- Registro ---------- */
+
+// Anota quién hizo qué. institutoId: el instituto al que le pasó (null = algo de Abyss).
+// Nunca hace fallar la acción: si no se puede anotar, solo queda en el log del servidor.
+export function anotar(db, quien, institutoId, accion, detalle = "") {
+  return db.prepare("INSERT INTO registro (momento, instituto_id, usuario_id, quien, accion, detalle) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(new Date().toISOString(), institutoId ?? null, quien?.id ?? null,
+      quien ? `${quien.nombre} (${quien.cuenta})` : "Sistema", accion, String(detalle).slice(0, 500));
+}
+
+export async function anotarYa(db, ...datos) {
+  try { await anotar(db, ...datos).run(); } catch (e) { console.error("registro", e); }
 }
 
 /* ---------- Peticiones ---------- */
