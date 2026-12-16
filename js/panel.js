@@ -457,7 +457,7 @@
       <div class="panel-resumen">
         ${[["#6f6bff", cotizaciones.length - aprobadas.length, "Cotizadas"],
           ["#b4e02a", aprobadas.length, "Con códigos"],
-          ["#ff9a00", dinero(suma(aprobadas, (c) => c.total)), "Vendido"],
+          ["#ff9a00", dinero(suma(aprobadas, (c) => c.total - c.porPersona * c.codigos.revocados)), "Vendido"], // sin las revocadas
           ["#ff5a5a", numero(suma(aprobadas, (c) => c.codigos.activados)), "Activados"]]
           .map(([color, n, t]) => `<p style="--acento:${color}"><strong>${typeof n === "number" ? numero(n) : n}</strong><span>${t}</span></p>`).join("")}
       </div>
@@ -1241,7 +1241,9 @@
           </table>
           <p>En Excel: <strong>Archivo → Guardar como → CSV</strong> y súbelo aquí abajo. También puedes copiar las celdas y pegarlas en la lista.</p>
         </div>
-        <label class="ventana__campo"><span>Archivo CSV (la plantilla llena)</span><input name="archivo" type="file" accept=".csv,.txt,text/csv,text/plain"></label>
+        <label class="ventana__campo ventana__archivo"><span>Archivo CSV (la plantilla llena)</span>
+          <span class="ventana__archivo-fila"><span class="ventana__archivo-boton">Elegir archivo</span><span data-archivo-nombre>Ningún archivo elegido</span></span>
+          <input name="archivo" type="file" accept=".csv,.txt,text/csv,text/plain"></label>
         <label class="ventana__campo"><span>Lista</span><textarea name="lista" rows="6" required placeholder="Ana María López García\nLuis Pérez, luis.perez\nSofía Ramírez Castillo"></textarea></label>
         <p class="ventana__nota" data-cuenta-lista>Escribe o pega la lista.</p>`,
       boton: "Crear cuentas",
@@ -1257,6 +1259,7 @@
         form.lista.addEventListener("input", contar);
         form.archivo.addEventListener("change", async () => {
           const f = form.archivo.files[0];
+          $("[data-archivo-nombre]", form).textContent = f ? f.name : "Ningún archivo elegido";
           if (f) { form.lista.value = await leerArchivo(f); contar(); }
         });
         $("[data-plantilla]", form).addEventListener("click", descargarPlantilla);
@@ -1496,7 +1499,7 @@
       </article>`;
   }
 
-  const gridLotes = (lista, id) => `<div class="herramientas ${lista.length < 3 ? "panel-llenar" : ""}" style="--columnas:${Math.min(lista.length, 3)}" id="${id}">${lista.map(tarjetaLote).join("")}</div>`;
+  const gridLotes = (lista, id) => `<div class="herramientas ${lista.length < 3 ? "panel-llenar" : ""} ${lista.length > 1 ? "panel-lotes--angostas" : ""}" style="--columnas:${Math.min(lista.length, 3)}" id="${id}">${lista.map(tarjetaLote).join("")}</div>`;
 
   // La lista de códigos de una licencia, con su estado (y Revocar para el equipo de Abyss)
   async function verCodigosLote(l, inst, alTerminar) {

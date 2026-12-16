@@ -22,7 +22,7 @@ export async function onRequestPatch({ request, params, data }) {
   const inst = { id: u.instituto_id, tipo: u.tipo };
   const c = (await leerJson(request)) || {};
   const puede = rolesQuePuede(data.usuario, inst);
-  if (!puede.includes(u.rol) || (c.rol && !puede.includes(c.rol))) {
+  if (!puede.includes(u.rol) || (c.rol !== undefined && !puede.includes(c.rol))) {
     return error("No puedes cambiar esta cuenta.", 403);
   }
   const yo = id === data.usuario.id;
@@ -48,7 +48,8 @@ export async function onRequestPatch({ request, params, data }) {
   if (c.rol !== undefined) {
     cambios.push(db.prepare("UPDATE usuarios SET rol = ? WHERE id = ?").bind(c.rol, id));
     nota("cuenta.rol", `${quien}: ${NOMBRE_ROL[u.rol]} → ${NOMBRE_ROL[c.rol]}`);
-    if (c.rol !== "alumno") cambios.push(db.prepare("UPDATE usuarios SET grupo_id = NULL WHERE id = ?").bind(id));
+    // Grupo y egresado son solo de alumnos
+    if (c.rol !== "alumno") cambios.push(db.prepare("UPDATE usuarios SET grupo_id = NULL, egresado = NULL WHERE id = ?").bind(id));
   }
   if (c.grupo !== undefined) {
     let g = null;

@@ -22,6 +22,9 @@ export async function onRequestPatch({ request, params, data }) {
   const c = (await leerJson(request)) || {};
   const { datos, error: mal } = validarGrupo({ ...g, ...c });
   if (mal) return error(mal);
+  const ya = await data.db.prepare("SELECT id FROM grupos WHERE instituto_id = ? AND grado = ? AND carrera = ? AND seccion = ? AND ciclo = ? AND id != ?")
+    .bind(g.instituto_id, datos.grado, datos.carrera, datos.seccion, datos.ciclo, g.id).first();
+  if (ya) return error(`Ya existe el grupo ${nombreGrupo(datos)}.`, 409);
   await data.db.batch([
     data.db.prepare("UPDATE grupos SET grado = ?, carrera = ?, seccion = ?, ciclo = ? WHERE id = ?")
       .bind(datos.grado, datos.carrera, datos.seccion, datos.ciclo, g.id),

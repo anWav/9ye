@@ -5,17 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Página no encontrada — Abyss</title>
   <style>
-    html, body { margin: 0; height: 100%; background: #000; color: #f2f2f2; font: 16px/1.6 system-ui, sans-serif; }
-    main { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 24px; }
-    h1 { margin: 0; font-size: 48px; font-weight: 400; }
-    a { color: #f2f2f2; }
+    /* Las mismas fuentes de la página (guardadas en css/fuentes) */
+    @font-face { font-family: "Amarante"; src: url("/css/fuentes/Amarante-Regular.ttf") format("truetype"); font-display: swap; }
+    @font-face { font-family: "Space Mono"; src: url("/css/fuentes/SpaceMono-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+    @font-face { font-family: "Inter"; src: url("/css/fuentes/Inter-Regular.ttf") format("truetype"); font-display: swap; }
+    html, body { margin: 0; height: 100%; background: #000; color: #f2f2f2; font: 15px/1.6 Inter, system-ui, sans-serif; }
+    main { min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px; }
+    small { font: 700 11px "Space Mono", monospace; letter-spacing: .22em; text-transform: uppercase; color: #8a8a8a; }
+    h1 { margin: 0; font: 400 clamp(64px, 14vw, 150px)/1 "Amarante", serif; }
+    p { margin: 0; color: #bdbdbd; }
+    a {
+      margin-top: 10px; padding: 12px 20px; background: #f2f2f2; color: #000; text-decoration: none;
+      font: 700 11px "Space Mono", monospace; letter-spacing: .18em; text-transform: uppercase;
+    }
+    a:hover { background: #fff; }
   </style>
 </head>
 <body>
   <main>
-    <h1>404</h1>
-    <p>Esta página no existe.</p>
-    <a href="/">Volver a Abyss</a>
+    <small>Error 404</small>
+    <h1>Abyss</h1>
+    <p>Esta página no existe o se movió de lugar.</p>
+    <a href="/">Volver a Abyss →</a>
   </main>
 </body>
 </html>
