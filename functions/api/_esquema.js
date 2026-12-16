@@ -8,7 +8,8 @@
    usuarios   → las cuentas: nombre@dominio del instituto (no hay registro
                 público; no son correos reales)
    sesiones   → sesiones abiertas (solo la huella de la cookie)
-   fallos     → intentos fallidos de inicio de sesión (para bloquear)
+   fallos     → intentos fallidos (inicio de sesión, contraseña actual, códigos) para
+                bloquear por un rato; de la conexión solo se guarda una huella
    novedades  → las tarjetas de la pestaña Novedades
    eventos    → estadísticas: cuántas veces pasó algo cada día
                 (no guarda quién fue)
@@ -112,7 +113,7 @@ export const TABLAS = [
 ];
 
 // Columnas que se agregaron después: se agregan solas en la base que ya existe
-export const COLUMNAS_NUEVAS = [
+export const COLUMNAS_NUEVAS = [["fallos","ip","TEXT"],
   ["codigos", "revocado", "TEXT"],
   ["codigos", "revocado_por", "TEXT"],
 ];

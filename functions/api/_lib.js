@@ -15,7 +15,8 @@ import { TABLAS, COLUMNAS_NUEVAS, sembrarNovedades } from "./_esquema.js";
 const COOKIE = "abyss_sesion";
 const DIAS_SESION = 30;
 const ITERACIONES = 100000; // lo más alto que permite Cloudflare
-const MAX_FALLOS = 5;       // intentos fallidos por correo…
+const MAX_FALLOS = 5;       // intentos fallidos por cuenta…
+const MAX_FALLOS_IP = 20;   // …o desde una misma conexión (aunque cambie la cuenta)…
 const MINUTOS_BLOQUEO = 15; // …en estos minutos
 
 // Abyss (el equipo de desarrollo) usa este dominio: luis@abyss.dev
@@ -120,18 +121,41 @@ async function huella(valor) {
 
 /* ---------- Intentos fallidos ---------- */
 
-export async function bloqueado(db, cuenta) {
-  const desde = new Date(Date.now() - MINUTOS_BLOQUEO * 60000).toISOString();
-  const n = await db.prepare("SELECT COUNT(*) AS n FROM fallos WHERE cuenta = ? AND momento > ?").bind(cuenta, desde).first("n");
-  return n >= MAX_FALLOS;
+// Huella de la conexión (no se guarda la dirección IP, solo un resumen que no se puede revertir)
+export async function huellaConexion(request) {
+  const ip = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "local";
+  return (await huella(`conexion:${ip}`)).slice(0, 24);
 }
 
-export async function anotarFallo(db, cuenta) {
+// ¿Cuántos minutos le faltan a esta clave (o a esta conexión) para poder intentar otra vez? 0 = puede.
+// clave: la cuenta (inicio de sesión), "cambio:ID" (contraseña actual) o "codigo:ID" (activar código)
+export async function bloqueado(db, clave, conexion = null, max = MAX_FALLOS) {
+  const desde = new Date(Date.now() - MINUTOS_BLOQUEO * 60000).toISOString();
+  const revisar = async (campo, valor, tope) => {
+    const fila = await db.prepare(`SELECT momento FROM fallos WHERE ${campo} = ? AND momento > ? ORDER BY momento DESC LIMIT 1 OFFSET ?`)
+      .bind(valor, desde, tope - 1).first();
+    // Se desbloquea cuando ese intento (el que completó el tope) sale de la ventana
+    return fila ? Math.max(1, Math.ceil((new Date(fila.momento).getTime() + MINUTOS_BLOQUEO * 60000 - Date.now()) / 60000)) : 0;
+  };
+  const porClave = await revisar("cuenta", clave, max);
+  const porConexion = conexion ? await revisar("ip", conexion, MAX_FALLOS_IP) : 0;
+  return Math.max(porClave, porConexion);
+}
+
+export const textoEspera = (minutos) =>
+  `Demasiados intentos. Espera ${minutos === 1 ? "1 minuto" : `${minutos} minutos`} e inténtalo de nuevo.`;
+
+export async function anotarFallo(db, clave, conexion = null) {
   const viejo = new Date(Date.now() - 24 * 3600000).toISOString();
   await db.batch([
-    db.prepare("INSERT INTO fallos (cuenta, momento) VALUES (?, ?)").bind(cuenta, new Date().toISOString()),
+    db.prepare("INSERT INTO fallos (cuenta, momento, ip) VALUES (?, ?, ?)").bind(clave, new Date().toISOString(), conexion),
     db.prepare("DELETE FROM fallos WHERE momento < ?").bind(viejo),
   ]);
+}
+
+// Al acertar se borran los fallos de esa clave (no los de la conexión)
+export async function limpiarFallos(db, clave) {
+  await db.prepare("DELETE FROM fallos WHERE cuenta = ?").bind(clave).run();
 }
 
 /* ---------- Sesiones ---------- */
@@ -176,6 +200,12 @@ export async function usuarioActual(db, request) {
     WHERE s.huella = ? AND s.expira > ?`).bind(await huella(token), new Date().toISOString()).first();
   if (!fila || !fila.activo || !fila.instituto_activo) return null;
   return fila;
+}
+
+// Cierra todas las sesiones de la cuenta menos la de esta petición (al cambiar la contraseña)
+export async function cerrarOtrasSesiones(db, usuarioId, request) {
+  const token = leerCookie(request, COOKIE);
+  await db.prepare("DELETE FROM sesiones WHERE usuario_id = ? AND huella != ?").bind(usuarioId, token ? await huella(token) : "").run();
 }
 
 export async function cerrarSesion(db, request) {

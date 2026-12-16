@@ -73,6 +73,19 @@ No hay registro público. Al crear un instituto se crea también su cuenta princ
   revisa la firma al arrancar (`respaldo/abyss_pase.rs` en 9ye-st9); si se abre el `.exe`
   directo, dice que se abre desde Abyss Suite y se cierra. Sin internet no hay pase.
 
+## Seguridad
+
+- **Límite de intentos** (tabla `fallos`, se borra a las 24 h):
+  - inicio de sesión: 5 fallos por cuenta o 20 desde una misma conexión en 15 minutos;
+  - contraseña actual en *Mi cuenta*: 5 fallos en 15 minutos;
+  - activar código: 10 códigos equivocados por cuenta en 15 minutos.
+  El mensaje dice cuántos minutos faltan. De la conexión solo se guarda una huella (SHA-256), no la IP.
+- **Al cambiar la contraseña** se cierran las sesiones de esa cuenta en otros equipos
+  (si la cambia el instituto o Abyss, se cierran todas).
+- **Encabezados** en `/_headers`: nosniff, sin marcos de otros sitios, HSTS, sin cámara ni micrófono.
+- **Legal**: `terminos.html` y `privacidad.html` (estilos en `css/legal.css`). Si cambias lo que
+  se guarda en la base de datos, actualiza también el Aviso de privacidad.
+
 ## Configuración en Cloudflare (una sola vez)
 
 1. **Storage & Databases → D1 → Create**: base de datos `abyss-db`.

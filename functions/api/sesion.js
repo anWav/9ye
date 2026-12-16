@@ -2,7 +2,8 @@
    GET    → ¿hay sesión? y ¿ya existe la primera cuenta?
    POST   → iniciar sesión { cuenta, contrasena }  (cuenta = nombre@dominio)
    DELETE → cerrar sesión */
-import { json, error, leerJson, limpiarTexto, revisarContrasena, bloqueado, anotarFallo,
+import { json, error, leerJson, limpiarTexto, revisarContrasena, bloqueado, anotarFallo, limpiarFallos,
+         huellaConexion, textoEspera,
          crearSesion, cookieSesion, cerrarSesion, publico, buscarUsuario } from "./_lib.js";
 
 export async function onRequestGet({ data }) {
@@ -18,18 +19,20 @@ export async function onRequestPost({ request, data }) {
   if (!cuenta.includes("@")) return error("Tu cuenta lleva @ y el dominio de tu instituto, por ejemplo ana@ejemplo.edu.");
 
   const db = data.db;
-  if (await bloqueado(db, cuenta)) {
-    return error("Demasiados intentos. Espera 15 minutos e inténtalo de nuevo.", 429);
-  }
+  // Límite de intentos: por cuenta y por conexión (para quien prueba muchas cuentas)
+  const conexion = await huellaConexion(request);
+  const espera = await bloqueado(db, cuenta, conexion);
+  if (espera) return error(textoEspera(espera), 429);
   const u = await buscarUsuario(db, "cuenta", cuenta);
   // El mismo mensaje si no existe la cuenta o si la contraseña está mal
   if (!u || !(await revisarContrasena(contrasena, u))) {
-    await anotarFallo(db, cuenta);
+    await anotarFallo(db, cuenta, conexion);
     return error("La cuenta o la contraseña no son correctas.", 401);
   }
   if (!u.instituto_activo) return error("Las cuentas de este instituto están desactivadas. Habla con Abyss.", 403);
   if (!u.activo) return error("Esta cuenta está desactivada. Habla con quien la creó.", 403);
 
+  await limpiarFallos(db, cuenta);
   const token = await crearSesion(db, u.id);
   return json({ usuario: publico(u) }, 200, { "set-cookie": cookieSesion(token, request) });
 }

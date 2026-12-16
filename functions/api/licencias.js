@@ -9,7 +9,7 @@
         momento (o se suma a la que ya tiene) y devuelve los datos del comprobante.
    Lo usan el equipo de Abyss y las cuentas del instituto que crean cuentas
    (instituto y administración), cada una solo para los roles que maneja. */
-import { json, error, leerJson, sumarMeses } from "./_lib.js";
+import { json, error, leerJson, sumarMeses, bloqueado, anotarFallo, huellaConexion, textoEspera } from "./_lib.js";
 import { exigir, rolesQuePuede } from "./_permisos.js";
 import { SQL_CODIGO, codigoPublico } from "./_licencias.js";
 import { numero as numeroCotizacion, SQL_COTIZACION, cotizacionPublica } from "./cotizaciones/_datos.js";
@@ -90,8 +90,15 @@ export async function onRequestPost({ request, data }) {
 
   const codigo = normalizar(c.codigo);
   if (!codigo) return error("Escribe el código completo: ABY-XXXX-XXXX-XXXX.");
+  // Límite de códigos equivocados por cuenta (para que nadie pruebe códigos al azar)
+  const clave = `codigo:${data.usuario.id}`;
+  const espera = await bloqueado(db, clave, null, 10);
+  if (espera) return error(textoEspera(espera), 429);
   const k = await db.prepare("SELECT * FROM codigos WHERE codigo = ?").bind(codigo).first();
-  if (!k || k.instituto_id !== inst.id) return error("Ese código no existe o no es de este instituto.", 404);
+  if (!k || k.instituto_id !== inst.id) {
+    await anotarFallo(db, clave, await huellaConexion(request));
+    return error("Ese código no existe o no es de este instituto.", 404);
+  }
   if (k.revocado) return error("Ese código fue revocado por Abyss y ya no se puede usar.", 409);
   if (k.usuario_id) return error(k.activado ? "Ese código ya se activó en otra cuenta." : "Ese código ya está asignado a otra cuenta.", 409);
 

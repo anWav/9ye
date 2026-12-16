@@ -347,6 +347,11 @@ button {
   color: var(--gris);
 }
 
+.copy a,
+.panel__pie-fila a { color: inherit; text-decoration: none; transition: color .2s ease; }
+.copy a:hover,
+.panel__pie-fila a:hover { color: var(--tinta); }
+
 
 /* 6. PANEL DE SECCIÓN ====================================== */
 .panel {
