@@ -576,7 +576,7 @@ button {
 /* Información general: 3 bloques separados por líneas */
 .pie-info {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: 2fr 1fr 1fr 1fr; /* marca, Herramientas, Información, Legal */
   border-bottom: 1px solid var(--linea);
 }
 
@@ -784,6 +784,11 @@ button {
 
   .pie-info__bloque:nth-child(3) {
     border-left: 1px solid var(--linea);
+  }
+
+  /* Legal: renglón completo debajo de Herramientas e Información */
+  .pie-info__bloque:nth-child(4) {
+    grid-column: 1 / -1;
   }
 
   /* En móvil: título, logos y descripción uno debajo del otro */
