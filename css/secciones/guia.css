@@ -1,0 +1,205 @@
+/* ==========================================================
+   PESTAÑA GUÍA (js/secciones/guia.js)
+   Dentro del mismo marco que las demás pestañas:
+   1. Antes de empezar: cuatro datos en fila
+   2. Índice: un recuadro por programa, con su logo
+   3. Cada programa: cabeza con logo y botones, y filas
+      (título a la izquierda, contenido a la derecha)
+   Cada programa recibe --acento (su color).
+   ========================================================== */
+
+.guia-titulo,
+.guia-numero,
+.guia-fila h4 {
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+
+/* 1. ANTES DE EMPEZAR ===================================== */
+.guia-titulo {
+  padding: 20px var(--margen);
+  border-bottom: 1px solid var(--linea);
+  color: var(--tinta);
+  letter-spacing: .22em;
+}
+
+.guia-inicio__datos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--linea);
+}
+
+.guia-inicio__dato {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px var(--margen) 28px;
+}
+
+.guia-inicio__dato + .guia-inicio__dato { border-left: 1px solid var(--linea); }
+
+.guia-inicio__dato h3 {
+  font-family: var(--fuente-titulo);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.guia-inicio__dato p { font-size: 14px; line-height: 1.6; color: var(--tinta-suave); }
+.guia-inicio__dato strong { color: var(--tinta); font-weight: 600; }
+.guia-inicio__dato a { color: var(--tinta); text-underline-offset: 3px; overflow-wrap: anywhere; }
+
+/* 2. ÍNDICE DE PROGRAMAS =================================== */
+.guia-indice {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--linea);
+}
+
+.guia-indice__programa {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px var(--margen);
+  border-right: 1px solid var(--linea);
+  border-bottom: 1px solid var(--linea);
+  margin-bottom: -1px;
+  text-decoration: none;
+  transition: background .25s ease;
+}
+
+.guia-indice__programa:nth-child(3n) { border-right: 0; }
+.guia-indice__programa:hover { background: color-mix(in srgb, var(--acento) 10%, transparent); }
+
+.guia-indice__programa img {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  transition: transform .25s cubic-bezier(.3, 1.4, .5, 1);
+}
+
+.guia-indice__programa:hover img { transform: translateY(-3px); }
+.guia-indice__programa span { display: flex; flex-direction: column; gap: 2px; }
+.guia-indice__programa strong { font-size: 16px; font-weight: 500; color: var(--tinta); }
+.guia-indice__programa small { font-size: 12px; color: var(--gris); }
+
+/* 3. CADA PROGRAMA ========================================= */
+.guia-programa { border-bottom: 1px solid var(--linea); }
+
+/* Cabeza: logo, nombre y botones, con un degradado de su color */
+.guia-programa__cabeza {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 26px var(--margen);
+  border-bottom: 1px solid var(--linea);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--acento) 22%, transparent) 0%, color-mix(in srgb, var(--acento) 5%, transparent) 55%, transparent 100%);
+}
+
+.guia-programa__cabeza img { width: 64px; height: 64px; flex-shrink: 0; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .5)); }
+.guia-programa__cabeza > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+.guia-programa__cabeza h3 {
+  font-family: var(--fuente-titulo);
+  font-size: clamp(34px, 4vw, 52px);
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* Botones pegados, como en las demás pestañas */
+.guia-programa__botones { display: inline-flex; margin-left: auto; flex-shrink: 0; }
+.guia-programa__botones > * + * { margin-left: -1px; }
+
+.guia-boton {
+  display: inline-flex;
+  align-items: center;
+  padding: 13px 22px;
+  border: 1px solid var(--tinta);
+  color: var(--tinta);
+  font-family: var(--fuente-boton);
+  font-size: 11px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .25s ease, color .25s ease;
+}
+
+.guia-boton:hover,
+.guia-boton--blanco { background: var(--tinta); color: var(--fondo); }
+.guia-boton--blanco:hover { background: transparent; color: var(--tinta); }
+
+/* Filas: título a la izquierda, contenido a la derecha */
+.guia-fila {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(0, 3fr);
+  border-bottom: 1px solid var(--linea);
+}
+
+.guia-fila:last-child { border-bottom: 0; }
+.guia-fila h4 { padding: 24px var(--margen); border-right: 1px solid var(--linea); }
+
+.guia-fila > div {
+  padding: 22px var(--margen) 24px;
+  max-width: 900px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--tinta-suave);
+}
+
+.guia-fila strong { color: var(--tinta); font-weight: 600; }
+.guia-fila ol,
+.guia-fila ul { margin: 0; padding-left: 20px; }
+.guia-fila li + li { margin-top: 8px; }
+.guia-fila li::marker { color: var(--acento); font-family: var(--fuente-boton); font-size: 12px; }
+
+/* Herramientas: nombre y para qué sirve, de dos en dos */
+.guia-herramientas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin: -6px 0;
+}
+
+.guia-herramientas > div { padding: 10px 18px 10px 0; }
+.guia-herramientas dt { display: flex; align-items: center; gap: 8px; color: var(--tinta); font-weight: 500; }
+
+.guia-herramientas dt::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  background: var(--acento);
+}
+
+.guia-herramientas dd { margin: 3px 0 0 15px; font-size: 14px; line-height: 1.55; }
+
+/* Tableta y celular */
+@media (max-width: 1000px) {
+  .guia-inicio__datos { grid-template-columns: repeat(2, 1fr); }
+  .guia-inicio__dato:nth-child(3) { border-left: 0; }
+  .guia-inicio__dato:nth-child(n + 3) { border-top: 1px solid var(--linea); }
+  .guia-programa__cabeza { flex-wrap: wrap; }
+  .guia-programa__botones { width: 100%; margin-left: 0; }
+  .guia-programa__botones > * { flex: 1 1 0; justify-content: center; }
+}
+
+@media (max-width: 760px) {
+  .guia-inicio__datos { grid-template-columns: 1fr; }
+  .guia-inicio__dato + .guia-inicio__dato { border-left: 0; border-top: 1px solid var(--linea); }
+  .guia-indice { grid-template-columns: 1fr 1fr; }
+  .guia-indice__programa:nth-child(3n) { border-right: 1px solid var(--linea); }
+  .guia-indice__programa:nth-child(2n) { border-right: 0; }
+  .guia-indice__programa:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: 0; }
+  .guia-indice__programa img { width: 32px; height: 32px; }
+  .guia-programa__cabeza img { width: 52px; height: 52px; }
+  .guia-programa__botones { flex-direction: column; }
+  .guia-programa__botones > * + * { margin: -1px 0 0; }
+  .guia-fila { grid-template-columns: 1fr; }
+  .guia-fila h4 { border-right: 0; padding-bottom: 0; }
+  .guia-herramientas { grid-template-columns: 1fr; }
+}
