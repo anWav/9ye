@@ -30,7 +30,7 @@ export async function onRequestPost({ request, env, data }) {
   const no = exigir(data, "sesion");
   if (no) return no;
   if (data.usuario.cambiar_contrasena) return error("Primero elige tu contraseña.", 403);
-  if (!conMembresia(data.usuario)) return error("Tu cuenta no tiene una membresía activa. Comunícate con administración.", 403);
+  if (!conMembresia(data.usuario)) return error("Tu cuenta no tiene una licencia activa. Comunícate con administración.", 403);
   const c = await leerJson(request);
   if (!PROGRAMAS.includes(c?.programa)) return error("Ese programa no existe.");
   if (!env.ABYSS_LLAVE_PASES) return error("Falta la llave de los pases en Cloudflare (ABYSS_LLAVE_PASES).", 503);

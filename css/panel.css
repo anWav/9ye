@@ -59,23 +59,42 @@
    con un degradado del color de la licencia */
 .panel-lote {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 24px;
-  background: linear-gradient(110deg, color-mix(in srgb, var(--acento) 24%, transparent) 0%, color-mix(in srgb, var(--acento) 6%, transparent) 55%, transparent 100%);
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 18px 40px;
+  /* El mismo degradado de las franjas de la página */
+  background:
+    linear-gradient(100deg,
+      color-mix(in srgb, #6f6bff 30%, transparent) 0%,
+      color-mix(in srgb, #ff5a5a 16%, transparent) 45%,
+      color-mix(in srgb, #b4e02a 8%, transparent) 75%,
+      transparent 100%);
 }
 
-.panel-lote:hover { background: linear-gradient(110deg, color-mix(in srgb, var(--acento) 32%, transparent) 0%, color-mix(in srgb, var(--acento) 10%, transparent) 55%, transparent 100%); }
-
-.panel-lote__datos { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.panel-lote__datos .herramienta__descripcion { margin: 0; }
-
-.panel-lote__lado {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 18px;
+.panel-lote:hover {
+  background:
+    linear-gradient(100deg,
+      color-mix(in srgb, #6f6bff 38%, transparent) 0%,
+      color-mix(in srgb, #ff5a5a 22%, transparent) 45%,
+      color-mix(in srgb, #b4e02a 12%, transparent) 75%,
+      transparent 100%);
 }
 
+.panel-lote__datos { display: flex; flex-direction: column; justify-content: center; gap: 14px; min-width: 0; }
+
+/* Disponibles, usadas (y revocadas) */
+.panel-lote__cifras { display: flex; align-items: center; gap: 32px; }
+.panel-lote__cifras p { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; }
+
+.panel-lote__cifras strong {
+  font-family: var(--fuente-titulo);
+  font-size: 44px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--acento);
+}
+
+.panel-lote__cifras span,
 .panel-lote__etiqueta {
   font-family: var(--fuente-boton);
   font-size: 10px;
@@ -84,11 +103,14 @@
   color: var(--gris);
 }
 
+.panel-lote__lado { display: flex; align-items: center; justify-content: flex-end; }
 .panel-lote .boton-abrir { cursor: pointer; }
+.panel-lote .panel-lote__aviso { grid-column: 1 / -1; }
 
 /* Licencia sin códigos: el aviso de que pasa al Historial */
 .panel-lote__aviso {
   margin: 0;
+  justify-self: stretch;
   padding: 10px 14px;
   border-left: 3px solid var(--gris);
   background: rgba(255, 255, 255, .04);
@@ -153,13 +175,8 @@
 }
 
 /* Tres o más licencias (tarjetas angostas): periodo y botón en una fila, arriba */
-.herramientas:not(.panel-llenar) .panel-lote { grid-template-columns: 1fr; gap: 18px; }
-.herramientas:not(.panel-llenar) .panel-lote__lado {
-  order: -1;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-}
+.herramientas:not(.panel-llenar) .panel-lote { grid-template-columns: 1fr; justify-items: start; gap: 22px; }
+.herramientas:not(.panel-llenar) .panel-lote__lado { justify-content: flex-start; }
 
 @media (max-width: 760px) {
   .panel-lote { grid-template-columns: 1fr; }
