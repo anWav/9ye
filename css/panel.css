@@ -54,6 +54,17 @@
 }
 
 .panel-franja strong { color: var(--tinta); font-weight: 600; }
+
+/* Franja con degradado de los colores de Abyss (crear cuentas, códigos disponibles) */
+.panel-franja--degradado {
+  background:
+    linear-gradient(100deg,
+      color-mix(in srgb, #6f6bff 30%, transparent) 0%,
+      color-mix(in srgb, #ff5a5a 16%, transparent) 45%,
+      color-mix(in srgb, #b4e02a 8%, transparent) 75%,
+      transparent 100%);
+  color: var(--tinta);
+}
 .panel-franja .boton-abrir { cursor: pointer; }
 
 /* Como "Programas 9" */
