@@ -55,6 +55,11 @@
 
 .panel-franja strong { color: var(--tinta); font-weight: 600; }
 
+/* Pocas tarjetas: ocupan todo el ancho en lugar de dejar el espacio vacío */
+.herramientas.panel-llenar { grid-template-columns: repeat(var(--columnas, 1), 1fr); }
+.herramientas.panel-llenar > .herramienta:last-child { border-right: 0; }
+@media (max-width: 760px) { .herramientas.panel-llenar { grid-template-columns: 1fr; } }
+
 /* Franja con degradado de los colores de Abyss (crear cuentas, códigos disponibles) */
 .panel-franja--degradado {
   background:

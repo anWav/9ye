@@ -9,30 +9,13 @@
    (instituto y administración), cada una solo para los roles que maneja. */
 import { json, error, leerJson, sumarMeses } from "./_lib.js";
 import { exigir, rolesQuePuede } from "./_permisos.js";
-import { numero } from "./cotizaciones/_datos.js";
+import { SQL_CODIGO, codigoPublico } from "./_licencias.js";
+import { numero as numeroCotizacion } from "./cotizaciones/_datos.js";
 
 async function institutoPedido(db, data, id) {
   return db.prepare("SELECT * FROM institutos WHERE id = ? AND tipo = 'instituto'")
     .bind(Number(id ?? data.usuario.instituto_id)).first();
 }
-
-// Lo que va en el comprobante del alumno (el precio es el de la licencia por persona)
-const SQL_CODIGO = `
-  SELECT k.*, q.precio, q.creada AS q_creada, u.nombre, u.cuenta, i.nombre AS instituto, i.dominio
-  FROM codigos k
-  JOIN cotizaciones q ON q.id = k.cotizacion_id
-  JOIN institutos i ON i.id = k.instituto_id
-  LEFT JOIN usuarios u ON u.id = k.usuario_id`;
-
-const codigoPublico = (k) => ({
-  codigo: k.codigo, tipo: k.tipo, meses: k.meses,
-  estado: k.activado ? "activado" : k.usuario_id ? "sin-activar" : "disponible",
-  nombre: k.nombre || null, cuenta: k.cuenta || null,
-  activado: k.activado, vence: k.vence,
-  monto: (k.precio * k.meses) / 100,
-  cotizacion: numero({ id: k.cotizacion_id, creada: k.q_creada }),
-  instituto: k.instituto, dominio: k.dominio,
-});
 
 // ABY-XXXX-XXXX-XXXX, aunque lo escriban sin guiones o en minúsculas
 function normalizar(texto) {
@@ -58,11 +41,17 @@ export async function onRequestGet({ request, data }) {
   const respuesta = {
     instituto: { id: inst.id, nombre: inst.nombre, dominio: inst.dominio },
     lotes: results.map((l) => ({
-      lote: l.lote, cotizacion: numero({ id: l.lote, creada: l.q_creada }), tipo: l.tipo, meses: l.meses,
+      lote: l.lote, cotizacion: numeroCotizacion({ id: l.lote, creada: l.q_creada }), tipo: l.tipo, meses: l.meses,
       total: l.total, disponibles: l.disponibles, activados: l.activados, creado: l.creado,
       monto: (l.precio * l.meses) / 100,
     })),
   };
+  // Los comprobantes (códigos activados) de cada cuenta, para descargarlos desde su tarjeta
+  if (url.searchParams.get("comprobantes")) {
+    const { results: activados } = await data.db.prepare(`${SQL_CODIGO}
+      WHERE k.instituto_id = ? AND k.activado IS NOT NULL ORDER BY k.activado DESC`).bind(inst.id).all();
+    respuesta.comprobantes = activados.map(codigoPublico);
+  }
   const lote = url.searchParams.get("lote");
   if (lote) {
     const { results: codigos } = await data.db.prepare(`${SQL_CODIGO}

@@ -926,7 +926,7 @@
   }
 
   // Una cuenta en Licencias: su membresía y el botón para activar (o renovar) un código
-  function tarjetaMembresia(c, nombreRol) {
+  function tarjetaMembresia(c, nombreRol, conComprobante) {
     const m = c.membresia || {};
     const [textoEstado, colorEstado] = MEMBRESIA[m.estado] || ["", ""];
     return tarjeta({
@@ -938,9 +938,10 @@
       texto: c.activo ? textoMembresia(m) : `${textoMembresia(m)} La cuenta está desactivada.`,
       clase: c.activo ? "" : "panel-tarjeta--apagada",
       datos: `data-id="${c.id}" data-membresia="${m.estado || ""}" data-busqueda="${esc(`${c.nombre} ${c.cuenta}`.toLowerCase())}"`,
-      acciones: c.activo
-        ? `<button type="button" data-activar-codigo>${m.estado === "activa" ? "Renovar" : "Activar código"}</button>`
-        : "<span>Desactivada</span>",
+      acciones: `<span class="panel-botones">
+          ${c.activo ? `<button type="button" data-activar-codigo>${m.estado === "activa" ? "Renovar" : "Activar código"}</button>` : "<span>Desactivada</span>"}
+          ${conComprobante ? `<button type="button" data-comprobante>Comprobante</button>` : ""}
+        </span>`,
     });
   }
 
@@ -948,12 +949,13 @@
 
   async function vistaLicencias(donde, institutoId) {
     cargando(donde);
-    let inst, lotes, cuentas, instCuentas;
+    let inst, lotes, cuentas, instCuentas, comprobantes = [];
     try {
       [{ instituto: inst, lotes }, { cuentas, instituto: instCuentas }] = await Promise.all([
         pedir(`/licencias?instituto=${institutoId || usuario.institutoId}`),
         pedir(`/cuentas?instituto=${institutoId || usuario.institutoId}`),
       ]);
+      ({ comprobantes } = await pedir(`/licencias?instituto=${inst.id}&comprobantes=1`));
     } catch (e) {
       return fallo(donde, "Licencias", e);
     }
@@ -961,7 +963,9 @@
     const nombreRol = Object.fromEntries(ROLES.instituto);
     // Las cuentas a las que esta cuenta puede activarles un código (no la propia)
     const personas = cuentas.filter((c) => c.id !== usuario.id && puede.includes(c.rol));
-    const disponibles = lotes.reduce((s, l) => s + l.disponibles, 0);
+    // El último comprobante de cada cuenta (el de su código activado más reciente)
+    const ultimo = new Map();
+    comprobantes.forEach((k) => { if (!ultimo.has(k.usuario)) ultimo.set(k.usuario, k); });
     const suma = (k) => lotes.reduce((s, l) => s + l[k], 0);
     const tarjetas = lotes.map((l) => tarjeta({
       acento: l.disponibles ? "#6f6bff" : "#8a8a8a",
@@ -979,19 +983,16 @@
 
     donde.innerHTML = `
       ${institutoId ? `<a class="panel-volver" href="#institutos/${inst.id}">← ${esc(inst.nombre)}</a>` : ""}
-      ${cabecera(`@${esc(inst.dominio)}`, "Licencias", `Los códigos de licencia de ${esc(inst.nombre)} y la membresía de cada cuenta. Al activar un código, la membresía empieza ese día y se descarga el comprobante de pago de la persona.`)}
+      ${cabecera(`@${esc(inst.dominio)}`, "Licencias", `Los códigos de licencia de ${esc(inst.nombre)} y la membresía de cada cuenta. Para usar un código, pulsa <strong>Activar código</strong> en la tarjeta de la persona: la membresía empieza ese día y se descarga su comprobante de pago.`)}
       <div class="panel-resumen">
         ${[["#6f6bff", suma("disponibles"), "Disponibles"], ["#b4e02a", suma("activados"), "Activados"],
           ["#ff9a00", suma("total"), "Códigos"], ["#d1a6ff", lotes.length, lotes.length === 1 ? "Licencia" : "Licencias"]]
           .map(([color, n, t]) => `<p style="--acento:${color}"><strong>${numero(n)}</strong><span>${t}</span></p>`).join("")}
       </div>
-      ${franja(lotes.length
-        ? `Hay <strong>${plural(disponibles, "código disponible", "códigos disponibles")}</strong>. Pulsa <strong>Activar código</strong> en la tarjeta de cada persona y escribe su código.`
-        : "Este instituto todavía no tiene licencias. Abyss genera los códigos cuando se aprueba una cotización.", "", "", "", "panel-franja--degradado")}
-      ${grupo("Licencias", lotes.length, lotes.length ? `<div class="herramientas" id="licencias-lista">${tarjetas}</div>`
-        : vacio("Todavía no hay licencias."))}
+      ${grupo("Licencias", lotes.length, lotes.length ? `<div class="herramientas ${lotes.length < 3 ? "panel-llenar" : ""}" style="--columnas:${Math.min(lotes.length, 3)}" id="licencias-lista">${tarjetas}</div>`
+        : vacio("Todavía no hay licencias. Abyss genera los códigos cuando se aprueba una cotización."))}
       ${grupo("Cuentas", personas.length, personas.length
-        ? `<div class="herramientas" id="membresias-lista">${personas.map((c) => tarjetaMembresia(c, nombreRol)).join("")}</div>${vacio("No hay cuentas con ese filtro.").replace("<p ", '<p id="sin-resultados" hidden ')}`
+        ? `<div class="herramientas" id="membresias-lista">${personas.map((c) => tarjetaMembresia(c, nombreRol, ultimo.has(c.id))).join("")}</div>${vacio("No hay cuentas con ese filtro.").replace("<p ", '<p id="sin-resultados" hidden ')}`
         : vacio("Todavía no hay cuentas de maestros o alumnos. Créalas en Mi instituto."), personas.length ? `
         <span class="panel-filtros">
           <input type="search" id="buscar-membresia" placeholder="Buscar…" aria-label="Buscar por nombre o cuenta">
@@ -1022,10 +1023,11 @@
     filtrar();
 
     donde.querySelector("#membresias-lista")?.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-activar-codigo]");
+      const b = e.target.closest("button");
       if (!b) return;
       const c = personas.find((x) => x.id === Number(b.closest("[data-id]").dataset.id));
-      activarCodigo(c, inst, () => vistaLicencias(donde, institutoId));
+      if ("comprobante" in b.dataset) descargarPdf(AbyssPDF.recibo, ultimo.get(c.id));
+      else if ("activarCodigo" in b.dataset) activarCodigo(c, inst, () => vistaLicencias(donde, institutoId));
     });
 
     donde.querySelector("#licencias-lista")?.addEventListener("click", async (e) => {
@@ -1083,7 +1085,7 @@
       ${cabecera(esc(usuario.instituto), "Mi cuenta", "Tus datos, tu membresía y tu contraseña.")}
       ${m.pendiente ? franja(`Tu instituto te dio un código de <strong>${plural(m.pendiente.meses, "mes", "meses")}</strong>. ${m.estado === "activa" ? "Se suma a tu membresía actual." : "Empieza a contar desde que lo actives."}`, "Activar membresía", "data-activar-membresia") : ""}
       ${franja("Usa una contraseña de <strong>10 caracteres o más</strong> que no uses en otro lado.", "Cambiar contraseña", "data-clave")}
-      ${grupo("Cuenta", null, `<div class="herramientas">${tarjeta({
+      ${grupo("Cuenta", null, `<div class="herramientas panel-llenar" style="--columnas:1">${tarjeta({
         acento: COLOR_ROL[usuario.rol],
         arriba: [esc(usuario.nombreRol), `<span class="panel-estado" style="--estado:${colorEstado}">${textoEstado}</span>`],
         inicial: usuario.nombre,
@@ -1091,8 +1093,34 @@
         subtitulo: esc(usuario.cuenta),
         texto: m.estado === "equipo"
           ? `Eres parte del equipo de Abyss: no necesitas membresía.`
-          : `Eres parte de ${esc(usuario.instituto)}. ${textoMembresia(m)}${["sin-membresia", "vencida"].includes(m.estado) ? " Pide una licencia a tu instituto para usar Abyss Web y Abyss Suite." : ""}`,
-      })}</div>`)}`;
+          : `Eres parte de ${esc(usuario.instituto)}. ${textoMembresia(m)}${["sin-membresia", "vencida"].includes(m.estado) ? " Para usar Abyss Web y Abyss Suite, comunícate con administración." : ""}`,
+      })}</div>`)}
+      <div id="mis-comprobantes"></div>`;
+
+    // Los comprobantes de pago de sus licencias (los da el instituto al activar el código)
+    if (m.estado !== "equipo") {
+      pedir("/membresia").then(({ comprobantes }) => {
+        const lugar = $("#mis-comprobantes", donde);
+        if (!lugar || !comprobantes.length) return;
+        lugar.innerHTML = grupo("Comprobantes", comprobantes.length, `
+          <div class="herramientas ${comprobantes.length < 3 ? "panel-llenar" : ""}" style="--columnas:${Math.min(comprobantes.length, 3)}">
+            ${comprobantes.map((k, i) => tarjeta({
+              acento: "#b4e02a",
+              arriba: [`REC-${esc(k.codigo.replace(/^ABY-/, ""))}`, periodo(k.meses)],
+              inicial: k.tipo,
+              titulo: esc(k.tipo),
+              subtitulo: dinero(k.monto),
+              texto: `Del ${fecha(k.activado)} al ${fecha(k.vence)}. Código ${esc(k.codigo)}.`,
+              datos: `data-comprobante="${i}"`,
+              acciones: `<button type="button">Descargar comprobante ↗</button>`,
+            })).join("")}
+          </div>`);
+        lugar.addEventListener("click", (e) => {
+          const el = e.target.closest("[data-comprobante]");
+          if (el && e.target.closest("button")) descargarPdf(AbyssPDF.recibo, comprobantes[Number(el.dataset.comprobante)]);
+        });
+      }).catch(() => {});
+    }
 
     $("[data-activar-membresia]", donde)?.addEventListener("click", async (e) => {
       const boton = e.currentTarget;

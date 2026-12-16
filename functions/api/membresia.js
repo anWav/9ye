@@ -1,9 +1,19 @@
 /* /api/membresia
+   GET  → los comprobantes de esta cuenta (sus códigos activados)
    POST → activar el código que el instituto le asignó a esta cuenta. La membresía
           dura los meses del código desde hoy (o desde que vence la actual, si
           todavía tiene una activa). */
 import { json, error, publico, buscarUsuario, sumarMeses } from "./_lib.js";
 import { exigir } from "./_permisos.js";
+import { SQL_CODIGO, codigoPublico } from "./_licencias.js";
+
+export async function onRequestGet({ data }) {
+  const no = exigir(data, "sesion");
+  if (no) return no;
+  const { results } = await data.db.prepare(`${SQL_CODIGO}
+    WHERE k.usuario_id = ? AND k.activado IS NOT NULL ORDER BY k.activado DESC`).bind(data.usuario.id).all();
+  return json({ comprobantes: results.map(codigoPublico) });
+}
 
 export async function onRequestPost({ data }) {
   const no = exigir(data, "sesion");
