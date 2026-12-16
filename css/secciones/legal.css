@@ -1,7 +1,8 @@
 /* ==========================================================
    PESTAÑAS LEGALES: Términos de uso y Aviso de privacidad
    (js/secciones/legal.js). Dentro del mismo marco que las demás:
-   índice en recuadros y una fila por apartado, divididos por líneas.
+   rectángulo de vigencia, índice en recuadros y una fila por
+   apartado, todo dividido por líneas.
    ========================================================== */
 
 /* Índice: recuadros de 4 en 4, como las fichas del catálogo */
@@ -25,7 +26,9 @@
   transition: background .25s ease, color .25s ease;
 }
 
-.legal-indice__opcion:nth-child(4n) { border-right: 0; }
+.legal-indice__opcion:nth-child(4n),
+.legal-indice__opcion:last-child { border-right: 0; }
+.legal-indice__opcion:last-child { grid-column: span var(--resto4, 1); }
 .legal-indice__opcion:hover { background: var(--resalte); color: var(--tinta); }
 
 .legal-indice__opcion span {
@@ -35,14 +38,13 @@
   color: var(--gris);
 }
 
-/* Cada apartado: título a la izquierda, texto a la derecha */
+/* Cada apartado: título a la izquierda, texto a la derecha.
+   La línea de abajo también va en el último, para que cierre antes del pie. */
 .legal-apartado {
   display: grid;
   grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr);
   border-bottom: 1px solid var(--linea);
 }
-
-.legal-apartado:last-child { border-bottom: 0; }
 
 .legal-apartado__titulo {
   display: flex;
@@ -64,7 +66,7 @@
 
 .legal-apartado__titulo h3 {
   font-family: var(--fuente-titulo);
-  font-size: clamp(26px, 2.6vw, 34px);
+  font-size: clamp(24px, 2.6vw, 34px);
   font-weight: 400;
   line-height: 1.1;
 }
@@ -111,7 +113,9 @@
 @media (max-width: 760px) {
   .legal-indice { grid-template-columns: 1fr 1fr; }
   .legal-indice__opcion:nth-child(4n) { border-right: 1px solid var(--linea); }
-  .legal-indice__opcion:nth-child(2n) { border-right: 0; }
+  .legal-indice__opcion:nth-child(2n),
+  .legal-indice__opcion:last-child { border-right: 0; }
+  .legal-indice__opcion:last-child { grid-column: span var(--resto2, 1); }
   .legal-apartado { grid-template-columns: 1fr; }
   .legal-apartado__titulo { border-right: 0; padding-bottom: 0; }
   .legal-tabla td:first-child { width: 38%; }

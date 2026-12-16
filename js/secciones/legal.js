@@ -1,7 +1,8 @@
 /* ==========================================================
    PESTAÑAS: TÉRMINOS DE USO Y AVISO DE PRIVACIDAD  (pie de página)
    - Mismo marco y título que las demás pestañas (js/plantilla-catalogo.js)
-   - Cada apartado es una fila: número y título a la izquierda, texto a la derecha
+   - Rectángulo de vigencia, índice en recuadros y una fila por apartado
+     (número y título a la izquierda, texto a la derecha)
    - Estilos: css/secciones/legal.css
    - Los enlaces con data-ir="id" bajan a ese apartado sin cambiar de pestaña;
      data-ir="privacidad/id" abre la otra pestaña y baja a ese apartado.
@@ -17,26 +18,31 @@ function registrarLegal(id, { titulo, intro, colores, resumen, otro, apartados }
     etiqueta: "Legal",
     marco: true,
     tituloWarp: TITULO_CATALOGO,
+    tamanoTitulo: "clamp(30px, 7.4vw, 120px)", // nombres largos: más pequeños para que quepan
+    tituloChico: true,
 
     dibujar() {
+      // Rectángulo de arriba: la fecha de vigencia y el enlace al otro documento
       const rectangulo = plantillaDescarga({
         etiqueta: "Documento legal",
         titulo: `Vigente desde el ${VIGENCIA_LEGAL}`,
         texto: resumen,
         encabezado: "Ver también",
-        opciones: [
-          { icono: "documento", texto: otro.titulo, enlace: otro.enlace },
-          { icono: "correo", texto: "Escribirnos", enlace: `mailto:${CONTENIDO.contacto.email}` },
-        ],
-        nota: CONTENIDO.contacto.email,
+        opciones: [{ icono: "documento", texto: otro.titulo, enlace: otro.enlace }],
       }, colores);
 
-      // Índice: un recuadro por apartado
-      const indice = apartados.map((a, i) => `
-        <a class="legal-indice__opcion" href="#" data-ir="${a.id}">
+      // Índice: un recuadro por apartado. El último ocupa lo que sobra de su fila
+      // (--resto4 en computadora, --resto2 en celular) para que no queden huecos.
+      const n = apartados.length;
+      const indice = apartados.map((a, i) => {
+        const ultimo = i === n - 1 ? ` style="--resto4:${4 - (i % 4)};--resto2:${2 - (i % 2)}"` : "";
+        return `
+        <a class="legal-indice__opcion" href="#" data-ir="${a.id}"${ultimo}>
           <span>${String(i + 1).padStart(2, "0")}</span>${a.titulo}
-        </a>`).join("");
+        </a>`;
+      }).join("");
 
+      // Cada apartado: número y título a la izquierda, texto a la derecha
       const filas = apartados.map((a, i) => `
         <section class="legal-apartado" id="legal-${a.id}" style="--acento:${colores[i % colores.length]}">
           <header class="legal-apartado__titulo">

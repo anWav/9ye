@@ -157,6 +157,7 @@
     panel.raiz.classList.toggle("panel--marco", !!seccion.marco);
     panel.raiz.classList.toggle("panel--centrado", seccion.cabecera === "centrada");
     panel.raiz.classList.toggle("panel--titulo-centrado", seccion.cabecera === "titulo-centrado");
+    panel.raiz.classList.toggle("panel--titulo-chico", !!seccion.tituloChico); // ej. Aviso de privacidad
     ponerTitulo(seccion);
     panel.intro.innerHTML = seccion.intro; // admite HTML (ej. logos dentro del texto)
     panel.lateral.innerHTML = seccion.alLadoDelTitulo?.() ?? "";

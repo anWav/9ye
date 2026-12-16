@@ -557,6 +557,7 @@ button {
 /* Logo y nombre más pequeños que en las otras pestañas */
 .panel--centrado .catalogo-logos--grande { --logo-grande: clamp(76px, 7vw, 112px); }
 .panel--centrado .panel__titulo-efecto { height: clamp(68px, 9.8vw, 157px); }
+.panel--titulo-chico .panel__titulo-efecto { height: clamp(48px, 10.4vw, 168px); }
 
 /* El nombre ya es el título: se oculta el pequeño del logo */
 .panel--centrado .panel__lateral .catalogo-logo__nombre { display: none; }

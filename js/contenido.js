@@ -49,6 +49,7 @@ const CONTENIDO = {
    - cabecera: opcional, "centrada" = logo arriba, título debajo y
                 descripción, todo centrado (páginas de programa)
    - tamanoTitulo: opcional, tamaño del título (ej. "clamp(48px, 7vw, 112px)")
+   - tituloChico: true = el recuadro del título también es más bajo (va con tamanoTitulo)
    - tituloWarp: opcional, { opciones } = título con efecto de vidrio
                 ondulado (ver opciones en js/warp-text.js)
    - alMostrar(panel): opcional, se ejecuta cuando la pestaña ya está
