@@ -83,7 +83,7 @@ No hay registro público. Al crear un instituto se crea también su cuenta princ
 - **Al cambiar la contraseña** se cierran las sesiones de esa cuenta en otros equipos
   (si la cambia el instituto o Abyss, se cierran todas).
 - **Encabezados** en `/_headers`: nosniff, sin marcos de otros sitios, HSTS, sin cámara ni micrófono.
-- **Legal**: `terminos.html` y `privacidad.html` (estilos en `css/legal.css`). Si cambias lo que
+- **Legal**: pestañas `#terminos` y `#privacidad` (`js/secciones/legal.js`, `css/secciones/legal.css`). Si cambias lo que
   se guarda en la base de datos, actualiza también el Aviso de privacidad.
 
 ## Configuración en Cloudflare (una sola vez)

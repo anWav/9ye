@@ -1,0 +1,118 @@
+/* ==========================================================
+   PESTAÑAS LEGALES: Términos de uso y Aviso de privacidad
+   (js/secciones/legal.js). Dentro del mismo marco que las demás:
+   índice en recuadros y una fila por apartado, divididos por líneas.
+   ========================================================== */
+
+/* Índice: recuadros de 4 en 4, como las fichas del catálogo */
+.legal-indice {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--linea);
+}
+
+.legal-indice__opcion {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 14px var(--margen);
+  border-right: 1px solid var(--linea);
+  border-bottom: 1px solid var(--linea);
+  margin-bottom: -1px;
+  color: var(--tinta-suave);
+  font-size: 13px;
+  text-decoration: none;
+  transition: background .25s ease, color .25s ease;
+}
+
+.legal-indice__opcion:nth-child(4n) { border-right: 0; }
+.legal-indice__opcion:hover { background: var(--resalte); color: var(--tinta); }
+
+.legal-indice__opcion span {
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .14em;
+  color: var(--gris);
+}
+
+/* Cada apartado: título a la izquierda, texto a la derecha */
+.legal-apartado {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr);
+  border-bottom: 1px solid var(--linea);
+}
+
+.legal-apartado:last-child { border-bottom: 0; }
+
+.legal-apartado__titulo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 28px var(--margen);
+  border-right: 1px solid var(--linea);
+}
+
+.legal-apartado__numero {
+  padding: 3px 7px;
+  background: var(--acento);
+  color: var(--fondo);
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .14em;
+}
+
+.legal-apartado__titulo h3 {
+  font-family: var(--fuente-titulo);
+  font-size: clamp(26px, 2.6vw, 34px);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.legal-apartado__texto {
+  padding: 28px var(--margen) 32px;
+  max-width: 820px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--tinta-suave);
+}
+
+.legal-apartado__texto p + p,
+.legal-apartado__texto p + ul,
+.legal-apartado__texto ul + p,
+.legal-apartado__texto table + p,
+.legal-apartado__texto .legal-nota + p { margin-top: 14px; }
+
+.legal-apartado__texto h3 { margin: 24px 0 8px; font-size: 15px; font-weight: 600; color: var(--tinta); }
+.legal-apartado__texto h3:first-child { margin-top: 0; }
+.legal-apartado__texto strong { color: var(--tinta); font-weight: 600; }
+.legal-apartado__texto ul { margin: 12px 0 0 20px; }
+.legal-apartado__texto li + li { margin-top: 8px; }
+.legal-apartado__texto li::marker { color: var(--acento); }
+.legal-apartado__texto a { color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; }
+.legal-apartado__texto code { font-family: var(--fuente-boton); font-size: 12px; color: var(--tinta); }
+
+/* Tablas del Aviso de privacidad */
+.legal-tabla { width: 100%; margin-top: 4px; border-collapse: collapse; font-size: 14px; }
+.legal-tabla th,
+.legal-tabla td { padding: 12px 14px 12px 0; border-bottom: 1px solid var(--linea); text-align: left; vertical-align: top; }
+.legal-tabla tr:last-child td { border-bottom: 0; }
+.legal-tabla th { font-family: var(--fuente-boton); font-size: 10px; font-weight: 400; letter-spacing: .14em; text-transform: uppercase; color: var(--gris); }
+.legal-tabla td:first-child { width: 30%; color: var(--tinta); font-weight: 500; }
+
+/* Lo más importante, en un recuadro */
+.legal-nota {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-left: 3px solid var(--acento);
+  background: var(--resalte);
+}
+
+@media (max-width: 760px) {
+  .legal-indice { grid-template-columns: 1fr 1fr; }
+  .legal-indice__opcion:nth-child(4n) { border-right: 1px solid var(--linea); }
+  .legal-indice__opcion:nth-child(2n) { border-right: 0; }
+  .legal-apartado { grid-template-columns: 1fr; }
+  .legal-apartado__titulo { border-right: 0; padding-bottom: 0; }
+  .legal-tabla td:first-child { width: 38%; }
+}
