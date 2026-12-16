@@ -58,6 +58,10 @@ No hay registro público. Al crear un instituto se crea también su cuenta princ
   licencia). Estados de cada cuenta: *Sin membresía*, *Activa* (hasta una fecha) o *Vencida*.
   **Sin membresía activa no se abren Abyss Web ni los programas** (el servidor no da el pase);
   el equipo de Abyss no la necesita.
+- **Historial.** Cuando una licencia ya no tiene códigos, su tarjeta lo avisa en *Licencias* y
+  7 días después pasa a *Historial* (junto con las compras —comprobante de venta y cotización—
+  y los comprobantes de pago de cada persona). Si el instituto compra otra licencia, la nueva
+  aparece en *Licencias*. Maestros y alumnos ven sus propios comprobantes en su *Historial*.
 - **Revocar.** Si hubo un error, el equipo de Abyss revoca un código o toda una licencia
   (*Cotizaciones → Códigos*, o *Licencias* de un instituto). Un código revocado ya no se puede
   activar y, si ya estaba activado, esa membresía deja de contar: a esa cuenta se le recalcula

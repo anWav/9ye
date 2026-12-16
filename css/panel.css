@@ -86,6 +86,72 @@
 
 .panel-lote .boton-abrir { cursor: pointer; }
 
+/* Licencia sin códigos: el aviso de que pasa al Historial */
+.panel-lote__aviso {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--gris);
+  background: rgba(255, 255, 255, .04);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--tinta-suave);
+}
+
+.panel-lote__aviso strong { color: var(--tinta); font-weight: 600; }
+.panel-lote__aviso--pronto { border-left-color: #ff9a00; background: color-mix(in srgb, #ff9a00 9%, transparent); }
+
+/* Listas del Historial (compras y pagos): una fila por comprobante, divididas por líneas */
+.panel-filas { margin: 0; padding: 0; list-style: none; }
+
+.panel-filas li {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) 120px 120px auto;
+  align-items: center;
+  gap: 18px;
+  padding: 16px var(--margen);
+  border-bottom: 1px solid var(--linea);
+  transition: background .2s ease;
+}
+
+.panel-filas li:hover { background: var(--resalte); }
+.panel-filas li[hidden] { display: none; }
+
+.panel-fila__numero,
+.panel-fila__fecha {
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+
+.panel-fila__principal { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.panel-fila__principal strong { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+.panel-fila__principal small { font-size: 12px; color: var(--gris); overflow-wrap: anywhere; }
+.panel-fila__monto { font-family: var(--fuente-titulo); font-size: 20px; text-align: right; }
+.panel-fila__botones { display: inline-flex; justify-content: flex-end; gap: 16px; }
+
+.panel-fila__botones button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gris);
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color .2s ease;
+}
+
+.panel-fila__botones button:hover { color: var(--tinta); }
+
+@media (max-width: 900px) {
+  .panel-filas li { grid-template-columns: 1fr auto; }
+  .panel-fila__numero, .panel-fila__fecha { grid-column: 1; }
+  .panel-fila__botones { grid-column: 1 / -1; justify-content: flex-start; }
+}
+
 /* Tres o más licencias (tarjetas angostas): periodo y botón en una fila, arriba */
 .herramientas:not(.panel-llenar) .panel-lote { grid-template-columns: 1fr; gap: 18px; }
 .herramientas:not(.panel-llenar) .panel-lote__lado {
@@ -503,3 +569,7 @@
   .panel-filtros { flex-wrap: wrap; width: 100%; margin: 0; }
   .panel-filtros input { width: 100%; }
 }
+
+/* Enlace dentro de un texto del panel */
+.panel-enlace { color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; }
+.panel-enlace:hover { color: #6f6bff; }

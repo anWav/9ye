@@ -1,6 +1,8 @@
 /* /api/licencias?instituto=ID — las licencias (códigos) de un instituto
    GET              → los lotes (uno por cotización aprobada) con cuántos códigos
-                      están disponibles y cuántos activados
+                      están disponibles y cuántos activados; agotada: cuándo se usó
+                      (o revocó) el último código, si ya no queda ninguno; venta: los
+                      datos de la cotización para su comprobante de venta
    GET  &lote=ID    → además, los códigos de ese lote con su estado
    POST { accion: "activar", usuario, codigo } → el instituto escribe el código de
         activación en la cuenta de un maestro o alumno: la membresía empieza en ese
@@ -10,7 +12,7 @@
 import { json, error, leerJson, sumarMeses } from "./_lib.js";
 import { exigir, rolesQuePuede } from "./_permisos.js";
 import { SQL_CODIGO, codigoPublico } from "./_licencias.js";
-import { numero as numeroCotizacion } from "./cotizaciones/_datos.js";
+import { numero as numeroCotizacion, SQL_COTIZACION, cotizacionPublica } from "./cotizaciones/_datos.js";
 
 async function institutoPedido(db, data, id) {
   return db.prepare("SELECT * FROM institutos WHERE id = ? AND tipo = 'instituto'")
@@ -35,15 +37,22 @@ export async function onRequestGet({ request, data }) {
       SUM(k.usuario_id IS NULL AND k.revocado IS NULL) AS disponibles,
       SUM(k.activado IS NOT NULL AND k.revocado IS NULL) AS activados,
       SUM(k.revocado IS NOT NULL) AS revocados,
-      MIN(k.creado) AS creado, q.precio, q.creada AS q_creada
+      MIN(k.creado) AS creado, q.precio, q.creada AS q_creada,
+      MAX(COALESCE(k.revocado, k.activado)) AS ultimo
     FROM codigos k JOIN cotizaciones q ON q.id = k.cotizacion_id
     WHERE k.instituto_id = ?
     GROUP BY k.cotizacion_id ORDER BY k.cotizacion_id DESC`).bind(inst.id).all();
+  const ventas = new Map();
+  if (results.length) {
+    const { results: cots } = await data.db.prepare(`${SQL_COTIZACION} WHERE q.instituto_id = ? AND q.estado = 'aprobada'`).bind(inst.id).all();
+    cots.forEach((q) => ventas.set(q.id, cotizacionPublica(q)));
+  }
   const respuesta = {
     instituto: { id: inst.id, nombre: inst.nombre, dominio: inst.dominio },
     lotes: results.map((l) => ({
       lote: l.lote, cotizacion: numeroCotizacion({ id: l.lote, creada: l.q_creada }), tipo: l.tipo, meses: l.meses,
       total: l.total, disponibles: l.disponibles, activados: l.activados, revocados: l.revocados, creado: l.creado,
+      agotada: l.disponibles ? null : l.ultimo, venta: ventas.get(l.lote) || null,
       monto: (l.precio * l.meses) / 100,
     })),
   };
