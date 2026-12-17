@@ -148,6 +148,8 @@ export async function sembrarNovedades(db) {
   if (hay > 0) return;
   const ahora = new Date().toISOString();
   const lista = [
+    ["Abyss Suite", "Escritorio", "26.12.4", "Mejora", "Los programas se abren con tu cuenta de Abyss: al abrir uno, la suite pide un pase y, si tu licencia está activa, el programa arranca.", "abyss", "#6f6bff"],
+    ["Programas para Windows", "Programas", "26.12.2", "9 programas", "Los 9 programas para Windows se actualizan para abrirse solo desde Abyss Suite, con tu cuenta y una licencia activa.", "", "#31a8ff"],
     ["Abyss Suite", "Escritorio", "26.12.3", "Mejora", "Al abrir un programa, Abyss Suite se oculta y el programa se abre maximizado, aunque recuerde otro tamaño. Cuando lo cierras, la suite vuelve a aparecer.", "abyss", "#6f6bff"],
     ["Abyss Suite", "Escritorio", "26.12.1", "Nueva", "Hecha de nuevo con la misma interfaz de Abyss Web. Instala, abre, actualiza y desinstala los programas, se actualiza sola y, si se corta el internet, la descarga sigue donde se quedó.", "abyss", "#6f6bff"],
     ["Inicio de la suite", "Abyss Suite", "26.12.1", "Mejora", "Los programas instalados van arriba, a color, y se abren con un toque; los demás van abajo en blanco y negro. Nuevo botón Recargar (F5).", "", "#68FF30"],

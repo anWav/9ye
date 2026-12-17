@@ -42,8 +42,6 @@
   // Desde Inicio: un programa listo se abre directo, los demás muestran su ficha
   const enlaceDirecto = (p) => (p.app ? `#${p.id}${SUFIJO_ABRIR}` : `#${p.id}`);
 
-  const ICONO_FLECHA = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
-
   const ICONO_INICIO = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z"/></svg>`;
 
   function dibujarMenu() {
@@ -111,10 +109,6 @@
     return `<iframe class="programa-app" src="${p.app}" title="${p.nombre}"
       allow="clipboard-read; clipboard-write; fullscreen"></iframe>`;
   }
-
-  // Botón para abrir un programa listo
-  const botonAbrir = (p, texto = "Abrir") =>
-    `<a class="boton-abrir" href="#${p.id}${SUFIJO_ABRIR}">${texto} ${ICONO_FLECHA}</a>`;
 
   // Programa con página informativa (js/secciones/programas/): la misma del sitio,
   // con el logo, el nombre con efecto de vidrio, la descripción y sus etiquetas.

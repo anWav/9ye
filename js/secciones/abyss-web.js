@@ -24,13 +24,12 @@ registrarCatalogo("abyss-web", {
   descarga: {
     etiqueta: "Acceso",
     titulo: "Usa Abyss Web",
-    texto: "Ábrela en Chrome, Edge, Firefox o Safari. También puedes instalarla como app para tenerla a un clic, con su propia ventana.",
-    encabezado: "Elige cómo usar",
+    texto: "Ábrela en Chrome, Edge, Firefox o Safari con tu cuenta y empieza a trabajar, sin instalar nada.",
+    encabezado: "Abrir Abyss Web",
     opciones: [
       { icono: "navegador", texto: "Navegador", enlace: "web.html" }, // abre Abyss Web
-      { icono: "instalar", texto: "Instalar app", enlace: "#abyss-suite" }, // lleva a la pestaña Abyss Suite
     ],
-    nota: "Versión 26.12.1 · En desarrollo",
+    nota: "Versión 26.12.2 · En el navegador",
   },
 
   // Resumen de Abyss Web en tres bloques

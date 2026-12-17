@@ -22,7 +22,7 @@ const NOVEDADES = {
   // Rectángulo de la última versión: lleva a Abyss Suite o a Abyss Web
   descarga: {
     etiqueta: "Última versión",
-    titulo: "Abyss v26.12.3", // se cambia por la versión de la novedad más reciente
+    titulo: "Abyss v26.12.4", // se cambia por la versión de la novedad más reciente
     texto: "Instala Abyss Suite en Windows o usa los programas en tu navegador con Abyss Web.",
     encabezado: "Elige dónde usar",
     opciones: [
@@ -33,6 +33,16 @@ const NOVEDADES = {
   },
 
   elementos: [
+    {
+      nombre: "Abyss Suite", logo: "img/abyss/logo.webp", acento: "#6f6bff",
+      categoria: "Escritorio", tipo: "v26.12.4", estado: "Mejora",
+      descripcion: "Los programas se abren con tu cuenta de Abyss: al abrir uno, la suite pide un pase y, si tu licencia está activa, el programa arranca.",
+    },
+    {
+      nombre: "Programas para Windows", acento: "#31a8ff",
+      categoria: "Programas", tipo: "v26.12.2", estado: `${PROGRAMAS.length} programas`,
+      descripcion: "Los 9 programas para Windows se actualizan para abrirse solo desde Abyss Suite, con tu cuenta y una licencia activa.",
+    },
     {
       nombre: "Abyss Suite", logo: "img/abyss/logo.webp", acento: "#6f6bff",
       categoria: "Escritorio", tipo: "v26.12.3", estado: "Mejora",
