@@ -325,7 +325,7 @@
     alternarMenuMovil(false);
   }
 
-  $$(".desplegable__lista a").forEach((a) => a.addEventListener("click", cerrarMenus));
+  $$(".desplegable__lista a, .encabezado__enlace").forEach((a) => a.addEventListener("click", cerrarMenus));
 
   document.addEventListener("click", (e) => {
     if (!encabezado.contains(e.target)) cerrarMenus();

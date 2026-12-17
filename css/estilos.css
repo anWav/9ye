@@ -265,6 +265,21 @@ button {
   color: var(--tinta);
 }
 
+/* Botón directo del encabezado (Guía): igual que los botones de los menús, sin flecha */
+.encabezado__enlace {
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tinta-suave);
+  transition: background .2s ease, color .2s ease;
+}
+
+.encabezado__enlace:hover {
+  background: var(--resalte);
+  color: var(--tinta);
+}
+
 /* Estado abierto (lo controla js/app.js, por hover o clic) */
 .desplegable.abierto .desplegable__boton {
   background: var(--resalte);
@@ -749,6 +764,18 @@ button {
   .desplegable__lista a:hover {
     background: none;
   }
+
+  /* En móvil la Guía va como un enlace grande más, debajo de los grupos */
+  .encabezado__enlace {
+    padding: 8px 0;
+    border-radius: 0;
+    font-family: var(--fuente-titulo);
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--tinta);
+  }
+
+  .encabezado__enlace:hover { background: none; }
 
   .portada {
     position: relative;

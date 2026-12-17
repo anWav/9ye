@@ -80,17 +80,17 @@
 
   // Inicio: bienvenida + todas las herramientas en bloques con líneas
   function vistaInicio() {
-    const bloques = PROGRAMAS.map((p) => `
+    const bloques = PROGRAMAS.map((p, i) => `
       <a class="herramienta" href="${enlaceDirecto(p)}" style="--acento:${p.acento}">
         <header class="herramienta__arriba">
-          <span>${p.categoria}</span>
-          <span>${p.estado}</span>
+          <span>${posicionTarjeta(i)}</span>
+          <span>${p.app ? "Disponible" : "Próximamente"}</span>
         </header>
         <div class="herramienta__titulo">
           <img src="${imagenesPrograma(p.id).logo}" alt="">
           <div>
             <h3>${p.nombre}</h3>
-            <p>${p.tipo}</p>
+            ${etiquetasTarjeta(p)}
           </div>
         </div>
         <p class="herramienta__descripcion">${p.descripcion}</p>

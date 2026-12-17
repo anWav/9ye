@@ -154,12 +154,12 @@
     </section>`;
 
   // Tarjeta: como las de los programas en el inicio de la suite
-  const tarjeta = ({ acento = "#8a8a8a", arriba = ["", ""], imagen, inicial, titulo, subtitulo, texto, acciones = "", clase = "", datos = "" }) => `
+  const tarjeta = ({ acento = "#8a8a8a", arriba = ["", ""], imagen, inicial, titulo, subtitulo, etiquetas = "", texto, acciones = "", clase = "", datos = "" }) => `
     <article class="herramienta panel-tarjeta ${clase}" style="--acento:${acento}" ${datos}>
       <header class="herramienta__arriba"><span>${arriba[0]}</span><span>${arriba[1]}</span></header>
       <div class="herramienta__titulo">
         ${imagen ? `<img src="${imagen}" alt="">` : `<span class="panel-inicial" aria-hidden="true">${esc((inicial || "?").slice(0, 1).toUpperCase())}</span>`}
-        <div><h3>${titulo}</h3>${subtitulo ? `<p>${subtitulo}</p>` : ""}</div>
+        <div><h3>${titulo}</h3>${subtitulo ? `<p>${subtitulo}</p>` : ""}${etiquetas}</div>
       </div>
       ${texto ? `<p class="herramienta__descripcion">${texto}</p>` : ""}
       ${acciones ? `<footer class="herramienta__abrir panel-tarjeta__acciones">${acciones}</footer>` : ""}
@@ -212,12 +212,12 @@
     }).join("");
     const desde = new Date(`${dias[0]}T12:00:00Z`).toLocaleDateString("es", { day: "numeric", month: "long" });
 
-    const programas = PROGRAMAS.map((p) => tarjeta({
+    const programas = PROGRAMAS.map((p, i) => tarjeta({
       acento: p.acento,
-      arriba: [p.categoria, periodo],
+      arriba: [posicionTarjeta(i), periodo],
       imagen: imagenesPrograma(p.id).logo,
       titulo: p.nombre,
-      subtitulo: p.tipo,
+      etiquetas: etiquetasTarjeta(p),
       texto: `
         <span class="panel-numeros">
           <span><b>${numero(suma(d.periodo, "instalar", p.id))}</b> instalado</span>
